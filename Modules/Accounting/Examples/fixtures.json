@@ -1,0 +1,31 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "lines": [
+      {
+        "account": "DEMO-CASH",
+        "debit": "200.00",
+        "credit": "0.00"
+      },
+      {
+        "account": "DEMO-REVENUE",
+        "debit": "0.00",
+        "credit": "200.00"
+      }
+    ]
+  },
+  "needs_attention": {
+    "lines": [
+      {
+        "account": "A",
+        "debit": "200.00",
+        "credit": "0.00"
+      },
+      {
+        "account": "B",
+        "debit": "0.00",
+        "credit": "199.99"
+      }
+    ]
+  }
+}

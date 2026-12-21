@@ -1,0 +1,44 @@
+{
+  "module": "Timesheets",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "TSH-AI-01",
+      "name": "Gợi ý công việc cho bản ghi giờ nháp",
+      "input_description": "Ghi chú do người dùng cung cấp, assignment được phép xem, lịch sử time entry của chính người dùng trước cutoff",
+      "target": "Task/project đúng do người dùng chọn khi nộp; một mô tả có thể chưa đủ để xác định",
+      "learned_component": "Huấn luyện text–task ranker với negative tasks gần nghĩa; ngưỡng abstain khi hai task sát điểm",
+      "output_description": "Top-3 task/project và nguồn assignment; không dự đoán giờ đã làm như sự thật",
+      "baseline": "BM25 ghi chú–task và task dùng gần nhất",
+      "hard_cases": "Task trùng tên khác dự án; assignment hết hạn; việc nội bộ không tính phí; ghi chú thiếu; kỳ đã khóa",
+      "source_ids": [
+        "D365-TIME",
+        "D365-TIME-FAQ"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "TSH-AI-02",
+      "name": "Sinh mô tả công việc khách hàng từ log có nguồn",
+      "input_description": "Time entry nháp, note/task đã có quyền; danh sách nội dung nội bộ cấm xuất cho khách",
+      "target": "Cặp note nội bộ–external comment được người phụ trách duyệt và gắn nguồn",
+      "learned_component": "Fine-tune model sinh có kiểm soát tiết lộ; học chuyển cách diễn đạt, giữ thời gian/tên mốc bằng validator",
+      "output_description": "External comment, source note IDs và cảnh báo thiếu chứng cứ",
+      "baseline": "Template tóm ý và model nền chưa fine-tune",
+      "hard_cases": "Note có secret; tên khách khác; số giờ mâu thuẫn; không có note; công việc đang làm không phải đã xong",
+      "source_ids": [
+        "D365-TIME"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

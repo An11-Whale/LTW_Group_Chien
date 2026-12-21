@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+
+        <!-- <title>My Website</title>
+         <style type ="text/css" >
+            @import url('css/style.css');
+         </style> -->
+        <link rel="stylesheet" href="css/style.css">
+
+
+    </head>
+    <body>
+        <!-- Đang ky tai khoan
+         Đai chi email
+         Mật khẩu
+         Nhập lại mật khẩu
+         Giới tính [check book]
+         Số điện thoại
+            Ngày sinh
+            Sở thich (select option)
+         Câu hỏi bảo mật
+
+        -->
+         <h2>Đăng ký tài khoản</h2>
+         <form  action="/register" method="POST">
+            <div class="form-group">
+                <label style="color:rgb(255, 0, 0)" for="email">Địa chỉ email:</label>
+            <input type="email" id="email" name="email" placeholder="example@email.com" required><br><br>
+
+            <label for="password">Mật khẩu:</label>
+            <input id = "password" type="password" id="password" name="password" placeholder="Enter your password" required><br><br>
+
+            <label for="confirm_password">Nhập lại mật khẩu:</label>
+            <input id = "confirm_password" type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required><br><br>
+            </div>
+
+            <label>Giới tính:</label>
+            <input type="radio" id="male" name="gender" value="male">
+            <label for="male">Nam</label>
+            <input type="radio" id="female" name="gender" value="female">
+            <label for="female">Nữ</label><br><br>
+
+            <label for="phone">Số điện thoại:</label>
+            <input type="tel" id="phone" name="phone"><br><br>
+
+            <label for="dob">Ngày sinh:</label>
+            <input type="date" id="dob" name="dob"><br><br>
+
+            <label for="hobbies">Sở thích:</label>
+            <select id="hobbies" name="hobbies">
+                <!-- checkBook nhieu lua chon -->
+                <option value="reading">Đọc sách</option>
+                <option value="traveling">Du lịch</option>
+                <option value="music">Âm nhạc</option>
+                <option value="sports">Thể thao</option>
+                <!-- Thêm các tùy chọn khác nếu cần -->
+            </select><br><br>
+
+            <label for="security_question">Câu hỏi bảo mật:</label>
+            <input type="text" id="security_question" name="security_question"><br><br>
+
+            <input class = "btn btn-primary" type="submit" value="Submit">
+            <input class = "btn btn-secondary" type="reset" value="Reset">
+        </form>
+    </body>
+</html>

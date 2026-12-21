@@ -1,0 +1,26 @@
+label{
+    color: blue;
+    margin: 10px 0;
+}
+input, select, option {
+    border-radius: 0.5rem;
+    color: black;
+    margin: 10px 0;
+}
+
+.btn {
+    border-radius: 0.5rem;
+    color: black;
+}
+.btn-primary {
+    background-color: rgb(9, 221, 55);
+}
+.btn-secondary {
+    background-color: rgb(202, 242, 6);
+}
+
+.form-group{
+    border: 1px solid rgb(110, 107, 107);
+    padding: 10px;
+    border-radius: 0.5rem;
+}

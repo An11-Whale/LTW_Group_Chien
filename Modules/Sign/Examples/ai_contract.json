@@ -1,0 +1,43 @@
+{
+  "module": "Sign",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "SIG-AI-01",
+      "name": "Trích điều khoản và thông tin quan trọng trước ký",
+      "input_description": "Hợp đồng PDF/DOCX đúng version, schema bên ký/ngày/giá trị/nghĩa vụ đã duyệt, text và page spans",
+      "target": "Span/field do người đọc hợp đồng gán; trường thiếu phải có nhãn absent",
+      "learned_component": "Fine-tune clause/span extractor và entity linker, tách party role với tên thực thể",
+      "output_description": "Trường và điều khoản kèm page/span/confidence; cảnh báo thiếu hoặc mâu thuẫn",
+      "baseline": "Keyword/regex extraction và model nền chưa fine-tune",
+      "hard_cases": "Nhiều bên; phụ lục sửa điều khoản; số tiền chữ khác số; ngày ký khác ngày hiệu lực; scan kém",
+      "source_ids": [
+        "DOCUSIGN-EXTRACT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "SIG-AI-02",
+      "name": "Đánh dấu sai khác điều khoản so với playbook đã duyệt",
+      "input_description": "Clause và playbook có phiên bản, loại hợp đồng, điều kiện kiểm tra do người có thẩm quyền xác nhận",
+      "target": "Compliant / deviation / missing / insufficient-context trên mỗi điều kiện; có rationale/source do người gán",
+      "learned_component": "Fine-tune clause–policy pair classifier/NLI, calibration và reject khi playbook không áp dụng",
+      "output_description": "Danh sách điều kiện, predicted label, source clause và playbook span, confidence",
+      "baseline": "Rule keyword và frozen NLI/model nền",
+      "hard_cases": "Phủ định kép; ngoại lệ trong phụ lục; điều khoản tương đương từ khác; playbook hết hiệu lực; thiếu ngữ cảnh",
+      "source_ids": [
+        "DOCUSIGN-REVIEW"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

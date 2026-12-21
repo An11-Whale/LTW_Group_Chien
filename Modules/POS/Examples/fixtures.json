@@ -1,0 +1,21 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "lines": [
+      {
+        "quantity": 2,
+        "unit_price": "15.50"
+      }
+    ],
+    "tendered": "50.00"
+  },
+  "needs_attention": {
+    "lines": [
+      {
+        "quantity": 2,
+        "unit_price": "15.50"
+      }
+    ],
+    "tendered": "30.99"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "review_date": "2026-12-15",
+  "status": "passed",
+  "modules": 24,
+  "main_flows": 168,
+  "ai_features": 48,
+  "core_rq": 120,
+  "ai_rq": 480,
+  "local_links_checked": 388,
+  "ai_feature_source_links": 58,
+  "official_odoo_source_files": 78,
+  "additional_official_sources": 45,
+  "scope": "Static documentation counts, trace IDs, required sections, source registry coverage, local links, table structure and stored source hashes. No application/model/runtime/network tests run.",
+  "files": [
+    {
+      "module": "AI",
+      "prefix": "AI",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "bd0645fa7346c53c66124330e608055d22804a0bff632049784a5efff2aa0c80"
+    },
+    {
+      "module": "Accounting",
+      "prefix": "ACC",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "a8b233d1b3032aefa29a98e55602b266f543934232078449594fd057350f2414"
+    },
+    {
+      "module": "CRM",
+      "prefix": "CRM",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "05bd950328ac077d56f9962a8c904db6f8e4b21cf0e6272377df019af5888486"
+    },
+    {
+      "module": "Dashboard",
+      "prefix": "DASH",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "708838b0148865c880deb3245e99633b764b2d2d7593c30c81e1b15003324329"
+    },
+    {
+      "module": "Discuss",
+      "prefix": "DSC",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "47bbb166c7f3a9a6a0444845adcbdced04f46849a0e52289c45b942498b71236"
+    },
+    {
+      "module": "Documents",
+      "prefix": "DOC",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "60c353df729fcd8f3d9cb3bdcb79c344e3e73d665e91a52e951e0df62a7afa38"
+    },
+    {
+      "module": "Ecommerce",
+      "prefix": "ECM",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "d224d4b0b7267ae06bb87266db50aba2148cc0e8b5e0a2e7736bf25ee7f86a1b"
+    },
+    {
+      "module": "EmailMarketing",
+      "prefix": "EMK",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "739c4d6e11431bcfaa544414a1d8f2031ee315ecdcdfbad1c8386c4dce5535b2"
+    },
+    {
+      "module": "Employees",
+      "prefix": "HR",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "7b7f45c2127ecb73bd826f3527b5acd0fe2136e13bceb7a62d5c67bab4802603"
+    },
+    {
+      "module": "Helpdesk",
+      "prefix": "HLP",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "50a0ebb86b742d017668095526bcc9f2bcd30bde6a2fdd4e28ab725b1dac7c8b"
+    },
+    {
+      "module": "Inventory",
+      "prefix": "WHS",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "8da55240daa17b2cb2a0f8f4bfdd03d1b925d35d1659c5c8a2c9581c4a27c7cb"
+    },
+    {
+      "module": "Invoicing",
+      "prefix": "BIL",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "61d360cb092f02aaaa46eb47d5972b722713a11b6c3c54314b10518c7f63272c"
+    },
+    {
+      "module": "Knowledge",
+      "prefix": "KNW",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "62647a372f600aac722c7e8c3117d814d5e0fdcfc45d115e1519e05f4b38fed4"
+    },
+    {
+      "module": "Manufacturing",
+      "prefix": "MFG",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "6a35ca98afab64bef4e4d4aa177b28f64e835cebab79d396f60de5095bc1f8cc"
+    },
+    {
+      "module": "POS",
+      "prefix": "POS",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "8eee9ced6e810d189f4f8b7aba2de5f08efd8876c3d8a292353f8ee10c07f0a9"
+    },
+    {
+      "module": "Planning",
+      "prefix": "PLN",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "b0ea5ed2b922b5bfb94809c439f888bd896d9f1b70c12516fa79220bffca23f4"
+    },
+    {
+      "module": "Project",
+      "prefix": "PRJ",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "9e237a4e0f6ffd29483a5506d5c1f4c7e44937ed5dd785ee85b847f20e19f05e"
+    },
+    {
+      "module": "Purchase",
+      "prefix": "PUR",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "2ce2cb19230bd0d59aea7a122b08b360ba9ed6f8f54a20b88cc239b6edbbe844"
+    },
+    {
+      "module": "Sales",
+      "prefix": "SAL",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "5e2bfdf2a53fd0ce19b30063b2ce0e83f0f76a257f74fe6e328b859830550848"
+    },
+    {
+      "module": "Sign",
+      "prefix": "SIG",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "b5bd7527ff844effd9d31c9ee6a7dcc8254d4229fc252c4d3f23930f8ec85d5d"
+    },
+    {
+      "module": "Studio",
+      "prefix": "STD",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "9d413162970119d30e98f90c8db3a7bdc764033744d4afbc44f5a66c6526fa4f"
+    },
+    {
+      "module": "Subscriptions",
+      "prefix": "SUB",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "eb7dce75d09242bb3406ce423b629fa5aa236daa66ef83d10ec28a35e8b78624"
+    },
+    {
+      "module": "Timesheets",
+      "prefix": "TSH",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "4f927eff47d730b068783d5cced68a14869935e6ddd56458cf43c86d0c5f3c30"
+    },
+    {
+      "module": "Website",
+      "prefix": "WEB",
+      "main_flows": 7,
+      "ai_features": 2,
+      "core_rq": 5,
+      "ai_rq": 20,
+      "sha256": "8e9418b6a166a2f5e2403aee0b7880f13eb0641d698671ab105312be3aa40776"
+    }
+  ]
+}

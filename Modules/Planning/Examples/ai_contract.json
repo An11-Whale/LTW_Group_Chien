@@ -1,0 +1,43 @@
+{
+  "module": "Planning",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "PLN-AI-01",
+      "name": "Ước lượng thời lượng công việc trước khi xếp lịch",
+      "input_description": "Mô tả task, loại dịch vụ, độ phức tạp, effort/khả dụng đã biết và lịch sử task hoàn tất; không lấy actual tương lai",
+      "target": "Thời lượng thực tế theo loại task sau đóng; phân biệt elapsed time với giờ lao động",
+      "learned_component": "Huấn luyện duration regressor có quantile; đặc trưng text và loại công việc, báo uncertainty cho task mới",
+      "output_description": "p50/p90 duration, đơn vị và nhóm dữ liệu tham chiếu",
+      "baseline": "Median theo loại task và linear regression effort",
+      "hard_cases": "Task bị chặn lâu; multi-resource; chưa có task tương tự; thiếu actual; thay scope",
+      "source_ids": [
+        "D365-PROJECT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "PLN-AI-02",
+      "name": "Xếp hạng nguồn lực hợp lệ cho công việc",
+      "input_description": "Task requirement, skill đã xác nhận, lịch khả dụng/ca/nghỉ và địa điểm nếu có; không dùng thuộc tính nhạy cảm",
+      "target": "Pairwise preference của người lập lịch giữa các ứng viên hợp lệ; lịch sử chọn chỉ là weak label cần kiểm tra bias",
+      "learned_component": "Huấn luyện learned ranker sau hard-filter; solver/validator xử lý xung đột và giới hạn ca, model không thay constraint",
+      "output_description": "Top-5 ứng viên với yếu tố phù hợp và lịch nháp, cờ không có lời giải",
+      "baseline": "Greedy skill/availability và constraint optimizer không có learned score",
+      "hard_cases": "Skill chứng chỉ hết hạn; nghỉ được duyệt; đổi ca đồng thời; nhiều task cùng tranh nguồn lực; ứng viên mới",
+      "source_ids": [
+        "D365-RSO"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

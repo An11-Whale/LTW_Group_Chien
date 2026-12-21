@@ -1,0 +1,43 @@
+{
+  "module": "Employees",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "HR-AI-01",
+      "name": "Trích và chuẩn hóa kỹ năng từ hồ sơ có consent",
+      "input_description": "Resume/chứng chỉ/đào tạo được phép dùng, taxonomy skill có phiên bản; loại trường nhạy cảm không cần thiết",
+      "target": "Span kỹ năng và canonical_skill_id do nhân viên/chuyên viên xác nhận; không gán kỹ năng chỉ vì xuất hiện ở mục sở thích",
+      "learned_component": "Fine-tune NER/span extractor kết hợp learned entity linker, có lớp unknown và căn cứ theo trang",
+      "output_description": "Skill, canonical_id, source span/page, confidence và cờ cần nhân viên xác nhận",
+      "baseline": "Dictionary/fuzzy linking và frozen NER",
+      "hard_cases": "Viết tắt; kỹ năng phủ định/chưa học; tên công cụ giống công ty; CV song ngữ; taxonomy mới",
+      "source_ids": [
+        "SAP-SKILL"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "HR-AI-02",
+      "name": "Gợi ý đào tạo theo kỹ năng còn thiếu",
+      "input_description": "Kỹ năng đã xác nhận, mục tiêu tự chọn, khóa học có skill/prerequisite, tương tác consent trước cutoff",
+      "target": "Khóa học được lựa chọn/hoàn tất cùng phản hồi phù hợp; không coi thiếu click là không đủ năng lực",
+      "learned_component": "Huấn luyện hybrid skill-gap và user–course recommender; học ranking từ lịch sử và nội dung course",
+      "output_description": "Top-5 khóa, skill mục tiêu, điều kiện tiên quyết và lý do phù hợp",
+      "baseline": "Content skill overlap và popularity theo nhóm kỹ năng",
+      "hard_cases": "Nhân viên mới; course mới; thiếu điều kiện học; khóa ngừng mở; opt-out",
+      "source_ids": [
+        "SAP-LEARN"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

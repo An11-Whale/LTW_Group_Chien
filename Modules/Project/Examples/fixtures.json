@@ -1,0 +1,37 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "tasks": [
+      {
+        "id": "A",
+        "hours": 2,
+        "depends_on": []
+      },
+      {
+        "id": "B",
+        "hours": 3,
+        "depends_on": [
+          "A"
+        ]
+      }
+    ]
+  },
+  "needs_attention": {
+    "tasks": [
+      {
+        "id": "A",
+        "hours": 2,
+        "depends_on": [
+          "B"
+        ]
+      },
+      {
+        "id": "B",
+        "hours": 3,
+        "depends_on": [
+          "A"
+        ]
+      }
+    ]
+  }
+}

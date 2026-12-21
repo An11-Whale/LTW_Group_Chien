@@ -1,0 +1,39 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "employee_ref": "EMP-DEMO",
+    "manager_ref": "MGR-DEMO",
+    "required_codes": [
+      "PROFILE",
+      "ACCESS-REVIEW"
+    ],
+    "checklist": [
+      {
+        "code": "PROFILE",
+        "done": true
+      },
+      {
+        "code": "ACCESS-REVIEW",
+        "done": true
+      }
+    ]
+  },
+  "needs_attention": {
+    "employee_ref": "EMP-DEMO",
+    "manager_ref": "MGR-DEMO",
+    "required_codes": [
+      "PROFILE",
+      "ACCESS-REVIEW"
+    ],
+    "checklist": [
+      {
+        "code": "PROFILE",
+        "done": true
+      },
+      {
+        "code": "ACCESS-REVIEW",
+        "done": false
+      }
+    ]
+  }
+}

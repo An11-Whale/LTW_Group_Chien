@@ -1,0 +1,25 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "valid_from": "2026-12-15",
+    "valid_until": "2026-12-31",
+    "lines": [
+      {
+        "quantity": 2,
+        "unit_price": "100.00",
+        "discount_bps": 500
+      }
+    ]
+  },
+  "needs_attention": {
+    "valid_from": "2026-12-15",
+    "valid_until": "2026-12-14",
+    "lines": [
+      {
+        "quantity": 2,
+        "unit_price": "100.00",
+        "discount_bps": 500
+      }
+    ]
+  }
+}

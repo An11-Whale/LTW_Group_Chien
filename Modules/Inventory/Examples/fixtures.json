@@ -1,0 +1,15 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "sku": "SKU-A",
+    "on_hand": 10,
+    "reserved": 5,
+    "requested": 4
+  },
+  "needs_attention": {
+    "sku": "SKU-A",
+    "on_hand": 10,
+    "reserved": 5,
+    "requested": 6
+  }
+}

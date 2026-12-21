@@ -1,0 +1,43 @@
+{
+  "module": "Studio",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "STD-AI-01",
+      "name": "Chuyển mô tả tùy biến thành schema/DSL an toàn",
+      "input_description": "Mô tả nhu cầu đã có FR/MF, schema hiện hữu, catalog kiểu trường/quan hệ/widget cho phép và quyền người thiết kế",
+      "target": "Cặp mô tả–DSL đã review, cùng negative examples yêu cầu vượt quyền hoặc schema lỗi",
+      "learned_component": "Fine-tune constrained semantic parser/LoRA sinh DSL có version; type-checker và compiler deterministic không nhận mã PHP/SQL",
+      "output_description": "Schema diff, field/relation/view proposals, validation errors và nguồn câu yêu cầu",
+      "baseline": "Rule/template schema và model nền chưa fine-tune",
+      "hard_cases": "Quan hệ vòng; trùng tên field; xóa trường có dữ liệu; yêu cầu chạy code tùy ý; prompt injection",
+      "source_ids": [
+        "POWERAPPS"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "STD-AI-02",
+      "name": "Gợi ý giá trị trường có kiểu từ ngữ cảnh hồ sơ",
+      "input_description": "Record snapshot, field schema đã duyệt, đoạn note/file có quyền và tập giá trị quan hệ hợp lệ",
+      "target": "Field/value/span hoặc absent do người kiểm tra gán, bao gồm số/ngày/text/relation",
+      "learned_component": "Fine-tune schema-conditioned extractor riêng hoặc adapter/head riêng với task schema generation; typed decoding và validation",
+      "output_description": "Typed proposal, provenance, confidence; relation_id phải thuộc tập ứng viên hợp lệ",
+      "baseline": "Regex/type coercion và model nền chưa fine-tune",
+      "hard_cases": "Ngày mơ hồ; currency khác; lookup không tồn tại; note trái quyền; mâu thuẫn giữa nguồn; trường readonly",
+      "source_ids": [
+        "ODOO-FIELD"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

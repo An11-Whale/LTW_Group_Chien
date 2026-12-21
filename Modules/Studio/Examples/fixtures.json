@@ -1,0 +1,28 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "model_ref": "SampleOrder",
+    "fields": [
+      {
+        "name": "delivery_note",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "priority",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  "needs_attention": {
+    "model_ref": "SampleOrder",
+    "fields": [
+      {
+        "name": "is_super_admin",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  }
+}

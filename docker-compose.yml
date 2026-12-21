@@ -1,0 +1,111 @@
+services:
+  app:
+    image: erp-app:latest
+    build: .
+    env_file: .env
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+    ports: ["${APP_PORT:-8080}:8000"]
+    volumes: [".:/var/www/html", "/var/www/html/vendor"]
+    depends_on:
+      db_mysql: {condition: service_healthy}
+  db_mysql:
+    image: mysql:8.0
+    profiles: [mysql]
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-erp_core}
+      MYSQL_USER: ${DB_USERNAME:-erp}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-erp_local}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_local}
+    ports: ["3306:3306"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD:-root_local}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  db_pgsql:
+    image: postgres:15-alpine
+    profiles: [pgsql]
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-erp_core}
+      POSTGRES_USER: ${DB_USERNAME:-erp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-erp_local}
+    ports: ["5432:5432"]
+    volumes: ["pgsql_data:/var/lib/postgresql/data"]
+  db_mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: [sqlsrv]
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-LocalPassw0rd!}
+    ports: ["1433:1433"]
+    volumes: ["mssql_data:/var/opt/mssql"]
+  worker:
+    image: erp-app:latest
+    build: .
+    env_file: .env
+    command: ["php", "artisan", "queue:work", "--queue=ai-chat,ai,default", "--sleep=2", "--tries=1", "--timeout=1200"]
+    environment:
+      DB_QUEUE_RETRY_AFTER: 1500
+    restart: unless-stopped
+    volumes: [".:/var/www/html", "/var/www/html/vendor"]
+    depends_on: [app]
+  ai-graph-worker:
+    image: erp-app:latest
+    build: .
+    env_file: .env
+    environment:
+      DB_QUEUE_RETRY_AFTER: 1500
+    command: ["php", "artisan", "queue:work", "--queue=ai-graph", "--sleep=3", "--tries=1", "--timeout=1200"]
+    volumes: [".:/var/www/html", "/var/www/html/vendor"]
+    depends_on: [app]
+    restart: unless-stopped
+  scheduler:
+    image: erp-app:latest
+    build: .
+    env_file: .env
+    command: ["php", "artisan", "schedule:work"]
+    volumes: [".:/var/www/html", "/var/www/html/vendor"]
+    depends_on: [app]
+  # Queue thực hành riêng: không để một lượt Qwen dài chặn các bài kiểm tra mẫu.
+  examples-worker:
+    image: erp-app:latest
+    build: .
+    env_file: .env
+    environment:
+      DB_QUEUE_RETRY_AFTER: 1500
+    command: ["php", "artisan", "queue:work", "--queue=examples", "--sleep=1", "--tries=2", "--timeout=60"]
+    restart: unless-stopped
+    volumes: [".:/var/www/html", "/var/www/html/vendor"]
+    depends_on: [app]
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    profiles: [ai]
+    volumes: ["qdrant_data:/qdrant/storage"]
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:0.17.7
+    profiles: [ai]
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_NO_CLOUD: "true"
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./storage/ollama/models:/root/.ollama/models
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+volumes:
+  mysql_data:
+  pgsql_data:
+  mssql_data:
+  qdrant_data:
+  ollama_data:

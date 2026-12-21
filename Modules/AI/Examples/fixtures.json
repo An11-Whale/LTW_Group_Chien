@@ -1,0 +1,39 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "answer": "Tài liệu mẫu nêu mức A là 12.",
+    "chunks": [
+      {
+        "id": "CHUNK-A",
+        "version": 2,
+        "current_version": 2,
+        "readable": true,
+        "content": "Trong fixture, mức A là 12."
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "CHUNK-A",
+        "quote": "mức A là 12"
+      }
+    ]
+  },
+  "needs_attention": {
+    "answer": "Không có căn cứ.",
+    "chunks": [
+      {
+        "id": "CHUNK-A",
+        "version": 2,
+        "current_version": 2,
+        "readable": true,
+        "content": "Trong fixture, mức A là 12."
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "FAKE-ID",
+        "quote": "mức A là 12"
+      }
+    ]
+  }
+}

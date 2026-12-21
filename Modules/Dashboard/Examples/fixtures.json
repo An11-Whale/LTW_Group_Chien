@@ -1,0 +1,26 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "rows": [
+      {
+        "revenue": "200.00",
+        "cost": "100.00",
+        "orders": 2
+      },
+      {
+        "revenue": "100.00",
+        "cost": "60.00",
+        "orders": 1
+      }
+    ]
+  },
+  "needs_attention": {
+    "rows": [
+      {
+        "revenue": "0.00",
+        "cost": "50.00",
+        "orders": 0
+      }
+    ]
+  }
+}

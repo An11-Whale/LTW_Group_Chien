@@ -1,0 +1,43 @@
+{
+  "module": "Discuss",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "DSC-AI-01",
+      "name": "Tóm tắt luồng thảo luận có trích dẫn tin nhắn",
+      "input_description": "Message thread có quyền đọc tại snapshot, author/time, reply links và tệp đã được phép sử dụng",
+      "target": "Tóm tắt quyết định/ý kiến chưa thống nhất do người đọc gán, dẫn message IDs cho từng ý",
+      "learned_component": "Fine-tune dialogue summarizer/LoRA, xử lý chunk hội thoại dài và attribution người nói",
+      "output_description": "Summary bullets với message_ids, disagreement/open issues và cutoff",
+      "baseline": "Lead/last-message extractive summary và model nền chưa fine-tune",
+      "hard_cases": "Nói đùa; phủ định; sửa quyết định sau đó; tin đã xóa; trộn nhiều chủ đề; thành viên mất quyền",
+      "source_ids": [
+        "TEAMS-RECAP"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "DSC-AI-02",
+      "name": "Trích hành động, người nhận và thời hạn từ hội thoại",
+      "input_description": "Thread văn bản, mention user IDs, timestamp/múi giờ và danh sách project có quyền",
+      "target": "Span hành động và quan hệ owner/due do người gán; phân biệt đề nghị/đồng ý/hủy/đã hoàn thành",
+      "learned_component": "Fine-tune span+relation model hoặc structured decoder cho action–owner–due–status; normalize ngày theo timezone",
+      "output_description": "Action draft, owner_id hoặc unknown, due_at hoặc null, bằng chứng message IDs",
+      "baseline": "Rule mention/date parser và frozen structured model",
+      "hard_cases": "Ngày tương đối; giao người không được mention; đổi deadline; việc đã hủy; câu hỏi chưa phải cam kết",
+      "source_ids": [
+        "TEAMS-RECAP"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

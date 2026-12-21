@@ -1,0 +1,44 @@
+{
+  "module": "Helpdesk",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "HLP-AI-01",
+      "name": "Phân loại ticket đa nhãn và đề nghị hàng đợi",
+      "input_description": "Tiêu đề, nội dung và ngữ cảnh sản phẩm đã có tại lúc tiếp nhận; taxonomy nhóm hỗ trợ có phiên bản",
+      "target": "Loại vấn đề và nhóm xử lý do điều phối viên xác nhận; ticket chuyển nhóm phải xác định nhãn chuẩn",
+      "learned_component": "Fine-tune text encoder multi-label với class imbalance; calibration và reject unknown",
+      "output_description": "Nhãn, top queue candidates, confidence và đoạn văn giải thích",
+      "baseline": "TF-IDF + logistic regression và keyword routing",
+      "hard_cases": "Ticket nhiều vấn đề; ngôn ngữ hỗn hợp; viết tắt; nhóm mới; yêu cầu ngoài dịch vụ",
+      "source_ids": [
+        "ODOO-SUPPORT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "HLP-AI-02",
+      "name": "Truy xuất lời giải/tài liệu phù hợp ticket",
+      "input_description": "Ticket đang xử lý, bài tri thức và case đã giải quyết còn quyền đọc/hiệu lực",
+      "target": "Ticket–solution relevance do chuyên viên gán; hard negatives cùng sản phẩm nhưng khác phiên bản",
+      "learned_component": "Fine-tune retrieval/reranker theo query ticket; chỉ đưa ứng viên đã lọc quyền và phiên bản vào model",
+      "output_description": "Top-5 lời giải có source/version/đoạn liên quan, cờ không đủ căn cứ",
+      "baseline": "BM25 và frozen embeddings",
+      "hard_cases": "Tài liệu cũ; hai cách khắc phục mâu thuẫn; case riêng khách khác; câu hỏi không có nguồn",
+      "source_ids": [
+        "ODOO-SUPPORT",
+        "ODOO-AGENT"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

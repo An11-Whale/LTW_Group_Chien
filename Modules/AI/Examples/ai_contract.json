@@ -1,0 +1,45 @@
+{
+  "module": "AI",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "AI-AI-01",
+      "name": "Rerank bằng model học trên truy vấn–đoạn chứng cứ ERP",
+      "input_description": "Query, candidate chunks có quyền từ hybrid retrieval, document/version/page; tập nhãn gồm câu hỏi nhiều bước",
+      "target": "Relevance 0/1/2 do người gán, hard negatives trùng thuật ngữ/sai phiên bản; có query không có chứng cứ",
+      "learned_component": "Fine-tune cross-encoder hoặc Qwen 2.5 adapter cho pairwise/listwise ranking; lưu checkpoint/feature/tokenizer version",
+      "output_description": "Top-k chunk scores, provenance bất biến và cờ thiếu nguồn; dùng cho bước trả lời Qwen 2.5 nội bộ",
+      "baseline": "BM25 + frozen bge-m3/RRF và cùng backbone chưa fine-tune",
+      "hard_cases": "PDF nhiều cột; công thức parse lỗi; nguồn mới thay; chunk bị thu hồi quyền; câu hỏi cần nhiều nguồn",
+      "source_ids": [
+        "AZURE-RANK",
+        "ODOO-AGENT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "AI-AI-02",
+      "name": "Kiểm chứng claim–nguồn và quyết định từ chối trả lời",
+      "input_description": "Câu hỏi, câu trả lời nháp Qwen 2.5, từng factual claim và các đoạn trích có quyền/phiên bản hiện hành",
+      "target": "Supported / contradicted / insufficient-evidence do người gán; nhãn answerable/no-answer và span hỗ trợ",
+      "learned_component": "Fine-tune NLI/claim verifier hoặc Qwen 2.5 adapter riêng; aggregation deterministic chỉ công bố khi đủ ngưỡng",
+      "output_description": "Nhãn và confidence từng claim, citation spans, quyết định trả lời/chỉnh nháp/từ chối và lý do",
+      "baseline": "Lexical overlap/rule kiểm citation và model nền chưa fine-tune",
+      "hard_cases": "Hai nguồn mâu thuẫn; số tiền/ngày sai nhỏ; không có nguồn; prompt injection; citation thật nhưng không chứng minh claim; quyền vừa bị thu hồi",
+      "source_ids": [
+        "AZURE-GROUND",
+        "ODOO-AGENT"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

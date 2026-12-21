@@ -1,0 +1,44 @@
+{
+  "module": "EmailMarketing",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "EMK-AI-01",
+      "name": "Gợi ý khung giờ gửi từ lịch sử tương tác",
+      "input_description": "Email đã consent, timestamp gửi/click hợp lệ, timezone và campaign metadata biết trước gửi; open bị privacy proxy đánh dấu riêng",
+      "target": "Khung giờ có tương tác trong cửa sổ đo đã chốt; phân biệt delayed click và bot click",
+      "learned_component": "Huấn luyện contextual response model/ranker cho time slots, calibration; không suy diễn quan hệ nhân quả từ log quan sát",
+      "output_description": "Top-3 time slots theo timezone, expected score, confidence và fallback cold-start",
+      "baseline": "Giờ gửi phổ biến và best slot theo cohort",
+      "hard_cases": "Địa chỉ mới; timezone thiếu; mùa vụ; bot; opt-out sau khi đã lên lịch; thay giờ mùa hè",
+      "source_ids": [
+        "D365-SEND"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "EMK-AI-02",
+      "name": "Soạn email cá nhân hóa có ràng buộc nguồn và consent",
+      "input_description": "Brief chiến dịch đã duyệt, phân khúc có consent, dữ liệu ưu đãi còn hiệu lực và trường cho phép cá nhân hóa",
+      "target": "Email/subject được biên tập viên duyệt, source spans và trường cá nhân hóa được phép",
+      "learned_component": "Fine-tune conditional generator/LoRA; tách factual slots khỏi wording và validator consent/offer",
+      "output_description": "Subject, body, source references và warnings; không sinh nội dung theo dữ liệu nhạy cảm",
+      "baseline": "Template mail-merge và model nền chưa fine-tune",
+      "hard_cases": "Ưu đãi hết hạn; thiếu tên; phân khúc quá nhỏ; injection từ CRM note; thông tin khách khác",
+      "source_ids": [
+        "ODOO-WRITE",
+        "ODOO-FIELD"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

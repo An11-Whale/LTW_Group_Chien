@@ -1,0 +1,43 @@
+{
+  "module": "Dashboard",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "DASH-AI-01",
+      "name": "Dự báo KPI có phân cấp và khoảng tin cậy",
+      "input_description": "KPI theo thời gian và chiều phân tích có quyền, snapshot definition/formula, lịch đầy đủ và điểm thay đổi định nghĩa",
+      "target": "Giá trị KPI các kỳ tương lai tính bằng cùng formula/version; không nối chuỗi khác định nghĩa như cùng KPI",
+      "learned_component": "Huấn luyện multi-series quantile forecaster, reconciliation theo dimension khi là chỉ tiêu cộng được",
+      "output_description": "Forecast 4/8/12 kỳ, interval, definition_version, cutoff và chất lượng theo từng nhóm",
+      "baseline": "Seasonal naive và ETS/linear trend",
+      "hard_cases": "Đổi công thức KPI; số 0; missing kỳ; chuỗi ngắn; dimension mới; KPI không cộng được",
+      "source_ids": [
+        "PBI-FORECAST"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "DASH-AI-02",
+      "name": "Phát hiện và giải thích bất thường KPI",
+      "input_description": "Chuỗi KPI và các chiều phân rã được phép đọc, formula/version và lịch sự kiện đã biết",
+      "target": "Event/interval bất thường được analyst xác minh; có nhãn vận hành bình thường và sự cố dữ liệu",
+      "learned_component": "Huấn luyện temporal anomaly model; học nền mùa vụ, threshold trên validation, phân rã đóng góp theo dimension",
+      "output_description": "Anomaly score, khoảng kỳ, expected band và các chiều liên quan kèm chứng cứ drill-down",
+      "baseline": "Rolling MAD/z-score và seasonal residual threshold",
+      "hard_cases": "Ngày lễ; chiến dịch hợp lệ; dữ liệu về trễ; thay formula; dimension ít mẫu; nhiều cảnh báo tương quan",
+      "source_ids": [
+        "PBI-ANOMALY"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "module": "Sales",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "SAL-AI-01",
+      "name": "Dự báo doanh thu theo pipeline và kỳ",
+      "input_description": "Đơn bán đã xác nhận, doanh thu lịch sử và pipeline snapshot theo team/sản phẩm tại ngày chốt",
+      "target": "Doanh thu ghi nhận theo chính sách nguồn đã chốt cho các kỳ tương lai; không lẫn giá trị báo giá với hóa đơn đã thu",
+      "learned_component": "Huấn luyện forecaster có biến pipeline và phân cấp team–sản phẩm; reconciliation giữ nhất quán tổng/cấp con",
+      "output_description": "4/8/12 tuần, khoảng dự báo, phân rã và phiên bản chính sách ghi nhận",
+      "baseline": "Seasonal naive và weighted pipeline theo tỷ lệ cố định",
+      "hard_cases": "Đơn giao từng phần; hủy sau xác nhận; đổi tỷ giá; chu kỳ bán dài; team mới",
+      "source_ids": [
+        "D365-SALES-FORECAST"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "SAL-AI-02",
+      "name": "Gợi ý bán kèm theo ngữ cảnh báo giá",
+      "input_description": "Dòng báo giá, lịch sử mua trước đó, thuộc tính sản phẩm; giá/khả dụng lấy từ dịch vụ nghiệp vụ tại lúc hiển thị",
+      "target": "Mặt hàng được thêm/chấp nhận sau đề nghị trong dữ liệu train; tập test giữ lịch sử tương tác trước cutoff",
+      "learned_component": "Huấn luyện basket/context encoder và candidate ranker bằng negative sampling có hard negatives; có nhánh cold-start dùng nội dung",
+      "output_description": "Top-5 sản phẩm, lý do bổ sung, availability timestamp và confidence",
+      "baseline": "Popularity và item-item co-occurrence/association rules",
+      "hard_cases": "Sản phẩm ngừng bán; combo không tương thích; hàng đã có trong báo giá; khách chưa có lịch sử",
+      "source_ids": [
+        "D365-RECO",
+        "D365-POS"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

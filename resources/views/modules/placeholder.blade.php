@@ -1,0 +1,3 @@
+@extends('layout')
+@section('title',$module['label'].' | ERP Core')
+@section('content')<a href="/" class="text-sm text-indigo-600">← Tất cả ứng dụng</a><div class="mt-8 rounded-2xl border bg-white p-8"><span class="grid h-14 w-14 place-items-center rounded-xl text-2xl text-white" style="background:{{ $module['color'] }}">{{ $module['icon'] }}</span><p class="mt-6 text-sm font-semibold uppercase tracking-widest text-indigo-600">{{ $module['group'] }}</p><h1 class="mt-2 text-3xl font-bold">{{ $module['label'] }}</h1><p class="mt-3 text-slate-500">Module đã được đăng ký. Nghiệp vụ sẽ được phát triển độc lập trong phân hệ này.</p></div>@endsection

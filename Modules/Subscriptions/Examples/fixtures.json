@@ -1,0 +1,19 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "subscription_ref": "SUB-DEMO",
+    "period_start": "2026-12-01",
+    "period_end": "2026-12-31",
+    "amount": "100.00",
+    "existing_periods": []
+  },
+  "needs_attention": {
+    "subscription_ref": "SUB-DEMO",
+    "period_start": "2026-12-01",
+    "period_end": "2026-12-31",
+    "amount": "100.00",
+    "existing_periods": [
+      "2026-12-01/2026-12-31"
+    ]
+  }
+}

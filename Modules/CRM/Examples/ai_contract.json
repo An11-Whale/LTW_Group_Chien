@@ -1,0 +1,43 @@
+{
+  "module": "CRM",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "CRM-AI-01",
+      "name": "Chấm xác suất chuyển đổi lead theo snapshot",
+      "input_description": "Lead/cơ hội: nguồn, ngành, loại nhu cầu, độ đầy đủ và hoạt động trước mốc chấm; không dùng trạng thái thắng/thua tương lai",
+      "target": "Won/lost sau một cửa sổ đủ quan sát; lead còn mở chưa đủ cửa sổ không bị gán lost",
+      "learned_component": "Huấn luyện classifier cho dữ liệu bảng kết hợp nội dung nhu cầu; calibration và giải thích theo feature",
+      "output_description": "P(won), confidence, top factors, cutoff_at và cảnh báo thiếu dữ liệu",
+      "baseline": "Naive Bayes như nguồn Odoo và logistic regression",
+      "hard_cases": "Lead mới không có lịch sử; đổi nguồn chiến dịch; ít won; cùng khách ở nhiều cơ hội",
+      "source_ids": [
+        "ODOO-LEAD"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "CRM-AI-02",
+      "name": "Phát hiện lead/khách trùng có sai khác thông tin",
+      "input_description": "Tên, công ty, email/điện thoại chuẩn hóa, địa chỉ; chỉ hồ sơ trong phạm vi được phép tìm trùng",
+      "target": "Cặp cùng thực thể / khác thực thể do người duyệt; cùng công ty không mặc định cùng người",
+      "learned_component": "Huấn luyện Siamese encoder hoặc pair classifier; blocking sinh ứng viên, learned reranking và ngưỡng abstain",
+      "output_description": "Top-k lead nghi trùng, matched fields, score và bằng chứng khác biệt",
+      "baseline": "Exact email/phone và Jaro-Winkler/fuzzy weighted rules",
+      "hard_cases": "Tên Việt có/không dấu; email dùng chung; đổi số điện thoại; hai người cùng tên; công ty con",
+      "source_ids": [
+        "D365-DUP"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

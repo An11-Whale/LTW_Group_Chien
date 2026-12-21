@@ -1,0 +1,44 @@
+{
+  "module": "Knowledge",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "KNW-AI-01",
+      "name": "Tìm tri thức theo câu hỏi có phiên bản và quyền",
+      "input_description": "Câu hỏi, bài/đoạn tri thức đã công bố, taxonomy và version; nguồn cá nhân bị loại khi không có quyền",
+      "target": "Question–article/chunk relevance do người dùng nghiệp vụ đánh giá, có no-answer",
+      "learned_component": "Fine-tune dual encoder hoặc learned sparse retrieval, hard negatives trùng từ khác điều kiện",
+      "output_description": "Top-k bài/đoạn và phần giải thích khớp ý, source/version và trạng thái thiếu kết quả",
+      "baseline": "BM25 và frozen dense retrieval",
+      "hard_cases": "Bài bị thu hồi; hai phiên bản mâu thuẫn; câu hỏi Việt không dấu; hỏi nhiều ý; quyền vừa đổi",
+      "source_ids": [
+        "OPENSEARCH",
+        "ODOO-AGENT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "KNW-AI-02",
+      "name": "Tạo đề xuất bài tri thức từ hồ sơ đã giải quyết",
+      "input_description": "Ticket/case đã đóng có xác nhận, ghi chú xử lý và nguồn được cho phép công bố",
+      "target": "Cặp case–article do biên tập viên duyệt, mỗi bước xử lý có source span và thông tin cần ẩn",
+      "learned_component": "Fine-tune model sinh cấu trúc vấn đề–điều kiện–cách xử lý–giới hạn; kiểm tra groundedness và ẩn dữ liệu riêng",
+      "output_description": "Bài nháp, citations, redaction report và cảnh báo thiếu bước đã xác nhận",
+      "baseline": "Extractive summary/template và model nền chưa fine-tune",
+      "hard_cases": "Case có PII; giải pháp thử thất bại; tài liệu hết hiệu lực; nhiều khách chung thread; nguyên nhân chưa xác định",
+      "source_ids": [
+        "D365-KNOWLEDGE"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

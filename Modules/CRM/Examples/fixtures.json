@@ -1,0 +1,23 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "email": "new@example.invalid",
+    "company": "Công ty mẫu",
+    "existing": [
+      {
+        "ref": "LEAD-01",
+        "email": "other@example.invalid"
+      }
+    ]
+  },
+  "needs_attention": {
+    "email": "NEW@example.invalid",
+    "company": "Công ty mẫu",
+    "existing": [
+      {
+        "ref": "LEAD-01",
+        "email": "new@example.invalid"
+      }
+    ]
+  }
+}

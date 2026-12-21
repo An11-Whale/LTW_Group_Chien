@@ -1,0 +1,43 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "shifts": [
+      {
+        "resource": "RES-A",
+        "date": "2026-12-15",
+        "start": 540,
+        "end": 600,
+        "available_start": 480,
+        "available_end": 1020
+      },
+      {
+        "resource": "RES-A",
+        "date": "2026-12-15",
+        "start": 600,
+        "end": 660,
+        "available_start": 480,
+        "available_end": 1020
+      }
+    ]
+  },
+  "needs_attention": {
+    "shifts": [
+      {
+        "resource": "RES-A",
+        "date": "2026-12-15",
+        "start": 540,
+        "end": 620,
+        "available_start": 480,
+        "available_end": 1020
+      },
+      {
+        "resource": "RES-A",
+        "date": "2026-12-15",
+        "start": 600,
+        "end": 660,
+        "available_start": 480,
+        "available_end": 1020
+      }
+    ]
+  }
+}

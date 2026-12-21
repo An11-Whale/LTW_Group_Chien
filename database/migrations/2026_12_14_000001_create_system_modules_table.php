@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up():void { Schema::create('system_modules',function(Blueprint $t):void{$t->id();$t->string('code',64)->unique('system_modules_code_unique');$t->string('label',100);$t->string('icon',100)->default('◈');$t->string('color',20)->default('#6366f1');$t->boolean('enabled')->default(true);$t->unsignedInteger('sort_order')->default(999);$t->timestamps();});}public function down():void{Schema::dropIfExists('system_modules');} };

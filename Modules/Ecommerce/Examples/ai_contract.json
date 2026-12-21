@@ -1,0 +1,43 @@
+{
+  "module": "Ecommerce",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "ECM-AI-01",
+      "name": "Tìm sản phẩm theo ý nghĩa và điều kiện mua",
+      "input_description": "Query Việt/Anh, tiêu đề/mô tả/thuộc tính sản phẩm công bố; filter giá/tồn/quyền từ nghiệp vụ",
+      "target": "Query–product relevance 0/1/2 do người đánh giá; có truy vấn không có kết quả",
+      "learned_component": "Fine-tune bi-encoder tương phản hoặc sparse encoder trên hard negatives; kết hợp lexical và learned retrieval",
+      "output_description": "Top-k sản phẩm cùng reason/score; facet lọc chính xác và trạng thái không có kết quả",
+      "baseline": "BM25 và frozen embedding model",
+      "hard_cases": "Sai chính tả; tên gọi vùng miền; điều kiện giá; SKU gần giống nhưng sai thông số; sản phẩm chưa công bố",
+      "source_ids": [
+        "OPENSEARCH"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "ECM-AI-02",
+      "name": "Gợi ý sản phẩm cá nhân hóa theo phiên/khách",
+      "input_description": "Tương tác đã consent: xem/thêm giỏ/mua trước cutoff, thuộc tính sản phẩm và ngữ cảnh phiên",
+      "target": "Tương tác/mua trong cửa sổ kế tiếp; loại bot và tín hiệu đã xảy ra sau ngày chấm",
+      "learned_component": "Huấn luyện user–item/sequence recommender, implicit-feedback objective và nhánh cold-start",
+      "output_description": "Top-10 theo khách có consent; guest nhận model theo phiên/nội dung và nhãn lý do",
+      "baseline": "Popularity theo category và item-item collaborative filtering",
+      "hard_cases": "Khách mới; item mới; opt-out; chủ yếu negative implicit; sản phẩm không còn bán",
+      "source_ids": [
+        "D365-RECO"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

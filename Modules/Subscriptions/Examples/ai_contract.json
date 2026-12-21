@@ -1,0 +1,43 @@
+{
+  "module": "Subscriptions",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "SUB-AI-01",
+      "name": "Dự đoán nguy cơ không gia hạn theo cửa sổ",
+      "input_description": "Subscription snapshot, kỳ phí, lịch sử gia hạn/thanh toán và mức sử dụng trước ngày chấm",
+      "target": "Gia hạn / không gia hạn sau grace window đã xác nhận; trường hợp chưa đủ quan sát bị censor",
+      "learned_component": "Huấn luyện calibrated churn classifier hoặc survival model; không dùng lý do hủy được nhập sau cutoff",
+      "output_description": "P(churn), horizon, ngày hết hiệu lực dự báo và yếu tố ảnh hưởng",
+      "baseline": "Logistic regression/RFM với cùng cửa sổ",
+      "hard_cases": "Gói mới; chuyển gói không phải churn; tạm dừng; thanh toán trễ nhưng gia hạn; tài khoản mới",
+      "source_ids": [
+        "D365-CHURN"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "SUB-AI-02",
+      "name": "Xếp hạng gói nâng cấp phù hợp lịch sử sử dụng",
+      "input_description": "Gói hiện tại, usage đến cutoff, catalog quyền lợi và lịch sử đổi gói/ưu tiên đã đồng ý",
+      "target": "Gói được người dùng chọn sau đề nghị; giữ cả không đổi gói và gói không đủ điều kiện",
+      "learned_component": "Huấn luyện context-aware ranker theo usage và nội dung gói; ràng buộc eligibility do service kiểm tra",
+      "output_description": "Top-3 gói với quyền lợi thêm, chênh phí do pricing service và mức phù hợp",
+      "baseline": "Rule threshold usage và popularity theo nhóm gói",
+      "hard_cases": "Usage bùng ngắn hạn; gói hết hiệu lực; chưa đủ kỳ quan sát; downgrade phù hợp hơn; không có gói đủ điều kiện",
+      "source_ids": [
+        "D365-RECO"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

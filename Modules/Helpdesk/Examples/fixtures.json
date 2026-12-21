@@ -1,0 +1,15 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "received_at": "2026-12-15T09:00:00+00:00",
+    "snapshot_at": "2026-12-15T09:30:00+00:00",
+    "clock_type": "elapsed",
+    "target_minutes": 60
+  },
+  "needs_attention": {
+    "received_at": "2026-12-15T09:00:00+00:00",
+    "snapshot_at": "2026-12-15T10:01:00+00:00",
+    "clock_type": "elapsed",
+    "target_minutes": 60
+  }
+}

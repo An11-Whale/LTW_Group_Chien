@@ -1,0 +1,44 @@
+{
+  "module": "Manufacturing",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "MFG-AI-01",
+      "name": "Phát hiện lỗi ngoại quan từ ảnh kiểm tra thành phẩm",
+      "input_description": "Ảnh sản phẩm/lô ở điểm kiểm tra, loại sản phẩm và điều kiện chụp; có quyền dùng ảnh",
+      "target": "Ảnh/bbox/mask lỗi do người kiểm định gán; ít nhất ba dạng lỗi và lớp đạt",
+      "learned_component": "Fine-tune CNN/ViT detector hoặc segmenter; augment chỉ trong train, hiệu chỉnh ngưỡng theo loại lỗi",
+      "output_description": "Loại lỗi, bbox/mask, confidence, ảnh gốc và model_version",
+      "baseline": "Feature + linear classifier và backbone pretrained chưa fine-tune",
+      "hard_cases": "Vết bẩn giống lỗi; ánh sáng đổi; loại hàng mới; khuyết tật nhỏ; nhiều ảnh cùng một sản phẩm",
+      "source_ids": [
+        "SAP-VISUAL",
+        "SAP-VISUAL-MODE"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "MFG-AI-02",
+      "name": "Dự báo thời lượng công đoạn và ảnh hưởng chi phí",
+      "input_description": "Operation/BoM version, work center, quantity, setup time và lịch sử chạy trước lúc phát lệnh",
+      "target": "Giờ setup/chạy thực tế theo operation sau đóng; downtime và chờ được tách nhãn",
+      "learned_component": "Huấn luyện quantile model theo operation/work center, có tác động batch size và nhánh cold-start",
+      "output_description": "p50/p90 giờ công đoạn và ước tính chi phí dùng đơn giá nghiệp vụ đã chốt",
+      "baseline": "Default Duration/rolling mean như nguồn Odoo và hồi quy tuyến tính theo lượng",
+      "hard_cases": "Đổi BoM; batch nhỏ; máy dừng; rework; chạy nhiều lệnh song song",
+      "source_ids": [
+        "ODOO-MO"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

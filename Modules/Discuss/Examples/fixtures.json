@@ -1,0 +1,17 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "message": "Nhờ @{alice} review bản nháp.",
+    "members": [
+      "alice",
+      "bob"
+    ]
+  },
+  "needs_attention": {
+    "message": "Nhờ @{outsider} review.",
+    "members": [
+      "alice",
+      "bob"
+    ]
+  }
+}

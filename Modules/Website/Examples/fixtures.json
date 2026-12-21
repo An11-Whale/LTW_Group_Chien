@@ -1,0 +1,27 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "slug": "gioi-thieu",
+    "locale": "vi",
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Giới thiệu"
+      },
+      {
+        "type": "paragraph",
+        "text": "Nội dung mẫu được biên tập."
+      }
+    ]
+  },
+  "needs_attention": {
+    "slug": "gioi-thieu",
+    "locale": "vi",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "<script>alert(1)</script>"
+      }
+    ]
+  }
+}

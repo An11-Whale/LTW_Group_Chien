@@ -1,0 +1,8 @@
+@extends('layout')
+@section('title','Cấu hình hệ thống | ERP Core')
+@section('content')
+<div class="mb-8"><p class="text-sm font-semibold uppercase tracking-widest text-indigo-600">Quản trị</p><h1 class="mt-2 text-3xl font-bold">Cấu hình phân hệ</h1><p class="mt-2 text-slate-500">Bật hoặc tắt module, đổi nhãn và thứ tự hiển thị.</p></div>
+@if(session('status'))<p class="mb-4 rounded-lg bg-emerald-50 p-3 text-emerald-700">{{ session('status') }}</p>@endif
+<div class="overflow-hidden rounded-2xl border bg-white"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="p-4">Module</th><th class="p-4">Nhãn</th><th class="p-4">Thứ tự</th><th class="p-4">Trạng thái</th><th></th></tr></thead><tbody>@foreach($modules as $module)<tr class="border-t"><td class="p-4 font-medium">{{ $module['code'] }}</td><form method="post" action="{{ route('admin.system-config.update',$module['code']) }}">@csrf @method('PATCH')<td class="p-4"><input name="label" value="{{ $module['label'] }}" class="rounded border px-2 py-1"></td><td class="p-4"><input name="sort_order" type="number" min="0" value="{{ $module['sort_order'] ?? 999 }}" class="w-20 rounded border px-2 py-1"></td><td class="p-4"><select name="enabled" class="rounded border px-2 py-1"><option value="1" @selected($module['enabled'])>Đang bật</option><option value="0" @selected(!$module['enabled'])>Đang tắt</option></select></td><td class="p-4"><button class="rounded-lg bg-indigo-600 px-3 py-2 text-white">Lưu</button></td></form></tr>@endforeach</tbody></table></div>
+<p class="mt-5 text-sm text-slate-500">Driver CSDL: <strong>{{ config('database.default') }}</strong></p>
+@endsection

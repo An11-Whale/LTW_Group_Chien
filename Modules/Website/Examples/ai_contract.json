@@ -1,0 +1,44 @@
+{
+  "module": "Website",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "WEB-AI-01",
+      "name": "Tìm nội dung website theo ý nghĩa và trạng thái công bố",
+      "input_description": "Query người dùng, text trang đã công bố, taxonomy và locale; không đưa trang nháp/private vào index công khai",
+      "target": "Query–page relevance nhiều mức do biên tập viên gán; gồm no-result và query khác locale",
+      "learned_component": "Fine-tune encoder semantic/hybrid với hard negatives trùng từ nhưng khác nội dung; lọc visibility trước retrieval",
+      "output_description": "Top-k page/section, snippet có nguồn và score; giữ URL hiện hành",
+      "baseline": "BM25 và frozen embedding search",
+      "hard_cases": "Trang bị gỡ; slug đổi; trang gần giống; Việt không dấu; truy vấn có script; nội dung chưa công bố",
+      "source_ids": [
+        "OPENSEARCH"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "WEB-AI-02",
+      "name": "Soạn nội dung trang theo brief và nguồn được duyệt",
+      "input_description": "Brief, thuộc tính sản phẩm/dịch vụ đã duyệt, tone/locale và bộ block cho phép; nguồn giá lấy theo timestamp",
+      "target": "Cặp brief–page sections đã biên tập, mỗi claim số liệu có nguồn; có mẫu từ chối thiếu dữ liệu",
+      "learned_component": "Fine-tune model sinh section JSON/Markdown; render bằng allowlist block, kiểm tra grounding và sanitize",
+      "output_description": "Draft sections, SEO description, source IDs và phần cần bổ sung",
+      "baseline": "Template blocks và model nền chưa fine-tune",
+      "hard_cases": "Yêu cầu bịa chứng nhận; nguồn mâu thuẫn; prompt injection trong file; link ngoài không duyệt; số liệu cũ",
+      "source_ids": [
+        "ODOO-WRITE",
+        "ODOO-FIELD"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

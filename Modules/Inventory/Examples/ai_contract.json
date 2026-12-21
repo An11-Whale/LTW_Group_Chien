@@ -1,0 +1,43 @@
+{
+  "module": "Inventory",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "WHS-AI-01",
+      "name": "Dự báo nhu cầu đa SKU/kho có khoảng bất định",
+      "input_description": "Xuất bán/tiêu thụ theo SKU–kho–tuần, lịch hết hàng, khuyến mại đã biết, trả hàng tách riêng",
+      "target": "Nhu cầu tuần tương lai; phân biệt lượng bán quan sát với nhu cầu bị mất do hết hàng",
+      "learned_component": "Huấn luyện global forecaster cho intermittent demand và quantile; đánh giá riêng slow/fast mover",
+      "output_description": "Forecast 4/8/12 tuần, p10/p50/p90 và cờ nhu cầu bị censor",
+      "baseline": "Seasonal naive, Croston/SBA và mô hình tuyến tính lag",
+      "hard_cases": "SKU mới; tuần không bán; hết hàng kéo dài; trả hàng lớn; đổi đơn vị tính",
+      "source_ids": [
+        "D365-DEMAND"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "WHS-AI-02",
+      "name": "Phát hiện bất thường luân chuyển và điều chỉnh tồn",
+      "input_description": "Chuỗi nhập/xuất/điều chỉnh theo SKU–kho–ngày; số lượng, lý do, thời điểm đã ghi; không dùng danh tính nhân viên làm nhãn gian lận",
+      "target": "Sự kiện/đoạn bất thường do kiểm kho xác minh; dữ liệu lỗi tổng hợp có cờ riêng, không tính là bằng chứng thực tế",
+      "learned_component": "Huấn luyện model temporal reconstruction/density hoặc supervised anomaly model; threshold chọn trên validation",
+      "output_description": "Anomaly score, khoảng thời gian, chỉ tiêu lệch, hồ sơ nguồn và mức chắc chắn",
+      "baseline": "Rolling z-score/MAD theo SKU–kho và isolation forest cơ sở",
+      "hard_cases": "Điều chỉnh hợp lệ sau kiểm kê; mùa cao điểm; chuyển kho hai đầu; thiếu dữ liệu; số lượng âm do lỗi đồng bộ",
+      "source_ids": [
+        "PBI-ANOMALY"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

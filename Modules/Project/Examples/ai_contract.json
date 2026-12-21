@@ -1,0 +1,43 @@
+{
+  "module": "Project",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "PRJ-AI-01",
+      "name": "Đề xuất phân rã WBS có cấu trúc và truy vết phạm vi",
+      "input_description": "Brief dự án đã duyệt, deliverable, mốc và WBS mẫu được phép dùng; giới hạn task/cấp được cấu hình",
+      "target": "WBS chuẩn do người quản lý gán, từng node liên kết câu/đoạn brief và effort ước lượng",
+      "learned_component": "Fine-tune encoder-decoder/LoRA sinh JSON WBS; constrained decoding, kiểm tra coverage và dependency DAG",
+      "output_description": "Tree task/milestone, nguồn yêu cầu, duration/effort có nhãn ước lượng và danh sách thiếu thông tin",
+      "baseline": "WBS template theo loại dự án và model nền chưa fine-tune",
+      "hard_cases": "Brief mâu thuẫn; milestone không đủ thời gian; nhiệm vụ lặp; dependency cycle; mô tả ngoài phạm vi",
+      "source_ids": [
+        "D365-PROJECT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "PRJ-AI-02",
+      "name": "Nhận diện rủi ro tiến độ từ snapshot dự án",
+      "input_description": "Lịch task, dependency, cập nhật tiến độ, time/expense actual đã ghi trước ngày chấm",
+      "target": "Task/mốc trễ sau horizon; chốt định nghĩa baseline plan và scope change, không gán lại lịch tương lai để làm đẹp nhãn",
+      "learned_component": "Huấn luyện temporal/tabular classifier, calibration và feature attribution; có lớp thiếu dữ liệu",
+      "output_description": "P(trễ) theo mốc, horizon, driver có nguồn và đề nghị kiểm tra",
+      "baseline": "Earned-progress/overdue rules và logistic regression",
+      "hard_cases": "Task mới; dự án ít actual; đổi baseline; task phụ thuộc ngoài dự án; trễ do nghỉ hợp lệ",
+      "source_ids": [
+        "D365-PROJECT"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

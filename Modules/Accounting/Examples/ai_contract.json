@@ -1,0 +1,43 @@
+{
+  "module": "Accounting",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "ACC-AI-01",
+      "name": "Xếp hạng phương án đối soát ngân hàng",
+      "input_description": "Dòng sao kê: ngày, tiền tệ, số tiền, diễn giải; bút toán còn mở và phân bổ trước thời điểm đối soát",
+      "target": "Nhóm dòng sao kê–bút toán đã được kế toán xác nhận; có nhãn không có cặp đúng",
+      "learned_component": "Huấn luyện pairwise/listwise ranker từ đặc trưng số/ngày và encoder diễn giải; sinh ứng viên một–một, một–nhiều có giới hạn rồi xếp hạng",
+      "output_description": "Top-3 nhóm ứng viên với ledger_ids, score, chênh lệch tiền/ngày và lý do dựa dữ liệu",
+      "baseline": "Exact amount/date + fuzzy text; ranker tuyến tính",
+      "hard_cases": "Phí ngân hàng; cùng số tiền khác khách; gộp nhiều hóa đơn; sai tiền tệ; chưa có bút toán",
+      "source_ids": [
+        "BC-RECON"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "ACC-AI-02",
+      "name": "Dự báo dòng tiền theo đơn vị và kịch bản",
+      "input_description": "Dòng thu/chi theo tuần, hóa đơn mở, hạn thanh toán và số dư tại ngày chốt; lịch thu chỉ dùng thông tin đã biết",
+      "target": "Tổng thu, chi và số dư thực tế của từng tuần tương lai; không dùng hóa đơn được tạo sau ngày dự báo",
+      "learned_component": "Huấn luyện mô hình đa chuỗi có biến ngoại sinh và quantile loss, dự báo thu/chi riêng rồi đối chiếu số dư",
+      "output_description": "Forecast 4/8/12 tuần, p10/p50/p90, phiên bản dữ liệu và so sánh kế hoạch–thực tế",
+      "baseline": "Seasonal naive và kế hoạch thu/chi theo ngày đến hạn",
+      "hard_cases": "Khách trả một phần; kỳ nghỉ; khoản lớn không lặp; thiếu lịch sử; thay đổi kỳ kế toán",
+      "source_ids": [
+        "D365-CASH"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

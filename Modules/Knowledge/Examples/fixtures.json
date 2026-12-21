@@ -1,0 +1,31 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "article_title": "Hướng dẫn mẫu",
+    "references": [
+      "POLICY-A"
+    ],
+    "sources": [
+      {
+        "ref": "POLICY-A",
+        "version": 2,
+        "current_version": 2,
+        "published": true
+      }
+    ]
+  },
+  "needs_attention": {
+    "article_title": "Hướng dẫn mẫu",
+    "references": [
+      "POLICY-A"
+    ],
+    "sources": [
+      {
+        "ref": "POLICY-A",
+        "version": 1,
+        "current_version": 2,
+        "published": true
+      }
+    ]
+  }
+}

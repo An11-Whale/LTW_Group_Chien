@@ -1,0 +1,43 @@
+{
+  "module": "Documents",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "DOC-AI-01",
+      "name": "Phân loại tài liệu và đề xuất vị trí trong cây thư mục",
+      "input_description": "Text/layout của phiên bản file, taxonomy loại tài liệu và cây thư mục được phép quản lý",
+      "target": "Loại tài liệu và folder đích được người quản trị xác nhận; có unknown và phân quyền đích",
+      "learned_component": "Fine-tune hierarchical classifier cho loại/folder; tách taxonomy mới và ngưỡng reject",
+      "output_description": "Loại, folder candidate IDs, confidence, source spans và unknown reason",
+      "baseline": "TF-IDF classifier và keyword/template rules",
+      "hard_cases": "File chứa nhiều loại; scan lỗi; folder đổi tên; nhầm hóa đơn–đơn mua; không có quyền thư mục đích",
+      "source_ids": [
+        "ODOO-SORT"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "DOC-AI-02",
+      "name": "Trích metadata có schema theo loại tài liệu",
+      "input_description": "PDF/DOCX/Markdown phiên bản đã parse, page/token offsets, schema đã duyệt theo loại",
+      "target": "Field/value/span do người gán; tối thiểu ba schema với trường bắt buộc, lặp và thiếu",
+      "learned_component": "Fine-tune span/layout extractor hoặc schema-conditioned decoder; normalize theo loại trường",
+      "output_description": "JSON typed fields, provenance page/span, confidence và lỗi schema",
+      "baseline": "Regex/template và model nền chưa fine-tune",
+      "hard_cases": "Ngày mơ hồ; nhiều bên ký; bảng lặp; trường không tồn tại; parser làm mất công thức",
+      "source_ids": [
+        "SAP-DOC"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

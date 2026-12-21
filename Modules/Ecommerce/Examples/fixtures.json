@@ -1,0 +1,25 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "lines": [
+      {
+        "sku": "SKU-A",
+        "quantity": 2,
+        "available": 5,
+        "cart_price": "25.00",
+        "current_price": "25.00"
+      }
+    ]
+  },
+  "needs_attention": {
+    "lines": [
+      {
+        "sku": "SKU-A",
+        "quantity": 2,
+        "available": 1,
+        "cart_price": "25.00",
+        "current_price": "26.00"
+      }
+    ]
+  }
+}

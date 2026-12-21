@@ -1,0 +1,37 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "date": "2026-12-15",
+    "entries": [
+      {
+        "task_ref": "TASK-A",
+        "start_minute": 540,
+        "end_minute": 600,
+        "billable": true
+      },
+      {
+        "task_ref": "TASK-B",
+        "start_minute": 600,
+        "end_minute": 660,
+        "billable": false
+      }
+    ]
+  },
+  "needs_attention": {
+    "date": "2026-12-15",
+    "entries": [
+      {
+        "task_ref": "TASK-A",
+        "start_minute": 540,
+        "end_minute": 610,
+        "billable": true
+      },
+      {
+        "task_ref": "TASK-B",
+        "start_minute": 600,
+        "end_minute": 660,
+        "billable": false
+      }
+    ]
+  }
+}

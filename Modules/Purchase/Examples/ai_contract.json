@@ -1,0 +1,43 @@
+{
+  "module": "Purchase",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "PUR-AI-01",
+      "name": "Dự báo trễ giao theo dòng đơn mua",
+      "input_description": "PO line: ngày đặt/hẹn, hàng, lượng, nhà cung cấp, lịch sử giao đã biết; lịch thay đổi hẹn được snapshot",
+      "target": "Số ngày giao trễ tại lần nhận hoàn tất và cờ chưa hoàn tất; quy tắc partial receipt được chốt",
+      "learned_component": "Huấn luyện quantile regressor với nhóm supplier/item và uncertainty; không dùng ngày nhận thực tế làm input",
+      "output_description": "p50/p90 ngày trễ, khoảng ngày nhận và top factors cho mỗi PO line",
+      "baseline": "Lead time trung vị theo supplier/item và quantile tuyến tính",
+      "hard_cases": "Nhà cung cấp mới; nhiều đợt nhận; thay ngày hẹn; hàng mùa vụ; PO chưa đóng",
+      "source_ids": [
+        "SAP-DELIVERY"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "PUR-AI-02",
+      "name": "Ghép dòng hóa đơn với dòng PO/phiếu nhận",
+      "input_description": "Nội dung dòng hóa đơn đã trích, PO còn mở, mã hàng nhà cung cấp, đơn vị và số lượng đã nhận",
+      "target": "Ánh xạ invoice_line tới một/nhiều PO_line do mua hàng/kế toán xác nhận, gồm unmatched",
+      "learned_component": "Huấn luyện text/tabular ranker; assignment solver chỉ áp ràng buộc số lượng/tiền sau learned score",
+      "output_description": "Đề xuất mapping kèm score, sai lệch giá/lượng và nguồn nhận hàng",
+      "baseline": "Exact vendor item code và fuzzy description + amount",
+      "hard_cases": "Một dòng gộp nhiều PO; mô tả khác mã; quy đổi đơn vị; invoice trùng; PO khác đơn vị",
+      "source_ids": [
+        "BC-PO"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

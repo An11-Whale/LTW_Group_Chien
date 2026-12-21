@@ -1,0 +1,43 @@
+{
+  "module": "POS",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "POS-AI-01",
+      "name": "Gợi ý bổ sung giỏ hàng tại quầy",
+      "input_description": "Giỏ hiện tại theo thứ tự quét, lịch sử giỏ đã thanh toán, danh mục/chi nhánh; không cần danh tính khách",
+      "target": "Sản phẩm tiếp theo hoặc sản phẩm được mua kèm trong giỏ đã hoàn tất, bỏ giỏ hủy khỏi positive",
+      "learned_component": "Huấn luyện sequence/basket recommendation với negative sampling; giữ candidate filter tồn/giá ở ngoài model",
+      "output_description": "Top-5 item bổ sung, lý do tương quan giỏ và thời điểm dữ liệu giá",
+      "baseline": "Frequently bought together từ co-occurrence và popularity",
+      "hard_cases": "Khách vãng lai; hàng hoàn; sản phẩm thay thế; trùng SKU; mất kết nối model",
+      "source_ids": [
+        "D365-POS"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "POS-AI-02",
+      "name": "Tóm tắt sản phẩm có ràng buộc số liệu tại quầy",
+      "input_description": "Thông số SKU được duyệt, nguồn giá/khuyến mại/khả dụng có timestamp; câu hỏi tư vấn",
+      "target": "Cặp ngữ cảnh–tóm tắt được người quản lý sản phẩm kiểm tra, kèm span bằng chứng cho từng claim",
+      "learned_component": "Fine-tune model sinh bằng adapter/LoRA; decoding theo schema rồi validator số liệu và source grounding",
+      "output_description": "Highlights, điều kiện áp dụng, nguồn từng claim; không tự sinh giá hoặc tồn",
+      "baseline": "Template theo thuộc tính và cùng model nền chưa fine-tune",
+      "hard_cases": "Hai biến thể gần tên; khuyến mại hết hạn; dữ liệu xung đột; hàng hết; câu hỏi ngoài catalog",
+      "source_ids": [
+        "D365-POS-TEXT"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

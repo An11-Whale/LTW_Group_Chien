@@ -1,0 +1,836 @@
+{
+  "review_date": "2026-12-15",
+  "odoo18_tree_sha": "e5907f140835a081568eaf09e432d5ac4da7cae1",
+  "odoo18_sources": [
+    {
+      "path": "finance/accounting/bank/reconciliation",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/bank/reconciliation.rst",
+      "sha256": "03b71c519bb6167507f2a073079c77ed8f293ee804ec10c7bc37aeabf84978b8",
+      "bytes": 6824
+    },
+    {
+      "path": "finance/accounting/customer_invoices",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/customer_invoices.rst",
+      "sha256": "98ad05f63a14b7ad198e973c24a1d44acb4522603acd57aee046ea3ef12d9680",
+      "bytes": 9737
+    },
+    {
+      "path": "finance/accounting/customer_invoices/credit_notes",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/customer_invoices/credit_notes.rst",
+      "sha256": "cf81c9b82c208dcdefef067acbea25dda52a701f1026411a77603c447638110a",
+      "bytes": 5019
+    },
+    {
+      "path": "finance/accounting/get_started/cheat_sheet",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/get_started/cheat_sheet.rst",
+      "sha256": "84d74e0e0b61ad2d3fbacaca4543b879247271f645c4e016a109e09bae6eab50",
+      "bytes": 30149
+    },
+    {
+      "path": "finance/accounting/payments",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/payments.rst",
+      "sha256": "6796ee275fe73593024927132732b012dfa04c6b54785772aba14dbc24d3d833",
+      "bytes": 18633
+    },
+    {
+      "path": "finance/accounting/reporting/year_end",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/reporting/year_end.rst",
+      "sha256": "dfa460c466b5955ce6496fed1b5e8393576ca1df6d0857dedbac3ffeb373dfc5",
+      "bytes": 6902
+    },
+    {
+      "path": "finance/accounting/vendor_bills/invoice_digitization",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/finance/accounting/vendor_bills/invoice_digitization.rst",
+      "sha256": "f84c0394bd72d0ddc295a08dcfdd1572e4d145fc84bd0e44cec4315d33389025",
+      "bytes": 8459
+    },
+    {
+      "path": "hr/employees/departments",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/hr/employees/departments.rst",
+      "sha256": "ad2b242b06cbd800393b05b06f5ef4ad14b65637fbd1852c55e5ec37da44111e",
+      "bytes": 6894
+    },
+    {
+      "path": "hr/employees/new_employee",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/hr/employees/new_employee.rst",
+      "sha256": "9533a4163bded52d42d7f62742e7be7c4b22212b6bec7566ea54c28389887843",
+      "bytes": 31984
+    },
+    {
+      "path": "hr/employees/offboarding",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/hr/employees/offboarding.rst",
+      "sha256": "4d90c3274661a5726f6ad355745fba072aa998fb976005b5b9db047987a474fa",
+      "bytes": 13824
+    },
+    {
+      "path": "hr/payroll/contracts",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/hr/payroll/contracts.rst",
+      "sha256": "eea8173227e8202c72bf34b4cff4118c76f72da9915baa910f3511d2d46cb74a",
+      "bytes": 19679
+    },
+    {
+      "path": "hr/time_off",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/hr/time_off.rst",
+      "sha256": "ef84171ba5fd7bfcb3b5d8769209751e0171ea6e1047e2dd07d9bba057bf9b6f",
+      "bytes": 29567
+    },
+    {
+      "path": "inventory_and_mrp/barcode/operations/process_transfers",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/barcode/operations/process_transfers.rst",
+      "sha256": "3eea358463802245d80c1fe2101a36c42d6d92bf1373287dac6e4ff85e736bf8",
+      "bytes": 2523
+    },
+    {
+      "path": "inventory_and_mrp/inventory/product_management/product_tracking",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/inventory/product_management/product_tracking.rst",
+      "sha256": "34b7c591809c47b4134c6911d1281d9cf9eaed39e410ae698fa60228838ccf9d",
+      "bytes": 4717
+    },
+    {
+      "path": "inventory_and_mrp/inventory/shipping_receiving/daily_operations/receipts_delivery_one_step",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/receipts_delivery_one_step.rst",
+      "sha256": "29425abbaadb67d9bb0dec2740016cdaa76369e4edf3f87cee7d94578ea685e8",
+      "bytes": 5923
+    },
+    {
+      "path": "inventory_and_mrp/inventory/shipping_receiving/reservation_methods/at_confirmation",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/inventory/shipping_receiving/reservation_methods/at_confirmation.rst",
+      "sha256": "8005657c52440a3298d45db44f84c943ec9f6a772f2304c5a697b72da0d3e3c2",
+      "bytes": 4079
+    },
+    {
+      "path": "inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.rst",
+      "sha256": "007ce46c17328f0c3c4b2471b45586aeec047c1be499113770479b09ad3668dd",
+      "bytes": 18888
+    },
+    {
+      "path": "inventory_and_mrp/manufacturing/advanced_configuration/work_order_dependencies",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/manufacturing/advanced_configuration/work_order_dependencies.rst",
+      "sha256": "5673408e59c9b4b66ff80c1335d0d5118a9a638d15d526327d2039706e927ac4",
+      "bytes": 9473
+    },
+    {
+      "path": "inventory_and_mrp/manufacturing/basic_setup/bill_configuration",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/manufacturing/basic_setup/bill_configuration.rst",
+      "sha256": "605f5febc3a976e9c24d32cc0d2b28c4781b694f61165e4fe88b2831ddbf418c",
+      "bytes": 12379
+    },
+    {
+      "path": "inventory_and_mrp/manufacturing/basic_setup/mo_costs",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/manufacturing/basic_setup/mo_costs.rst",
+      "sha256": "d45c8b1f89120734cb9010cb3ff61b2d521dbd0d9edfa26b24943fca04c14807",
+      "bytes": 12322
+    },
+    {
+      "path": "inventory_and_mrp/manufacturing/basic_setup/two_step_manufacturing",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/manufacturing/basic_setup/two_step_manufacturing.rst",
+      "sha256": "8fd5bd85cc620e15246b81761452568a22503c722e73ac8a6499dcaacd811c3d",
+      "bytes": 9363
+    },
+    {
+      "path": "inventory_and_mrp/manufacturing/workflows/use_mps",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/manufacturing/workflows/use_mps.rst",
+      "sha256": "41b858d7287eda767eeec1a0d687879f5285cb0f295b1fb3262a08e20dfe03bf",
+      "bytes": 17536
+    },
+    {
+      "path": "inventory_and_mrp/purchase/manage_deals/calls_for_tenders",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/purchase/manage_deals/calls_for_tenders.rst",
+      "sha256": "fc612f51418b75d3c22d5eb8297792f033912a118a516b6cc7484e34467f73b6",
+      "bytes": 11558
+    },
+    {
+      "path": "inventory_and_mrp/purchase/manage_deals/control_bills",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/purchase/manage_deals/control_bills.rst",
+      "sha256": "6b344987216cac016c40c8678041679ed00a733d47adf1b0b3128e5c662605ad",
+      "bytes": 6925
+    },
+    {
+      "path": "inventory_and_mrp/purchase/manage_deals/manage",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/purchase/manage_deals/manage.rst",
+      "sha256": "d00572a89063b57c3326e6290dd781fe3ddcd58aa2d35f2f6e34c48bf9a4cc68",
+      "bytes": 10828
+    },
+    {
+      "path": "inventory_and_mrp/purchase/manage_deals/rfq",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/purchase/manage_deals/rfq.rst",
+      "sha256": "051b48f4dbda1614d403734d3e6c87c7496af1f2b4847e719853a10ac7580cce",
+      "bytes": 9336
+    },
+    {
+      "path": "inventory_and_mrp/quality/quality_management/quality_checks",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/inventory_and_mrp/quality/quality_management/quality_checks.rst",
+      "sha256": "50ded7b546143fc0135fbe6d42bcc81a298a70e534402dc1ee52605eb3fd54b3",
+      "bytes": 8881
+    },
+    {
+      "path": "marketing/email_marketing",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/marketing/email_marketing.rst",
+      "sha256": "2a5f6c8f61d7731acfe69823f5fb00a7e3acecd8b8752980ab9b0782c2c3f090",
+      "bytes": 37360
+    },
+    {
+      "path": "marketing/email_marketing/analyze_metrics",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/marketing/email_marketing/analyze_metrics.rst",
+      "sha256": "46e02d989d674c1d1855e7f71f2c695fc127b04807b6087d8a48f6705d5d86a2",
+      "bytes": 9529
+    },
+    {
+      "path": "marketing/email_marketing/mailing_lists",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/marketing/email_marketing/mailing_lists.rst",
+      "sha256": "84b31f937f252aa75b24938ede6b9c170cfffc78f2821c05c15c26a168653021",
+      "bytes": 11299
+    },
+    {
+      "path": "marketing/email_marketing/unsubscriptions",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/marketing/email_marketing/unsubscriptions.rst",
+      "sha256": "1f7b65f74c4b2e82df754bbb471ebd8be760e2e37750563e465bf70095330b4f",
+      "bytes": 6135
+    },
+    {
+      "path": "productivity/dashboards",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/dashboards.rst",
+      "sha256": "3402ef48c123f85a6f83ed227ac564e3db73857741badb3599e1ece248a0b77a",
+      "bytes": 13753
+    },
+    {
+      "path": "productivity/dashboards/build_and_customize_dashboards",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/dashboards/build_and_customize_dashboards.rst",
+      "sha256": "3e87d9d70211dd816e1fe63d2a6b5d69ac439661e01c8e1dbe9372cbe0856bd4",
+      "bytes": 11159
+    },
+    {
+      "path": "productivity/discuss",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/discuss.rst",
+      "sha256": "566c4532ead2dd5695fc087e610fb0c9b4f0737a0744de9377f7528d883b7acd",
+      "bytes": 7307
+    },
+    {
+      "path": "productivity/discuss/chatter",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/discuss/chatter.rst",
+      "sha256": "7e3604e8a839e67b48fa4505736146c2881d68921e4d72104a26c3260ce73443",
+      "bytes": 19094
+    },
+    {
+      "path": "productivity/discuss/team_communication",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/discuss/team_communication.rst",
+      "sha256": "ea541643a6c6081abd91e5614999c99380f8965a5cbae9d3f85aee2cb01e43b5",
+      "bytes": 4518
+    },
+    {
+      "path": "productivity/documents",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/documents.rst",
+      "sha256": "7b64c46f6b53d5b0eb69d057bef7a6c182c23c6a319336e0d5c5981819d61148",
+      "bytes": 16436
+    },
+    {
+      "path": "productivity/knowledge",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/knowledge.rst",
+      "sha256": "cf88a3b7df228a770f7a9c42c9f22e900b1594e24d86e28f649c42d36fac1acc",
+      "bytes": 17304
+    },
+    {
+      "path": "productivity/sign",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/productivity/sign.rst",
+      "sha256": "db2bc6ea2fcc41d21ac428268a63ec46bd31c1ccc95e7068b33a646ad3a92a08",
+      "bytes": 17412
+    },
+    {
+      "path": "sales/crm/acquire_leads/convert",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/crm/acquire_leads/convert.rst",
+      "sha256": "f587dc4c6447446c9d7a5e7f44471d3716fb376f727d10965914443cfecae8b6",
+      "bytes": 4367
+    },
+    {
+      "path": "sales/crm/acquire_leads/email_manual",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/crm/acquire_leads/email_manual.rst",
+      "sha256": "8ce48ab6879b41854697b93fb338cc18768466a33d026ce225fd278117c8b474",
+      "bytes": 5419
+    },
+    {
+      "path": "sales/crm/acquire_leads/send_quotes",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/crm/acquire_leads/send_quotes.rst",
+      "sha256": "7a1327396a3719f2e0d530b51ac7b745351472efe05fbd0ee792a9311b8b12f9",
+      "bytes": 11116
+    },
+    {
+      "path": "sales/crm/optimize/utilize_activities",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/crm/optimize/utilize_activities.rst",
+      "sha256": "3ef1d73ee13fab554a3591b6e5cec57b506d7ba14e5a4004d83b7082bb469285",
+      "bytes": 11080
+    },
+    {
+      "path": "sales/crm/track_leads/lead_scoring",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/crm/track_leads/lead_scoring.rst",
+      "sha256": "28f2f772747579539eae766819391b153e20519a90861398800a7e4ee3f68801",
+      "bytes": 9288
+    },
+    {
+      "path": "sales/point_of_sale",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/point_of_sale.rst",
+      "sha256": "4f42e47d8f95ce40a04d03982216a14edffef5e3c27dea19758c0ab618142103",
+      "bytes": 9334
+    },
+    {
+      "path": "sales/point_of_sale/pricing/discounts",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/point_of_sale/pricing/discounts.rst",
+      "sha256": "7f23f4ddc7706096abb070e3a243dd8bc6c8ec8a269567842f4eb03ccca15698",
+      "bytes": 3149
+    },
+    {
+      "path": "sales/sales/invoicing/invoicing_policy",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/sales/invoicing/invoicing_policy.rst",
+      "sha256": "654d88c55785cad7709f2ac914ba909e37960297943f5c94b41768531e0dfbdd",
+      "bytes": 6701
+    },
+    {
+      "path": "sales/sales/products_prices/returns",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/sales/products_prices/returns.rst",
+      "sha256": "19b9ed1c97b3b45bd11157d35b50b66ff92bdc9fd1e5b6940c6c15a30e7e70fe",
+      "bytes": 5025
+    },
+    {
+      "path": "sales/sales/sales_quotations/create_quotations",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/sales/sales_quotations/create_quotations.rst",
+      "sha256": "b7996755d55fb8ede224cfb0c8e43c1bcfe7768115000214320a2f43c08b73fc",
+      "bytes": 17677
+    },
+    {
+      "path": "sales/sales/sales_quotations/get_signature_to_validate",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/sales/sales_quotations/get_signature_to_validate.rst",
+      "sha256": "a6e9817d565ea6ab08e85f338f5fc7148b0e87a14d772db854ab809732030241",
+      "bytes": 4202
+    },
+    {
+      "path": "sales/subscriptions",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/subscriptions.rst",
+      "sha256": "39327e0a3532031e079f5a5e4a66daedc7858c5d4448ee19126c8841b9b3ec26",
+      "bytes": 13839
+    },
+    {
+      "path": "sales/subscriptions/renewals",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/subscriptions/renewals.rst",
+      "sha256": "78fd085f7c8f75626ddef029470c31f5fa67c128d548bce72f31b8e012481bd1",
+      "bytes": 3081
+    },
+    {
+      "path": "sales/subscriptions/scheduled_actions",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/subscriptions/scheduled_actions.rst",
+      "sha256": "30dcb29847ae409d0d24c42c70f940998ce7d8b9c3cb00bb1b33812c8a39590a",
+      "bytes": 9086
+    },
+    {
+      "path": "sales/subscriptions/upselling",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/sales/subscriptions/upselling.rst",
+      "sha256": "6235d597af432907eecc74297067d8be63dce5a85bb4e1448ee9cd1a85d118ae",
+      "bytes": 5023
+    },
+    {
+      "path": "services/helpdesk",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/helpdesk.rst",
+      "sha256": "b47cf45d7f7c88ed612334c14ab76dd045594112006bc32ea1b2739edc920026",
+      "bytes": 8685
+    },
+    {
+      "path": "services/helpdesk/advanced/close_tickets",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/helpdesk/advanced/close_tickets.rst",
+      "sha256": "d92f74c321012fa05273f71bc97a9dacd91b9483e3ae64bd93ff221c77ccf978",
+      "bytes": 5399
+    },
+    {
+      "path": "services/helpdesk/overview/receiving_tickets",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/helpdesk/overview/receiving_tickets.rst",
+      "sha256": "a0833bf180c0945838a6511edddf107e82bacdfe037e7506ab45237f754542f8",
+      "bytes": 16334
+    },
+    {
+      "path": "services/helpdesk/overview/sla",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/helpdesk/overview/sla.rst",
+      "sha256": "9411678e5a93e4fae37b5230ef88b37b95f5adfbdfc0eb14df2abae7e58864f4",
+      "bytes": 9744
+    },
+    {
+      "path": "services/planning",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/planning.rst",
+      "sha256": "cf51e9e176cd99a2bff5aef4442df0ff7872310da834ab4de942858e543e20a4",
+      "bytes": 14980
+    },
+    {
+      "path": "services/project/project_management",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/project_management.rst",
+      "sha256": "cc04ec49391e0f704f9049ff81a0a2aa0287f5d76a8f128c2e9348bb36ca62e3",
+      "bytes": 7190
+    },
+    {
+      "path": "services/project/project_management/project_profitability",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/project_management/project_profitability.rst",
+      "sha256": "cecd2d1cd0d383d698702d305eaabb196196aec71e3c54fee2b90390669e1be8",
+      "bytes": 5908
+    },
+    {
+      "path": "services/project/tasks/sub-tasks",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/tasks/sub-tasks.rst",
+      "sha256": "ca1c8170df10b053469ef59186bd9136918c7dddf98e7627b68403899f68d1a9",
+      "bytes": 2421
+    },
+    {
+      "path": "services/project/tasks/task_creation",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/tasks/task_creation.rst",
+      "sha256": "d6eb31dd89993b873c545aa899b84b0ecddc4f92dbc065a39b35a25241bfea05",
+      "bytes": 5887
+    },
+    {
+      "path": "services/project/tasks/task_dependencies",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/tasks/task_dependencies.rst",
+      "sha256": "9fba1ee0250d68c541d38a67b3b6cdb20226b67471dbfced9352a37f1ee07ee9",
+      "bytes": 2073
+    },
+    {
+      "path": "services/project/tasks/task_stages_statuses",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/project/tasks/task_stages_statuses.rst",
+      "sha256": "716a4b03768bb41e7a1062ee445cf5c23701996b193a812ed751a6215c7be2db",
+      "bytes": 3588
+    },
+    {
+      "path": "services/timesheets",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/timesheets.rst",
+      "sha256": "9a1e9159188f9e230c24591468a2a4d37d6c393f0cfb8537c47d158d5c846219",
+      "bytes": 291
+    },
+    {
+      "path": "services/timesheets/billing_rates",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/services/timesheets/billing_rates.rst",
+      "sha256": "338a6c3cbdafdd2ef9fc0f2048981879fa3913093ac94f22fa05b15d0c0b8e51",
+      "bytes": 4019
+    },
+    {
+      "path": "studio/approval_rules",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/studio/approval_rules.rst",
+      "sha256": "8b2bef3842ebaeee6d3cacb8faf38896c9d31da7343370c1901b3dbbd75a4bc0",
+      "bytes": 4354
+    },
+    {
+      "path": "studio/fields",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/studio/fields.rst",
+      "sha256": "35064fa7ead017395878af3e280d59dfa1b544ea7dc3c4844f2a5482d18be9fc",
+      "bytes": 33695
+    },
+    {
+      "path": "studio/models_modules_apps",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/studio/models_modules_apps.rst",
+      "sha256": "f9a2fa7c2bb87959a7dcb681d1ccd59b73ce0b492317b3324b6f1781cfc5a783",
+      "bytes": 11982
+    },
+    {
+      "path": "studio/views",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/studio/views.rst",
+      "sha256": "7ac5cb853cca4b7979cce867bf08cbc306da6ea410e56ab8a9b1da90a0cb0d10",
+      "bytes": 15503
+    },
+    {
+      "path": "websites/ecommerce/checkout",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/ecommerce/checkout.rst",
+      "sha256": "fbb69c0f2b8ceacea0749afc5fae06e0fbb43731f407bb2fe3a979386e88ee6d",
+      "bytes": 10669
+    },
+    {
+      "path": "websites/ecommerce/order_handling",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/ecommerce/order_handling.rst",
+      "sha256": "eb26b82a92f19f18abd686c476d7d22596057ab5cfaa77f413be07ac9832a37e",
+      "bytes": 4694
+    },
+    {
+      "path": "websites/ecommerce/payments",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/ecommerce/payments.rst",
+      "sha256": "f36d87aeddf1feb205ddf375662254f0d37a8f9e34ec8998d6f54486d7648b99",
+      "bytes": 2119
+    },
+    {
+      "path": "websites/ecommerce/products",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/ecommerce/products.rst",
+      "sha256": "9c4f783f9ff2c96121acc940c2a8691df9c0de6c738323734a3f69f2475e2a30",
+      "bytes": 18806
+    },
+    {
+      "path": "websites/website/structure/pages",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/website/structure/pages.rst",
+      "sha256": "699f3db0cdba9ccd4ad212b614061340da72c7755771c3855bca6e7c950fe8c7",
+      "bytes": 10260
+    },
+    {
+      "path": "websites/website/structure/seo",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/website/structure/seo.rst",
+      "sha256": "2658127d86a3a403ecb8fa48641db094206617f1f94b48e0f4afe402207a48c2",
+      "bytes": 14073
+    },
+    {
+      "path": "websites/website/web_design/building_blocks",
+      "url": "https://raw.githubusercontent.com/odoo/documentation/e5907f140835a081568eaf09e432d5ac4da7cae1/content/applications/websites/website/web_design/building_blocks.rst",
+      "sha256": "06a13954ed5f47578c813f21324386a4e36e8a060eba9a082698c2fd9c1369ae",
+      "bytes": 12660
+    }
+  ],
+  "other_sources": [
+    {
+      "id": "BC-RECON",
+      "software": "Microsoft Dynamics 365 Business Central",
+      "title": "Reconcile bank accounts with Copilot",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/bank-reconciliation-with-copilot",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-CASH",
+      "software": "Microsoft Dynamics 365 Finance",
+      "title": "Cash forecast",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/finance/finance-insights/cash-flow-forecast-intro",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-PAY",
+      "software": "Microsoft Dynamics 365 Finance",
+      "title": "Customer payment predictions",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/finance/finance-insights/payment-insights-overview",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-INVOICE",
+      "software": "Microsoft Dynamics 365 Finance",
+      "title": "Invoice capture solution",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/invoice-capture-overview",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-INVOICE-FAQ",
+      "software": "Microsoft Dynamics 365 Finance",
+      "title": "Invoice capture FAQ",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/invoice-capture-faq",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-LEAD",
+      "software": "Odoo 18 CRM",
+      "title": "Assign leads with predictive lead scoring",
+      "url": "https://www.odoo.com/documentation/18.0/applications/sales/crm/track_leads/lead_scoring.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-DUP",
+      "software": "Microsoft Dynamics 365 Sales",
+      "title": "Enable duplicate lead detection",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/sales/enable-duplicate-lead-detection",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-RECO",
+      "software": "Microsoft Dynamics 365 Commerce",
+      "title": "Enable personalized recommendations",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/commerce/personalized-recommendations",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-POS",
+      "software": "Microsoft Dynamics 365 Commerce",
+      "title": "Add product recommendations on POS",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/commerce/product",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-POS-TEXT",
+      "software": "Microsoft Dynamics 365 Commerce",
+      "title": "Product insights by Copilot",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/commerce/copilot-product-insights",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-CHURN",
+      "software": "Microsoft Dynamics 365 Customer Insights – Data",
+      "title": "Subscription churn prediction sample guide",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/sample-guide-predict-subscription-churn",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-DELIVERY",
+      "software": "SAP S/4HANA Cloud Public Edition, tài liệu 2608",
+      "title": "Sourcing and Procurement: Machine Learning",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD/0e602d466b99490187fcbb30d1dc897c/9a7b1e15dc1a4f62bfeee55b71198b41.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "BC-PO",
+      "software": "Microsoft Dynamics 365 Business Central",
+      "title": "Map e-documents to purchase order lines with Copilot",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/map-edocuments-with-copilot",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-DEMAND",
+      "software": "Microsoft Dynamics 365 Supply Chain Management",
+      "title": "Demand forecasting algorithms",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/demand-planning/forecast-algorithm-types",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "PBI-ANOMALY",
+      "software": "Microsoft Power BI Desktop/service",
+      "title": "Anomaly detection tutorial",
+      "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-anomaly-detection",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "PBI-FORECAST",
+      "software": "Microsoft Power BI Desktop/service",
+      "title": "Use the Analytics pane",
+      "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-analytics-pane",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-VISUAL",
+      "software": "SAP Digital Manufacturing",
+      "title": "Visual Inspection – Process Overview",
+      "url": "https://help.sap.com/docs/SAP_DIGITAL_MANUFACTURING/ai-ml-scenarios-management/vi-prerequisites",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-VISUAL-MODE",
+      "software": "SAP Digital Manufacturing",
+      "title": "Visual Inspection Modes",
+      "url": "https://help.sap.com/docs/sap-digital-manufacturing/ai-ml-scenarios-management/visual-inspection-mode",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-MO",
+      "software": "Odoo 18 Manufacturing",
+      "title": "Manufacturing order costs",
+      "url": "https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/manufacturing/basic_setup/mo_costs.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-PROJECT",
+      "software": "Microsoft Dynamics 365 Project Operations",
+      "title": "Copilot for project overview",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/project-operations/project-management/copilot-features",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-TIME",
+      "software": "Microsoft Dynamics 365 Project Operations",
+      "title": "Use Copilot in time entry",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/project-operations/time/copilot-in-time-entry",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-TIME-FAQ",
+      "software": "Microsoft Dynamics 365 Project Operations",
+      "title": "Copilot in time entry responsible AI FAQ",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/project-operations/responsible-ai/copilot-in-time-entry-faqs",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-RSO",
+      "software": "Microsoft Dynamics 365 Field Service",
+      "title": "Overview of Resource Scheduling Optimization",
+      "url": "https://learn.microsoft.com/en-gb/dynamics365/field-service/rso-overview",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-SKILL",
+      "software": "SAP SuccessFactors Talent Intelligence Hub, 2H 2026",
+      "title": "Adding Skills from Resume Using AI",
+      "url": "https://help.sap.com/docs/successfactors-release-information/8e0d540f96474717bbf18df51e54e522/4289c888a9ab4f5087cbdda9058b9f4e.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-LEARN",
+      "software": "SAP SuccessFactors Learning, 2H 2026",
+      "title": "Enabling Personalized Recommendations from Admin Center",
+      "url": "https://help.sap.com/docs/SAP_SUCCESSFACTORS_LEARNING/7cfc08e8202d4898ae59a3d124d46de2/enabling-personalized-recommendations-from-admin-center",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-SUPPORT",
+      "software": "Odoo 19 AI / Helpdesk",
+      "title": "AI in support workflows",
+      "url": "https://www.odoo.com/documentation/19.0/applications/productivity/ai/support_operations.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-KNOWLEDGE",
+      "software": "Microsoft Dynamics 365 Customer Service",
+      "title": "Enable Copilot to suggest knowledge from cases (preview)",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/customer-service/administer/enable-copilot-suggest-knowledge-from-cases",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-AGENT",
+      "software": "Odoo 19 AI",
+      "title": "AI agents",
+      "url": "https://www.odoo.com/documentation/19.0/applications/productivity/ai/agents.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-SORT",
+      "software": "Odoo 19 Documents / AI",
+      "title": "AI document sort",
+      "url": "https://www.odoo.com/documentation/19.0/applications/productivity/ai/document_sort.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "SAP-DOC",
+      "software": "SAP Document AI",
+      "title": "Schema Configuration",
+      "url": "https://help.sap.com/docs/document-information-extraction/document-information-extraction/using-schema-configuration",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-FIELD",
+      "software": "Odoo 19 AI / Studio",
+      "title": "AI fields",
+      "url": "https://www.odoo.com/documentation/19.0/applications/productivity/ai/fields.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ODOO-WRITE",
+      "software": "Odoo 19 AI",
+      "title": "Write and improve text with AI",
+      "url": "https://www.odoo.com/documentation/19.0/applications/productivity/ai/improve_text.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-SEND",
+      "software": "Microsoft Dynamics 365 Customer Insights – Journeys",
+      "title": "Outreach Optimization Agent (preview)",
+      "url": "https://learn.microsoft.com/dynamics365/customer-insights/journeys/outreach-optimization-agent",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "DOCUSIGN-EXTRACT",
+      "software": "Docusign eSignature/IAM, guide cập nhật 07/07/2026",
+      "title": "Use Docusign AI-Assisted Signing Features",
+      "url": "https://support.docusign.com/s/document-item?bundleId=yca1573855023892&language=en_US&topicId=dvd1751051359819.html",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "DOCUSIGN-REVIEW",
+      "software": "Docusign IAM",
+      "title": "AI-Assisted Review",
+      "url": "https://www.docusign.com/products/ai-assisted-review",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "TEAMS-RECAP",
+      "software": "Microsoft Teams",
+      "title": "Intelligent recap for calls, meetings, and events",
+      "url": "https://learn.microsoft.com/en-us/Microsoftteams/intelligent-recap-calls-meetings",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "POWERAPPS",
+      "software": "Microsoft Power Apps",
+      "title": "Copilot in Power Apps overview",
+      "url": "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/ai-overview",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "AZURE-RANK",
+      "software": "Azure AI Search / Foundry IQ",
+      "title": "Semantic ranking overview",
+      "url": "https://learn.microsoft.com/en-us/azure/search/semantic-ranking",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "AZURE-GROUND",
+      "software": "Azure AI Content Safety",
+      "title": "Groundedness detection",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "OPENSEARCH",
+      "software": "OpenSearch, tài liệu latest kiểm tra 15/12/2026",
+      "title": "AI search",
+      "url": "https://docs.opensearch.org/latest/search-plugins/neural-search/",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "GRAPHRAG",
+      "software": "Microsoft GraphRAG",
+      "title": "Indexing overview",
+      "url": "https://microsoft.github.io/graphrag//index/overview/",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "D365-SALES-FORECAST",
+      "software": "Microsoft Dynamics 365 Sales",
+      "title": "Enable premium forecasting",
+      "url": "https://learn.microsoft.com/en-gb/dynamics365/sales/configure-premium-forecasting",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ERPNEXT-TIME",
+      "software": "ERPNext, tài liệu online kiểm tra 15/12/2026",
+      "title": "Timesheet",
+      "url": "https://docs.frappe.io/erpnext/timesheets",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "ERPNEXT-AMEND",
+      "software": "ERPNext, tài liệu online kiểm tra 15/12/2026",
+      "title": "Edit Submitted Document",
+      "url": "https://docs.frappe.io/erpnext/edit-submitted-document",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    },
+    {
+      "id": "PBI-ALERT",
+      "software": "Microsoft Power BI service",
+      "title": "Set data alerts in the Power BI service",
+      "url": "https://learn.microsoft.com/en-us/power-bi/create-reports/service-set-data-alerts",
+      "verification": "official indexed content read with web tools",
+      "review_date": "2026-12-15"
+    }
+  ]
+}

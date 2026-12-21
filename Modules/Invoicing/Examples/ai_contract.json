@@ -1,0 +1,44 @@
+{
+  "module": "Invoicing",
+  "purpose": "Hợp đồng học tập cho hai task; chưa có model implementation hoặc checkpoint. Không dùng cờ cấu hình để tự công nhận model đã học.",
+  "third_party_api_allowed": false,
+  "training_artifacts_required": [
+    "dataset_manifest",
+    "split_hashes",
+    "train_code",
+    "checkpoint_sha256",
+    "evaluation_report",
+    "baseline_and_ablation"
+  ],
+  "tasks": [
+    {
+      "id": "BIL-AI-01",
+      "name": "Trích xuất hóa đơn nhiều mẫu và nhiều dòng",
+      "input_description": "PDF/ảnh hóa đơn, OCR nội bộ với tọa độ token, schema hóa đơn và danh mục đơn vị tính đã phê duyệt",
+      "target": "Header và từng ô bảng do người gán: số hóa đơn, bên bán, ngày, thuế, tổng, mô tả/số lượng/đơn giá từng dòng",
+      "learned_component": "Fine-tune mô hình token/layout hoặc encoder-decoder; học nhận dạng thực thể và quan hệ dòng bảng, không dùng regex là thành phần học duy nhất",
+      "output_description": "JSON header/lines, confidence từng trường, page/bbox và cảnh báo kiểm tra tổng",
+      "baseline": "OCR + regex/template và model nền chưa fine-tune",
+      "hard_cases": "Scan xoay; bảng qua trang; hai cột; dấu thập phân; giảm giá; thiếu mã hàng; nhà cung cấp chưa thấy",
+      "source_ids": [
+        "D365-INVOICE",
+        "D365-INVOICE-FAQ"
+      ],
+      "implementation_status": "not_implemented"
+    },
+    {
+      "id": "BIL-AI-02",
+      "name": "Dự đoán chậm thanh toán theo hóa đơn",
+      "input_description": "Hóa đơn tại lúc phát hành, ngày đến hạn, lịch sử thanh toán đã quan sát và tranh chấp đã ghi nhận trước mốc dự đoán",
+      "target": "Đúng hạn / trễ / rất trễ theo cửa sổ được chốt trước; hóa đơn chưa đủ thời gian quan sát bị censor/exclude",
+      "learned_component": "Huấn luyện classifier có calibration và cost-sensitive loss; cấm đưa số ngày trễ thực tế vào feature",
+      "output_description": "Ba xác suất có tổng 1, nhóm rủi ro, yếu tố ảnh hưởng và model_version",
+      "baseline": "Majority và logistic regression dùng lịch sử quá hạn",
+      "hard_cases": "Khách mới; trả một phần; mất cân bằng lớp; hóa đơn chưa đáo hạn; thay chính sách hạn thanh toán",
+      "source_ids": [
+        "D365-PAY"
+      ],
+      "implementation_status": "not_implemented"
+    }
+  ]
+}

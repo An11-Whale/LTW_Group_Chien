@@ -1,0 +1,2 @@
+<?php
+return ['default'=>env('CACHE_STORE','database'),'stores'=>['array'=>['driver'=>'array','serialize'=>false],'database'=>['driver'=>'database','connection'=>env('DB_CACHE_CONNECTION'),'table'=>'cache','lock_connection'=>env('DB_CACHE_LOCK_CONNECTION'),'lock_table'=>'cache_locks'],'redis'=>['driver'=>'redis','connection'=>'cache','lock_connection'=>'default']],'prefix'=>env('CACHE_PREFIX','erp_cache')];

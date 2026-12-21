@@ -1,0 +1,17 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "item_ref": "SKU-A",
+    "ordered": 10,
+    "received": 6,
+    "billed": 6,
+    "unit_price": "50.00"
+  },
+  "needs_attention": {
+    "item_ref": "SKU-A",
+    "ordered": 10,
+    "received": 6,
+    "billed": 8,
+    "unit_price": "50.00"
+  }
+}

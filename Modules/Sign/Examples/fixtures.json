@@ -1,0 +1,33 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "document_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "recipients": [
+      {
+        "ref": "SIGNER-A",
+        "order": 1,
+        "decision": "signed"
+      },
+      {
+        "ref": "SIGNER-B",
+        "order": 2,
+        "decision": "pending"
+      }
+    ]
+  },
+  "needs_attention": {
+    "document_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "recipients": [
+      {
+        "ref": "SIGNER-A",
+        "order": 1,
+        "decision": "pending"
+      },
+      {
+        "ref": "SIGNER-B",
+        "order": 2,
+        "decision": "signed"
+      }
+    ]
+  }
+}

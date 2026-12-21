@@ -1,0 +1,27 @@
+{
+  "scope": "Dữ liệu giả cho kiểm thử deterministic; KHÔNG phải tập train/test đánh giá model theo DATA-04.",
+  "valid": {
+    "recipients": [
+      {
+        "email": "allowed@example.invalid",
+        "consent": true
+      },
+      {
+        "email": "blocked@example.invalid",
+        "consent": true
+      }
+    ],
+    "suppressed": [
+      "blocked@example.invalid"
+    ]
+  },
+  "needs_attention": {
+    "recipients": [
+      {
+        "email": "blocked@example.invalid",
+        "consent": false
+      }
+    ],
+    "suppressed": []
+  }
+}
