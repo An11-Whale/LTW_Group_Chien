@@ -1,0 +1,28 @@
+<?php
+
+namespace Modules\Subscriptions\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
+
+class SubscriptionsPermissionSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $permissions = [
+            'subscriptions.plans.view',
+            'subscriptions.plans.manage',
+            'subscriptions.plans.approve',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}
