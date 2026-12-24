@@ -8,65 +8,78 @@ Thiết kế database migration, validation và API quản lý gói dịch vụ 
 
 Thiết kế phải đáp ứng:
 
-- Tính nhất quán dữ liệu và đồng bộ với bảng `plan_versions` của Member 2.
-- Khả năng mở rộng và tuân thủ policy G0.
+- Tính nhất quán dữ liệu và đồng bộ với bảng `sub_plan_versions` của Member 2, `sub_plan_approvals` của Member 3 và `sub_audits`.
+- Khả năng mở rộng và tuân thủ policy G0 (tiền tệ `decimal(15,2)`, làm tròn `ROUND_HALF_UP`, bất biến lịch sử phiên bản).
 - Tương thích Multi-DBMS (MySQL, PostgreSQL, SQL Server).
 - Không sử dụng DB `ENUM`.
-- API Contract rõ ràng, thống nhất với tài liệu yêu cầu (`GET /api/plans/{id}`).
+- Bắt buộc sử dụng tiền tố bảng `sub_`.
+- API Contract rõ ràng, thống nhất với tài liệu yêu cầu (`POST /api/plans`, `GET /api/plans`, `GET /api/plans/{id}`).
 
 ### 1.2. Phạm vi
 
-1. Thiết kế bảng `plans`.
-2. Thiết kế migration.
-3. Thiết kế validation.
+1. Thiết kế bảng `sub_plans`.
+2. Thiết kế migration chuẩn Multi-DBMS.
+3. Thiết kế validation (`StorePlanRequest`).
 4. Thiết kế API tạo Plan (`POST /api/plans`).
 5. Thiết kế API danh sách Plan (`GET /api/plans`).
 6. Thiết kế API chi tiết Plan (`GET /api/plans/{id}`).
-7. Xây dựng API Contract và quy tắc phân quyền.
+7. Xây dựng API Contract và quy tắc phân quyền (`subscriptions.plans.*`).
 
 ---
 
 ## 2. Database Design
 
-### 2.1. Bảng `plans`
+### 2.1. Bảng `sub_plans`
 
-Bảng `plans` lưu thông tin định danh cơ bản của các gói dịch vụ. Giá, chu kỳ thanh toán, đơn vị tiền tệ, quyền lợi và thời gian hiệu lực được quản lý theo phiên bản tại `plan_versions` và `plan_entitlements` (tuân thủ nguyên tắc bất biến lịch sử).
+Bảng `sub_plans` lưu thông tin định danh gốc của các gói dịch vụ. Giá, chu kỳ thanh toán, đơn vị tiền tệ, quyền lợi và thời gian hiệu lực được quản lý theo phiên bản tại `sub_plan_versions` và `sub_plan_entitlements` (tuân thủ nguyên tắc bất biến lịch sử).
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
 |---|---|---|---|
-| id | BIGINT | PK | Mã định danh Plan (tham chiếu bởi `plan_versions.plan_id`) |
-| code | VARCHAR(50) | UNIQUE, NOT NULL | Mã gói dịch vụ (chữ hoa, duy nhất) |
-| name | VARCHAR(150) | NOT NULL | Tên gói dịch vụ |
-| description | TEXT | NULL | Mô tả gói |
-| status | VARCHAR(30) | NOT NULL, DEFAULT `'draft'` | Trạng thái Plan (`PlanStatus` PHP Enum) |
-| created_at | TIMESTAMP | NULL | Thời điểm tạo |
-| updated_at | TIMESTAMP | NULL | Thời điểm cập nhật |
+| `id` | BIGINT | PK | Mã định danh Plan (tham chiếu bởi `sub_plan_versions.plan_id`) |
+| `code` | VARCHAR(50) | UNIQUE, NOT NULL | Mã gói dịch vụ (chữ hoa, duy nhất) |
+| `name` | VARCHAR(150) | NOT NULL | Tên gói dịch vụ |
+| `description` | TEXT | NULL | Mô tả gói |
+| `status` | VARCHAR(30) | NOT NULL, DEFAULT `'draft'` | Trạng thái tổng (`PlanStatus` PHP Enum) |
+| `active_version_id` | BIGINT | NULL, INDEX | Phiên bản đang hiệu lực/công bố hiện tại (tham chiếu mềm hoặc FK sau khi tạo `sub_plan_versions`) |
+| `revision` | INT UNSIGNED | NOT NULL, DEFAULT `1` | Số phiên bản bản ghi (hỗ trợ kiểm soát cập nhật đồng thời / optimistic locking) |
+| `created_by` | BIGINT | NULL, INDEX | ID người tạo hồ sơ gói dịch vụ |
+| `created_at` | TIMESTAMP | NULL | Thời điểm tạo |
+| `updated_at` | TIMESTAMP | NULL | Thời điểm cập nhật |
 
 **Nguyên tắc:**
 
-- `id` sử dụng khóa chính dạng số nguyên lớn (`BIGINT`), đồng bộ với `$table->foreignId('plan_id')->constrained('plans')` tại bảng `plan_versions`.
-- `code` là mã định danh nghiệp vụ và không được trùng (`plans_code_unique`).
+- Sử dụng tiền tố `sub_` theo đúng quy chuẩn module Subscriptions.
+- `id` sử dụng khóa chính dạng số nguyên lớn (`BIGINT`), đồng bộ với `$table->foreignId('plan_id')->constrained('sub_plans')` tại bảng `sub_plan_versions`.
+- `code` là mã định danh nghiệp vụ và không được trùng (`sub_plans_code_unique`).
 - `name` bắt buộc.
 - `description` không bắt buộc.
 - `status` lưu dưới dạng chuỗi (`VARCHAR(30)`), không sử dụng DB `ENUM`.
+- `active_version_id` có thể `NULL` khi gói mới tạo (`draft`) chưa có phiên bản nào được công bố (`published`).
+- `revision` mặc định là `1` và tăng lên khi cập nhật thông tin gói nháp hoặc chuyển trạng thái tổng.
 
 ### 2.2. Plan Status (PHP Enum)
 
-Sử dụng PHP Enum để quản lý các trạng thái ở tầng ứng dụng.
+Sử dụng PHP Enum để quản lý các trạng thái ở tầng ứng dụng, đồng bộ với vòng đời gói/phiên bản trong PDF.
 
 ```php
 enum PlanStatus: string
 {
     case Draft = 'draft';
-    case Active = 'active';
-    case Discontinued = 'discontinued';
+    case PendingApproval = 'pending_approval';
+    case Approved = 'approved';
+    case Published = 'published';
+    case Retired = 'retired';
+    case Rejected = 'rejected';
 
     public function label(): string
     {
         return match ($this) {
             self::Draft => 'Nháp',
-            self::Active => 'Đang hoạt động',
-            self::Discontinued => 'Ngừng bán',
+            self::PendingApproval => 'Chờ phê duyệt',
+            self::Approved => 'Đã phê duyệt',
+            self::Published => 'Đã công bố',
+            self::Retired => 'Ngừng bán',
+            self::Rejected => 'Bị từ chối',
         };
     }
 }
@@ -74,9 +87,12 @@ enum PlanStatus: string
 
 | Giá trị | Nhãn | Ý nghĩa |
 |---|---|---|
-| `draft` | Nháp | Plan đang được tạo hoặc chưa có phiên bản công bố |
-| `active` | Đang hoạt động | Plan đang được cung cấp (có phiên bản hợp lệ theo G0) |
-| `discontinued` | Ngừng bán | Plan không còn được cung cấp mới |
+| `draft` | Nháp | Plan/phiên bản đang được tạo hoặc chỉnh sửa nháp |
+| `pending_approval` | Chờ phê duyệt | Đã trình duyệt, đang chờ người có quyền phê duyệt |
+| `approved` | Đã phê duyệt | Đã được phê duyệt, chờ công bố |
+| `published` | Đã công bố | Đang hiệu lực, cho phép sử dụng để tạo hợp đồng mới |
+| `retired` | Ngừng bán | Không còn nhận đăng ký mới |
+| `rejected` | Bị từ chối | Bị từ chối duyệt (luồng cho phép quay về `draft` để sửa lại) |
 
 PHP Enum chỉ kiểm soát giá trị tại tầng ứng dụng. Database lưu bằng `VARCHAR(30)`, không sử dụng kiểu `ENUM` riêng của MySQL hoặc DBMS khác.
 
@@ -101,6 +117,8 @@ PHP Enum chỉ kiểm soát giá trị tại tầng ứng dụng. Database lưu 
 | `$table->id()` | BIGINT UNSIGNED AUTO_INCREMENT | BIGINT GENERATED AS IDENTITY | BIGINT IDENTITY |
 | `$table->string()` | VARCHAR | VARCHAR | NVARCHAR |
 | `$table->text()` | TEXT | TEXT | NVARCHAR(MAX) |
+| `$table->unsignedInteger()` | INT UNSIGNED | INTEGER | INT |
+| `$table->unsignedBigInteger()` | BIGINT UNSIGNED | BIGINT | BIGINT |
 | `$table->timestamps()` | TIMESTAMP/DATETIME | TIMESTAMP | DATETIME |
 | `$table->foreignId()` | BIGINT UNSIGNED | BIGINT | BIGINT |
 
@@ -109,14 +127,16 @@ PHP Enum chỉ kiểm soát giá trị tại tầng ứng dụng. Database lưu 
 | Ràng buộc | Tên / Thiết kế |
 |---|---|
 | Primary Key | `id` |
-| Unique | `plans_code_unique` trên cột `code` |
-| Not Null | `code`, `name`, `status` |
-| Nullable | `description`, `created_at`, `updated_at` |
-| Index | `plans_status_index` trên cột `status` |
+| Unique | `sub_plans_code_unique` trên cột `code` |
+| Not Null | `code`, `name`, `status`, `revision` |
+| Nullable | `description`, `active_version_id`, `created_by`, `created_at`, `updated_at` |
+| Index | `sub_plans_status_idx` trên cột `status` |
+| Index | `sub_plans_active_ver_idx` trên cột `active_version_id` |
+| Index | `sub_plans_created_by_idx` trên cột `created_by` |
 
 ### 3.4. Migration đề xuất
 
-Tên file: `create_plans_table.php`
+Tên file: `create_sub_plans_table.php`
 
 ```php
 use Illuminate\Database\Migrations\Migration;
@@ -127,11 +147,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('plans', function (Blueprint $table) {
+        Schema::create('sub_plans', function (Blueprint $table) {
             $table->id();
 
             $table->string('code', 50)
-                ->unique('plans_code_unique');
+                ->unique('sub_plans_code_unique');
 
             $table->string('name', 150);
 
@@ -140,7 +160,15 @@ return new class extends Migration
             $table->string('status', 30)
                 ->default('draft');
 
-            $table->index('status', 'plans_status_index');
+            $table->unsignedBigInteger('active_version_id')->nullable();
+
+            $table->unsignedInteger('revision')->default(1);
+
+            $table->unsignedBigInteger('created_by')->nullable();
+
+            $table->index('status', 'sub_plans_status_idx');
+            $table->index('active_version_id', 'sub_plans_active_ver_idx');
+            $table->index('created_by', 'sub_plans_created_by_idx');
 
             $table->timestamps();
         });
@@ -148,10 +176,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('plans');
+        Schema::dropIfExists('sub_plans');
     }
 };
 ```
+
+> Lưu ý: Khóa ngoại từ `sub_plans.active_version_id` → `sub_plan_versions.id` (nếu áp dụng) nên đặt ở migration bổ sung sau khi bảng `sub_plan_versions` đã được tạo để tránh lỗi phụ thuộc vòng (circular FK dependency).
 
 ---
 
@@ -177,7 +207,7 @@ return new class extends Migration
 **Xử lý trùng `code`:**
 
 - Kiểm tra trước trong `PlanService` để trả thông báo rõ ràng.
-- Bọc thao tác insert trong `try/catch (QueryException $e)` để bắt lỗi vi phạm unique constraint (`plans_code_unique`) khi có race condition, sau đó trả HTTP `409 Conflict` (`PLAN_CODE_CONFLICT`).
+- Bọc thao tác insert trong `try/catch (QueryException $e)` để bắt lỗi vi phạm unique constraint (`sub_plans_code_unique`) khi có race condition, sau đó trả HTTP `409 Conflict` (`PLAN_CODE_CONFLICT`).
 
 ### 4.3. StorePlanRequest
 
@@ -235,6 +265,9 @@ Khi tạo Plan, client không được tự truyền (và `$request->validated()
 
 - `id`
 - `status`
+- `active_version_id`
+- `revision`
+- `created_by`
 - `created_at`
 - `updated_at`
 
@@ -264,7 +297,7 @@ Content-Type: application/json
 
 ### 5.3. POST `/api/plans`
 
-**Chức năng:** Tạo Plan mới ở trạng thái `draft`.
+**Chức năng:** Tạo Plan mới ở trạng thái `draft`, tự động gán `created_by` từ user đang đăng nhập và `revision = 1`.
 
 Request:
 
@@ -286,6 +319,9 @@ Response `201 Created`:
         "name": "Basic Plan",
         "description": "Goi dich vu co ban",
         "status": "draft",
+        "active_version_id": null,
+        "revision": 1,
+        "created_by": 10,
         "created_at": "2026-12-24T10:00:00Z",
         "updated_at": "2026-12-24T10:00:00Z"
     }
@@ -318,6 +354,9 @@ Response `200 OK`:
             "name": "Basic Plan",
             "description": "Goi dich vu co ban",
             "status": "draft",
+            "active_version_id": null,
+            "revision": 1,
+            "created_by": 10,
             "created_at": "2026-12-24T10:00:00Z",
             "updated_at": "2026-12-24T10:00:00Z"
         }
@@ -345,6 +384,9 @@ Response `200 OK`:
         "name": "Basic Plan",
         "description": "Goi dich vu co ban",
         "status": "draft",
+        "active_version_id": null,
+        "revision": 1,
+        "created_by": 10,
         "created_at": "2026-12-24T10:00:00Z",
         "updated_at": "2026-12-24T10:00:00Z"
     }
@@ -353,7 +395,7 @@ Response `200 OK`:
 
 **Quy tắc mã lỗi khi truy cập `{id}`:**
 
-- Trả `403 Forbidden` khi user không có quyền truy cập module Subscriptions hoặc thiếu permission `plans.view`.
+- Trả `403 Forbidden` khi user không có quyền truy cập module Subscriptions hoặc thiếu permission `subscriptions.plans.view`.
 - Trả `404 Not Found` khi không tìm thấy bản ghi theo `id` (hoặc bản ghi nằm ngoài phạm vi đơn vị dữ liệu của user).
 
 ---
@@ -438,27 +480,28 @@ Response `200 OK`:
 
 ## 7. Authorization
 
-| Permission | Policy Method | Chức năng | Mã lỗi khi thiếu quyền |
-|---|---|---|---|
-| `plans.viewAny` | `viewAny` | Xem danh sách Plan | `403` |
-| `plans.view` | `view` | Xem chi tiết Plan | `403` (hoặc `404` nếu ngoài phạm vi đơn vị) |
-| `plans.create` | `create` | Tạo Plan | `403` |
+Phân quyền máy chủ theo chuẩn trong PDF (ngoài middleware `auth:sanctum` và `module.active:Subscriptions`):
+
+| Permission | Phạm vi chức năng | Mã lỗi khi thiếu quyền |
+|---|---|---|
+| `subscriptions.plans.view` | Xem danh sách, chi tiết và lịch sử Plan | `403` (hoặc `404` nếu ngoài phạm vi đơn vị) |
+| `subscriptions.plans.manage` | Tạo/sửa nháp, tạo phiên bản mới, trình duyệt (Nhân viên hợp đồng) | `403` |
+| `subscriptions.plans.approve` | Phê duyệt, từ chối, công bố, ngừng bán (Người duyệt / Kế toán) | `403` |
 
 Yêu cầu:
 
-- Người dùng phải xác thực qua `auth:sanctum`.
-- Module `Subscriptions` phải đang kích hoạt qua `module.active:Subscriptions`.
-- Thao tác phải kiểm tra quyền phía server bằng Spatie Permission/Policy.
+- Mọi thao tác phải kiểm tra quyền phía server bằng Policy/Permission.
+- Với các hành động nhạy cảm (tạo, chuyển trạng thái, phê duyệt, công bố, ngừng bán), ghi nhận truy vết vào bảng `sub_audits` (ai, khi nào, trạng thái trước/sau, lý do).
 
 ---
 
 ## 8. Multi-DBMS Verification
 
-- [ ] Migration tạo bảng `plans` thành công.
-- [ ] Primary Key hoạt động và đồng bộ kiểu khóa ngoại cho `plan_versions`.
-- [ ] UNIQUE constraint `plans_code_unique` hoạt động.
+- [ ] Migration tạo bảng `sub_plans` thành công.
+- [ ] Primary Key hoạt động và đồng bộ kiểu khóa ngoại cho `sub_plan_versions.plan_id`.
+- [ ] UNIQUE constraint `sub_plans_code_unique` hoạt động.
 - [ ] Giá trị `status` lưu dạng chuỗi (`VARCHAR(30)`), không dùng DB `ENUM`.
-- [ ] Index `plans_status_index` hoạt động.
+- [ ] Các index `sub_plans_status_idx`, `sub_plans_active_ver_idx`, `sub_plans_created_by_idx` hoạt động và tên dưới 64 ký tự.
 - [ ] Migration rollback thành công.
 - [ ] Kiểm tra trên MySQL.
 - [ ] Kiểm tra trên PostgreSQL.
@@ -469,9 +512,10 @@ Yêu cầu:
 ## 9. Acceptance Criteria
 
 ### Database
-- [x] Có migration cho bảng `plans`.
+- [x] Có migration cho bảng `sub_plans` (đúng tiền tố `sub_`).
+- [x] Có các trường `active_version_id`, `revision`, `created_by`.
 - [x] Có Primary Key và UNIQUE constraint cho `code`.
-- [x] Có Index `plans_status_index`.
+- [x] Có Index dưới 64 ký tự.
 - [x] Không sử dụng DB `ENUM`.
 - [x] Có thiết kế kiểu dữ liệu Multi-DBMS.
 
@@ -484,6 +528,7 @@ Yêu cầu:
 - [x] `POST /api/plans`, `GET /api/plans`, `GET /api/plans/{id}`.
 - [x] Có Request/Response Contract, HTTP Status Codes và Error Response.
 - [x] Phân định rõ `401`, `403`, `404`, `409`, `422`.
+- [x] Dùng đúng bộ permission `subscriptions.plans.*`.
 
 ### Testing
 - [ ] Migration & rollback test thực tế.
@@ -497,11 +542,11 @@ Yêu cầu:
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Database Design | Hoàn tất |
+| Database Design (`sub_plans`) | Hoàn tất |
 | Migration Design | Hoàn tất |
 | Multi-DBMS Design | Hoàn tất (chờ kiểm thử thực tế) |
 | Validation Design | Hoàn tất |
 | Plan API Design | Hoàn tất |
 | API Contract | Hoàn tất |
-| Authentication & Authorization Design | Hoàn tất (chờ kiểm thử thực tế) |
+| Authentication & Authorization Design (`subscriptions.plans.*`) | Hoàn tất (chờ kiểm thử thực tế) |
 | Migration / API / Multi-DBMS Test | Chưa thực hiện |
