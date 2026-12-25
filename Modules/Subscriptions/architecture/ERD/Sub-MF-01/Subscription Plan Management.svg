@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240.656 845.6666666666666" width="1240.656" height="845.6666666666666" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+</defs>
+<polyline class="er-relationship" data-entity1="sub_plans" data-entity2="sub_plan_versions" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="có nhiều phiên bản" points="246.2,612.6666666666666 523.168,612.6666666666666" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="sub_plan_versions" data-entity2="sub_plan_entitlements" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="gồm quyền lợi" points="729.3679999999999,548.3333333333333 739.3679999999999,548.3333333333333 739.3679999999999,386 994.4559999999999,386" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="sub_plan_versions" data-entity2="sub_plan_approvals" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="có lịch sử duyệt" points="729.3679999999999,677 994.4559999999999,677" fill="none" stroke="var(--_line)" stroke-width="1" />
+<g class="entity" data-id="sub_plans" data-label="sub_plans">
+  <rect x="40" y="474.66666666666663" width="206.2" height="276" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="474.66666666666663" width="206.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="143.1" y="491.66666666666663" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">sub_plans</text>
+  <line x1="40" y1="508.66666666666663" x2="246.2" y2="508.66666666666663" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="46" y="512.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="519.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="76.31" y="519.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="238.2" y="519.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <g><title>mã gói duy nhất</title>
+  <rect x="46" y="534.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="541.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="76.31" y="541.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="238.2" y="541.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">code</tspan></text>
+  </g>
+  <text x="48" y="563.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="238.2" y="563.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">name</tspan></text>
+  <g><title>nullable</title>
+  <text x="48" y="585.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="238.2" y="585.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">description</tspan></text>
+  </g>
+  <g><title>draft|active|retired</title>
+  <text x="48" y="607.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="238.2" y="607.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">status</tspan></text>
+  </g>
+  <g><title>nullable, trỏ phiên bản đang hiệu lực</title>
+  <text x="48" y="629.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="238.2" y="629.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">active_version_id</tspan></text>
+  </g>
+  <g><title>default 1 (optimistic lock)</title>
+  <text x="48" y="651.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="238.2" y="651.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">revision</tspan></text>
+  </g>
+  <g><title>nullable (idempotency)</title>
+  <rect x="46" y="666.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="673.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="76.31" y="673.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="238.2" y="673.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">request_key</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="48" y="695.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="238.2" y="695.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_by</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="48" y="717.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="238.2" y="717.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">updated_by</tspan></text>
+  </g>
+  <text x="48" y="739.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamps</tspan></text>
+  <text x="238.2" y="739.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_updated</tspan></text>
+</g>
+<g class="entity" data-id="sub_plan_versions" data-label="sub_plan_versions">
+  <rect x="523.168" y="419.66666666666663" width="206.2" height="386" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="523.168" y="419.66666666666663" width="206.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="626.268" y="436.66666666666663" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">sub_plan_versions</text>
+  <line x1="523.168" y1="453.66666666666663" x2="729.3679999999999" y2="453.66666666666663" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="529.168" y="457.66666666666663" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="540.323" y="464.66666666666663" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="559.478" y="464.66666666666663" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="721.3679999999999" y="464.66666666666663" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <g><title>-&gt; sub_plans.id</title>
+  <rect x="529.168" y="479.66666666666663" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="540.323" y="486.66666666666663" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="559.478" y="486.66666666666663" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="721.3679999999999" y="486.66666666666663" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">plan_id</tspan></text>
+  </g>
+  <g><title>unique (plan_id, version_no)</title>
+  <text x="531.168" y="508.66666666666663" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="721.3679999999999" y="508.66666666666663" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">version_no</tspan></text>
+  </g>
+  <g><title>draft|pending_approval|approved|published|rejected</title>
+  <text x="531.168" y="530.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="721.3679999999999" y="530.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">status</tspan></text>
+  </g>
+  <g><title>decimal(15,2) nullable khi draft</title>
+  <text x="531.168" y="552.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">decimal</tspan></text>
+  <text x="721.3679999999999" y="552.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">price</tspan></text>
+  </g>
+  <g><title>default VND</title>
+  <text x="531.168" y="574.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="721.3679999999999" y="574.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">currency</tspan></text>
+  </g>
+  <g><title>day|month|year</title>
+  <text x="531.168" y="596.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="721.3679999999999" y="596.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">billing_cycle</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="618.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">date</tspan></text>
+  <text x="721.3679999999999" y="618.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">effective_from</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="640.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">date</tspan></text>
+  <text x="721.3679999999999" y="640.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">effective_to</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="662.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="721.3679999999999" y="662.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">renewal_policy</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="684.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="721.3679999999999" y="684.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">pause_policy</tspan></text>
+  </g>
+  <g><title>default 1</title>
+  <text x="531.168" y="706.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="721.3679999999999" y="706.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">revision</tspan></text>
+  </g>
+  <g><title>nullable, unique (plan_id, request_key)</title>
+  <text x="531.168" y="728.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="721.3679999999999" y="728.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">request_key</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="750.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="721.3679999999999" y="750.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_by</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="531.168" y="772.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="721.3679999999999" y="772.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">published_at</tspan></text>
+  </g>
+  <text x="531.168" y="794.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamps</tspan></text>
+  <text x="721.3679999999999" y="794.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_updated</tspan></text>
+</g>
+<g class="entity" data-id="sub_plan_entitlements" data-label="sub_plan_entitlements">
+  <rect x="994.4559999999999" y="292" width="206.2" height="188" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="994.4559999999999" y="292" width="206.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1097.5559999999998" y="309" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">sub_plan_entitlements</text>
+  <line x1="994.4559999999999" y1="326" x2="1200.656" y2="326" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1000.4559999999999" y="330" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1011.6109999999999" y="337" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1030.7659999999998" y="337" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="1192.656" y="337" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <g><title>-&gt; sub_plan_versions.id</title>
+  <rect x="1000.4559999999999" y="352" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1011.6109999999999" y="359" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1030.7659999999998" y="359" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="1192.656" y="359" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">plan_version_id</tspan></text>
+  </g>
+  <g><title>unique (plan_version_id, code)</title>
+  <text x="1002.4559999999999" y="381" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="381" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">code</tspan></text>
+  </g>
+  <text x="1002.4559999999999" y="403" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="403" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">name</tspan></text>
+  <g><title>nullable</title>
+  <text x="1002.4559999999999" y="425" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="425" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">limit_value</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="1002.4559999999999" y="447" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="447" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">unit</tspan></text>
+  </g>
+  <text x="1002.4559999999999" y="469" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamps</tspan></text>
+  <text x="1192.656" y="469" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_updated</tspan></text>
+</g>
+<g class="entity" data-id="sub_plan_approvals" data-label="sub_plan_approvals">
+  <rect x="994.4559999999999" y="550" width="206.2" height="254" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="994.4559999999999" y="550" width="206.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1097.5559999999998" y="567" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">sub_plan_approvals</text>
+  <line x1="994.4559999999999" y1="584" x2="1200.656" y2="584" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1000.4559999999999" y="588" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1011.6109999999999" y="595" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1030.7659999999998" y="595" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="1192.656" y="595" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <g><title>-&gt; sub_plan_versions.id</title>
+  <rect x="1000.4559999999999" y="610" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1011.6109999999999" y="617" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1030.7659999999998" y="617" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="1192.656" y="617" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">plan_version_id</tspan></text>
+  </g>
+  <g><title>submit|approve|reject|publish</title>
+  <text x="1002.4559999999999" y="639" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="639" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">action</tspan></text>
+  </g>
+  <text x="1002.4559999999999" y="661" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="661" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">from_status</tspan></text>
+  <text x="1002.4559999999999" y="683" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="683" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">to_status</tspan></text>
+  <g><title>bắt buộc khi reject</title>
+  <text x="1002.4559999999999" y="705" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="1192.656" y="705" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reason</tspan></text>
+  </g>
+  <rect x="1000.4559999999999" y="720" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1011.6109999999999" y="727" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="1030.7659999999998" y="727" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1192.656" y="727" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">idempotency_key</tspan></text>
+  <text x="1002.4559999999999" y="749" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="1192.656" y="749" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">acted_by</tspan></text>
+  <text x="1002.4559999999999" y="771" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="1192.656" y="771" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">acted_at</tspan></text>
+  <text x="1002.4559999999999" y="793" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamps</tspan></text>
+  <text x="1192.656" y="793" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_updated</tspan></text>
+</g>
+<g class="entity" data-id="sub_audits" data-label="sub_audits">
+  <rect x="40" y="40" width="166.6" height="232" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="40" width="166.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="123.3" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">sub_audits</text>
+  <line x1="40" y1="74" x2="206.6" y2="74" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="46" y="78" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="85" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="76.31" y="85" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="198.6" y="85" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <g><title>sub_plan|sub_plan_version</title>
+  <text x="48" y="107" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="198.6" y="107" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">entity_type</tspan></text>
+  </g>
+  <text x="48" y="129" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="198.6" y="129" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">entity_id</tspan></text>
+  <text x="48" y="151" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="198.6" y="151" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">action</tspan></text>
+  <g><title>nullable</title>
+  <text x="48" y="173" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="198.6" y="173" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">before_state</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="48" y="195" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">json</tspan></text>
+  <text x="198.6" y="195" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">after_state</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="48" y="217" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">text</tspan></text>
+  <text x="198.6" y="217" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">reason</tspan></text>
+  </g>
+  <g><title>nullable</title>
+  <text x="48" y="239" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">bigint</tspan></text>
+  <text x="198.6" y="239" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">actor_id</tspan></text>
+  </g>
+  <text x="48" y="261" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">timestamp</tspan></text>
+  <text x="198.6" y="261" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">created_at</tspan></text>
+</g>
+<line x1="250.2" y1="606.6666666666666" x2="250.2" y2="618.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="254.2" y1="606.6666666666666" x2="254.2" y2="618.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="519.168" y1="619.6666666666666" x2="507.168" y2="612.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="519.168" y1="612.6666666666666" x2="507.168" y2="612.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="519.168" y1="605.6666666666666" x2="507.168" y2="612.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="503.168" cy="612.6666666666666" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="733.3679999999999" y1="542.3333333333333" x2="733.3679999999999" y2="554.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="737.3679999999999" y1="542.3333333333333" x2="737.3679999999999" y2="554.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="393" x2="978.4559999999999" y2="386" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="386" x2="978.4559999999999" y2="386" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="379" x2="978.4559999999999" y2="386" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="974.4559999999999" cy="386" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="733.3679999999999" y1="671" x2="733.3679999999999" y2="683" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="737.3679999999999" y1="671" x2="737.3679999999999" y2="683" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="684" x2="978.4559999999999" y2="677" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="677" x2="978.4559999999999" y2="677" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="990.4559999999999" y1="670" x2="978.4559999999999" y2="677" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="974.4559999999999" cy="677" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<rect x="336.19999999999993" y="602.5166666666667" width="96.96800000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="384.68399999999997" y="612.6666666666666" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">có nhiều phiên bản</text>
+<rect x="744.4383333333333" y="375.85" width="72.61400000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="780.7453333333333" y="386" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">gồm quyền lợi</text>
+<rect x="819.3679999999999" y="666.85" width="85.08800000000001" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="861.9119999999999" y="677" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">có lịch sử duyệt</text>
+</svg>

@@ -1,10 +1,15 @@
 # Khai báo custom Subscriptions
 
 - Mã thay đổi / người phụ trách: SUB-G0-01 / Leader & Nhóm Subscriptions (5 TV)
+  - Leader: Chốt G0/ERD/Contract, Config/Options, Migration khung, Permission Seeder, Review & Squash Merge
+  - Tho (`feat/subscriptions-plan`): `sub_plans` Model, Service, Validation & API Plan
+  - Dung  (`feat/subscriptions-version`): `sub_plan_versions`, `sub_plan_entitlements`, bất biến lịch sử giá
+  - Ngan  (`feat/subscriptions-approval`): `sub_plan_approvals`, `sub_audits`, phân quyền duyệt, `409`/idempotency
+  - Binh (`feat/subscriptions-ui`): Blade UI + CSS/JS nội bộ (danh sách, form, chi tiết, lịch sử, nút duyệt)
 - FR, MF, AC liên quan:
-  - Cụm 1: SUB-FR-01, SUB-FR-02 | SUB-MF-01, SUB-MF-02 | SUB-AC-01, SUB-AC-02
-  - Cụm 2: SUB-FR-03, SUB-FR-04, SUB-FR-05 | SUB-MF-03, SUB-MF-04, SUB-MF-05 | SUB-AC-03, SUB-AC-04, SUB-AC-05
-  - AI: SUB-FR-06, SUB-FR-07 | SUB-MF-06, SUB-MF-07 | SUB-AC-06, SUB-AC-07
+  - Sprint 1 (hiện tại): SUB-FR-01 | SUB-MF-01 | SUB-RQ-CORE-01 | SUB-AC-01
+  - Sprint 2 (dự kiến): SUB-FR-02 | SUB-MF-02 | SUB-RQ-CORE-02 | SUB-AC-02
+  - Các đợt sau: SUB-FR-03..05 (SUB-MF-03..05) và AI SUB-FR-06..07 (SUB-AI-01, SUB-AI-02)
 - Phần mềm tham khảo, phiên bản, URL, mục/trang và hành vi được dẫn chứng:
   - Odoo 18 Subscriptions: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions.html
   - Odoo 18 Scheduled actions: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions/scheduled_actions.html
@@ -12,36 +17,54 @@
   - Odoo 18 Renewals: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions/renewals.html
   - D365 Customer Insights Churn: https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/sample-guide-predict-subscription-churn
   - D365 Commerce Recommendations: https://learn.microsoft.com/en-us/dynamics365/commerce/personalized-recommendations
-- Phần giữ nguyên từ nguồn / phần cần chủ nghiệp vụ xác nhận (Đã chốt G0 bởi Leader):
+- Phần giữ nguyên từ nguồn / phần đã chốt G0 bởi Leader:
   - Grace window: 7 ngày sau hạn thanh toán (vẫn giữ quyền trong 7 ngày; quá 7 ngày chuyển Hết hạn và thu hồi quyền).
-  - Proration giữa kỳ: tính theo số ngày thực tế còn lại `(Giá mới - Giá cũ) * (Ngày còn lại / Tổng ngày kỳ)`, làm tròn `decimal(15,2)` (`ROUND_HALF_UP`); ngày hồi tố tạo phiếu điều chỉnh riêng, không sửa hóa đơn đã chốt.
+  - Proration giữa kỳ: `(Giá mới - Giá cũ) * (Ngày còn lại / Tổng ngày kỳ)`, làm tròn `decimal(15,2)` (`ROUND_HALF_UP`); ngày hồi tố tạo phiếu điều chỉnh riêng, không sửa hóa đơn đã chốt.
   - Tạm dừng vs Churn: tạm dừng tối đa 30 ngày/lần không thu phí và không tính churn; chỉ tính churn khi Hủy hoặc Hết hạn quá grace window; thanh toán trễ trong grace window rồi gia hạn không tính churn.
-  - Consent usage: dùng cờ `usage_tracking_consent = true` mới đưa vào dữ liệu AI.
+  - Consent usage: cờ `usage_tracking_consent = true` mới đưa vào dữ liệu AI.
   - Eligibility: gói đích đang Hiệu lực, cùng tiền tệ, không có hóa đơn quá hạn chưa thanh toán.
+  - **Quy ước thống nhất Sprint 1 (`SUB-MF-01`, giải quyết các điểm từng lệch ở `e39e17b`):**
+    - Chu kỳ thu phí: `day`, `month`, `year` (PHP Enum `BillingCycle`).
+    - Tiền tệ mặc định: `VND` (cho phép `VND`, `USD`); giá lưu `decimal(15,2)`, thiếu giá vẫn lưu được `draft` nhưng bắt buộc có giá khi `submit`.
+    - Trạng thái gói `Ngừng bán` (`retired`): đặt ở bảng `sub_plans` (PHP Enum `PlanStatus`: `draft`, `active`, `retired`), **không** đặt ở phiên bản.
+    - Trạng thái phiên bản (PHP Enum `PlanVersionStatus`): `draft`, `pending_approval`, `approved`, `published`, `rejected`. Khi bị `rejected`, **tạo phiên bản mới (`version_no + 1`)**, giữ nguyên lịch sử bản bị từ chối.
 - Phạm vi triển khai đợt này; phần chưa triển khai:
-  - Đợt 1: Cụm 1 (SUB-MF-01, SUB-MF-02) + khung Migration + chuẩn bị G1 AI.
-  - Đợt 2: Cụm 2 (SUB-MF-03..05) + huấn luyện & tích hợp SUB-AI-01/02.
-  - Chưa triển khai: cổng thanh toán tự động bên ngoài (giữ trạng thái pending đối soát).
+  - **Sprint 1:** Hoàn thiện trọn luồng `SUB-MF-01` (Blade UI → API → Service → DB → Audit → Test).
+  - **Sprint 2:** `SUB-MF-02` (ký và kích hoạt hợp đồng idempotent).
+  - **Các đợt sau:** `SUB-MF-03..05`, huấn luyện & tích hợp `SUB-AI-01/02`.
+  - **Chưa triển khai (Won't have):** cổng thanh toán tự động bên ngoài (giữ trạng thái `pending` đối soát).
 - Route, method, tên route, request/response và lỗi:
   - Prefix `/modules/subscriptions/*`, middleware `web`, `module.active:Subscriptions`, `auth`, `can:access Subscriptions`.
-  - Trả 403 khi thiếu quyền/sai chủ sở hữu, 404 khi tắt module, 409 khi xung đột revision, 422 khi sai validation/idempotency.
+  - API Sprint 1 đặt trong `Routes/web.php` dưới prefix `/modules/subscriptions/api/plans/...`.
+  - **Bắt buộc giữ nguyên** `ExampleRoutes::register('Subscriptions', 'subscriptions')` để bảo vệ `/modules/subscriptions/examples` và `tests/Training/verify.php`.
+  - Trả `403` khi thiếu quyền/sai vai trò, `404` khi tắt module hoặc không tìm thấy, `409` khi xung đột `revision`/khóa phiên bản đã công bố, `422` khi sai validation/idempotency.
 - Vai trò, permission, phạm vi doanh nghiệp/bản ghi:
-  - `access Subscriptions` + kiểm tra quyền cấp bản ghi tại server (Nhân viên hợp đồng, Khách hàng, Người duyệt/Kế toán).
+  - `access Subscriptions` (mở module) + 3 quyền chi tiết tạo bởi `Database/Seeders/SubscriptionsPermissionSeeder.php`:
+    - `subscriptions.plans.view`: xem danh sách, chi tiết, lịch sử.
+    - `subscriptions.plans.manage`: tạo/sửa nháp, tạo phiên bản mới, trình duyệt (Nhân viên hợp đồng).
+    - `subscriptions.plans.approve`: phê duyệt, từ chối, công bố, ngừng bán (Người duyệt/Kế toán).
 - Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:
-  - `sub_plans`, `sub_plan_versions`, `sub_subscriptions`, `sub_billing_periods` (unique `subscription_id, billing_period_key`), `sub_plan_changes`, `sub_audits`.
-  - Khách hàng tham chiếu từ CRM/Sales; hóa đơn đối soát với Invoicing.
+  - **Khóa tiền tố `sub_`, không dùng DB `ENUM` (chỉ dùng cột `string` + PHP Enum):**
+    - Sprint 1: `sub_plans`, `sub_plan_versions`, `sub_plan_entitlements`, `sub_plan_approvals`, `sub_audits`.
+    - Sprint 2+: `sub_subscriptions`, `sub_billing_periods` (unique `subscription_id, billing_period_key`), `sub_plan_changes`.
+  - Unique chính Sprint 1: `sub_plans.code`, `sub_plans.request_key`, `sub_plan_versions(plan_id, version_no)`, `sub_plan_versions(plan_id, request_key)`, `sub_plan_entitlements(plan_version_id, code)`, `sub_plan_approvals.idempotency_key`.
+  - Khách hàng tham chiếu từ CRM/Sales; hóa đơn đối soát với Invoicing (khi các module đó sẵn sàng; hiện để trạng thái `pending`).
 - Migration mới, chuyển đổi dữ liệu cũ, phục hồi và tương thích phiên bản:
-  - Đặt trong `Modules/Subscriptions/Database/Migrations/`, tương thích MySQL/PostgreSQL/SQL Server (không dùng ENUM).
+  - Đặt trong `Modules/Subscriptions/Database/Migrations/` (đã nạp qua `ModuleServiceProvider::boot()`).
+  - Tương thích MySQL/PostgreSQL/SQL Server (không dùng `ENUM`, tên index/FK ngắn dưới 64 ký tự).
 - Service, event/job, queue, timeout, retry, idempotency:
-  - Queue bất đồng bộ với `afterCommit()`, idempotency key, lưu trạng thái lỗi để retry.
+  - Sprint 1 xử lý đồng bộ trong `DB::transaction()` + optimistic lock (`revision` → `409`) + `idempotency_key`/`request_key`.
+  - Các đợt sau (billing/AI): queue bất đồng bộ với `afterCommit()`, lưu trạng thái lỗi để retry.
 - Config/env mới, giá trị mặc định; không ghi secret:
-  - `Modules/Subscriptions/Config/options.php` (`grace_days = 7`, `max_pause_days = 30`).
+  - `Modules/Subscriptions/Config/options.php`, nạp vào `ModuleServiceProvider::register()` với namespace `subscriptions_options` (`grace_days = 7`, `max_pause_days = 30`, `default_currency = 'VND'`, `allowed_currencies = ['VND', 'USD']`, `billing_cycles = ['day', 'month', 'year']`, `page_size = 20`).
 - Module/API nội bộ phụ thuộc; hợp đồng tích hợp:
   - CRM/Sales, Invoicing, AI (chạy nội bộ Docker, cấm gọi API ngoài).
 - Kiểm tra ánh xạ từng AC, dữ liệu kiểm tra và kết quả:
-  - Test matrix ánh xạ SUB-AC-01..07 + test 403, 409, 404, idempotency, 30 ca tích hợp/task AI.
+  - Sprint 1: test matrix ánh xạ `SUB-FR-01 → SUB-MF-01 → SUB-AC-01` (happy path, bất biến phiên bản, `403`, `404`, `409`, `422`, idempotency, `sub_audits`, `tests/Training/verify.php`).
+  - Toàn phân hệ: bổ sung `SUB-AC-02..07` và 30 ca tích hợp/task AI.
 - Cách triển khai, smoke test và khôi phục:
-  - `php artisan migrate`, `modules:list`, `route:list --path=modules/subscriptions`, `queue:restart`.
+  - `php artisan migrate`, `php artisan db:seed --class='Modules\Subscriptions\Database\Seeders\SubscriptionsPermissionSeeder'`, `php artisan optimize:clear`, `php artisan modules:list`, `php artisan route:list --path=modules/subscriptions`, `php tests/Training/verify.php`.
 - Nếu có AI:
-  - SUB-AI-01 (Classification: Macro-F1 >= 0.75, ECE <= 0.10; baseline Logistic Regression & RFM) & SUB-AI-02 (Ranking: NDCG@5 >= 0.65, Recall@5 >= 0.80; baseline Rule threshold & Popularity). Chạy 100% nội bộ Docker, có manifest/checksum và kiểm tra chặn egress.
-- Người review / Leader tích hợp / PR: Leader team (squash merge PR từ fork).
+  - `SUB-AI-01` (Classification: Macro-F1 >= 0.75, ECE <= 0.10; baseline Logistic Regression & RFM) & `SUB-AI-02` (Ranking: NDCG@5 >= 0.65, Recall@5 >= 0.80; baseline Rule threshold & Popularity). Chạy 100% nội bộ Docker, có manifest/checksum và kiểm tra chặn egress.
+- Người review / Leader tích hợp / PR: Leader team (squash merge PR từ fork theo thứ tự: Tho → Dung → Ngan → Binh).
+Chi tiết API Contract & JSON mẫu: API_CONTRACT.md.
