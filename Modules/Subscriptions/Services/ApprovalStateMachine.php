@@ -10,7 +10,7 @@ class ApprovalStateMachine
 {
     /**
      * Xác định trạng thái tiếp theo dựa trên trạng thái hiện tại
-     * và hành động Approval.
+     * và hành động được thực hiện.
      */
     public function transition(
         PlanVersionStatus $currentStatus,
@@ -25,6 +25,9 @@ class ApprovalStateMachine
 
             [PlanVersionStatus::PendingApproval, ApprovalAction::Reject]
                 => PlanVersionStatus::Rejected,
+
+            [PlanVersionStatus::Rejected, ApprovalAction::Revise]
+                => PlanVersionStatus::Draft,
 
             [PlanVersionStatus::Approved, ApprovalAction::Publish]
                 => PlanVersionStatus::Published,

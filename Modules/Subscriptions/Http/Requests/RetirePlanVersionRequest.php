@@ -19,9 +19,17 @@ class RetirePlanVersionRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+
+            'revision' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+
             'reason' => [
                 'nullable',
                 'string',
+                'max:5000',
             ],
         ];
     }

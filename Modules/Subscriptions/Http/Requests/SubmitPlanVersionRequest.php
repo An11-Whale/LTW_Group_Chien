@@ -19,6 +19,12 @@ class SubmitPlanVersionRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+
+            'revision' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
         ];
     }
 }

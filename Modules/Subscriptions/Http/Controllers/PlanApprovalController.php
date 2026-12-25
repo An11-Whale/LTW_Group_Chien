@@ -3,99 +3,163 @@
 namespace Modules\Subscriptions\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Modules\Subscriptions\Http\Requests\SubmitPlanVersionRequest;
 use Modules\Subscriptions\Http\Requests\ApprovePlanVersionRequest;
 use Modules\Subscriptions\Http\Requests\RejectPlanVersionRequest;
 use Modules\Subscriptions\Http\Requests\RetirePlanVersionRequest;
+use Modules\Subscriptions\Http\Requests\PublishPlanVersionRequest;
+use Modules\Subscriptions\Http\Requests\RevisePlanVersionRequest;
 use Modules\Subscriptions\Models\SubPlanApproval;
-use Modules\Subscriptions\Services\ApprovalService;
+use Modules\Subscriptions\Services\PlanApprovalService;
 
-class ApprovalController
+class PlanApprovalController
 {
     public function __construct(
-        private ApprovalService $approvalService
+        private PlanApprovalService $approvalService
     ) {}
 
     /**
-     * Submit một phiên bản gói dịch vụ.
+     * Submit a draft version for approval.
      */
     public function submit(
         SubmitPlanVersionRequest $request,
         int $plan,
         int $version
     ): JsonResponse {
+        $data = $request->validated();
+
         $approval = $this->approvalService->submit(
             $plan,
             $version,
             (int) $request->user()->getAuthIdentifier(),
-            $request->validated('idempotency_key')
+            $data['idempotency_key'],
+            (int) $data['revision']
         );
 
         return $this->successResponse($approval);
     }
 
     /**
-     * Approve một phiên bản gói dịch vụ.
+     * Approve a pending version.
      */
     public function approve(
         ApprovePlanVersionRequest $request,
         int $plan,
         int $version
     ): JsonResponse {
+        $data = $request->validated();
+
         $approval = $this->approvalService->approve(
             $plan,
             $version,
             (int) $request->user()->getAuthIdentifier(),
-            $request->validated('idempotency_key')
+            $data['idempotency_key'],
+            (int) $data['revision'],
+            $data['reason'] ?? null
         );
 
         return $this->successResponse($approval);
     }
 
     /**
-     * Reject một phiên bản gói dịch vụ.
+     * Reject a pending version.
      */
     public function reject(
         RejectPlanVersionRequest $request,
         int $plan,
         int $version
     ): JsonResponse {
+        $data = $request->validated();
+
         $approval = $this->approvalService->reject(
             $plan,
             $version,
             (int) $request->user()->getAuthIdentifier(),
-            $request->validated('idempotency_key'),
-            $request->validated('reason')
+            $data['idempotency_key'],
+            (int) $data['revision'],
+            $data['reason']
         );
 
         return $this->successResponse($approval);
     }
 
     /**
-     * Retire một phiên bản gói dịch vụ.
+     * Reopen a rejected version for revision.
+     */
+    public function revise(
+        RevisePlanVersionRequest $request,
+        int $plan,
+        int $version
+    ): JsonResponse {
+        $data = $request->validated();
+
+        $approval = $this->approvalService->revise(
+            $plan,
+            $version,
+            (int) $request->user()->getAuthIdentifier(),
+            $data['idempotency_key'],
+            (int) $data['revision'],
+            $data['reason']
+        );
+
+        return $this->successResponse($approval);
+    }
+
+    /**
+     * Publish an approved version.
+     */
+    public function publish(
+        PublishPlanVersionRequest $request,
+        int $plan,
+        int $version
+    ): JsonResponse {
+        $data = $request->validated();
+
+        $approval = $this->approvalService->publish(
+            $plan,
+            $version,
+            (int) $request->user()->getAuthIdentifier(),
+            $data['idempotency_key'],
+            (int) $data['revision'],
+            $data['reason'] ?? null
+        );
+
+        return $this->successResponse($approval);
+    }
+
+    /**
+     * Retire a non-active published version.
      */
     public function retire(
         RetirePlanVersionRequest $request,
         int $plan,
         int $version
     ): JsonResponse {
+        $data = $request->validated();
+
         $approval = $this->approvalService->retire(
             $plan,
             $version,
             (int) $request->user()->getAuthIdentifier(),
-            $request->validated('idempotency_key'),
-            $request->validated('reason')
+            $data['idempotency_key'],
+            (int) $data['revision'],
+            $data['reason'] ?? null
         );
 
         return $this->successResponse($approval);
     }
 
     /**
-     * Định dạng kết quả trả về.
+     * Format the Approval history response.
      */
     private function successResponse(
         SubPlanApproval $approval
     ): JsonResponse {
+        $currentRevision = DB::table('sub_plan_versions')
+            ->where('id', $approval->plan_version_id)
+            ->value('revision');
+
         return response()->json([
             'data' => [
                 'id' => $approval->id,
@@ -106,6 +170,7 @@ class ApprovalController
                 'actor_id' => $approval->actor_id,
                 'reason' => $approval->reason,
                 'created_at' => $approval->created_at?->toISOString(),
+                'current_revision' => $currentRevision,
             ],
         ]);
     }

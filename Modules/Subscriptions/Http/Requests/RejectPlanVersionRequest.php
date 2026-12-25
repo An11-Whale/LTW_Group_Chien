@@ -19,9 +19,18 @@ class RejectPlanVersionRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+
+            'revision' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+
             'reason' => [
                 'required',
                 'string',
+                'min:1',
+                'max:5000',
             ],
         ];
     }

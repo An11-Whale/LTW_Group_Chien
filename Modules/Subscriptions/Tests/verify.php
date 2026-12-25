@@ -39,6 +39,12 @@ $validCases = [
         ApprovalAction::Retire,
         PlanVersionStatus::Retired,
     ],
+    [
+        'Revise',
+        PlanVersionStatus::Rejected,
+        ApprovalAction::Revise,
+        PlanVersionStatus::Draft,
+    ],
 ];
 
 $invalidCases = [
@@ -56,6 +62,16 @@ $invalidCases = [
         'Không cho Retire khi chưa Published',
         PlanVersionStatus::Approved,
         ApprovalAction::Retire,
+    ],
+    [
+        'Không cho Revise khi đang Draft',
+        PlanVersionStatus::Draft,
+        ApprovalAction::Revise,
+    ],
+    [
+        'Không cho Revise khi đang Pending Approval',
+        PlanVersionStatus::PendingApproval,
+        ApprovalAction::Revise,
     ],
 ];
 
