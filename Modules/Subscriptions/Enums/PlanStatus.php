@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\\Subscriptions\\Enums;
+namespace Modules\Subscriptions\Enums;
 
 enum PlanStatus: string
 {
