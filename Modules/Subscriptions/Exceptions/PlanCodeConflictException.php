@@ -6,16 +6,18 @@ use RuntimeException;
 
 class PlanCodeConflictException extends RuntimeException
 {
+    public const ERROR_CODE = 'PLAN_CODE_CONFLICT';
+
     public function __construct()
     {
-        parent::__construct('Mã gói dịch vụ đã tồn tại.', 409);
+        parent::__construct('Mã gói dịch vụ đã tồn tại.');
     }
 
-    public function response(): array
+    public function render()
     {
-        return [
-            'message' => 'Mã gói dịch vụ đã tồn tại.',
-            'code' => 'PLAN_CODE_CONFLICT',
-        ];
+        return response()->json([
+            'message' => $this->getMessage(),
+            'code' => self::ERROR_CODE,
+        ], 409);
     }
 }
