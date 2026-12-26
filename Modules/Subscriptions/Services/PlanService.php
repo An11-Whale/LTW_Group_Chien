@@ -1,11 +1,11 @@
 <?php
 
-namespace Modules\\Subscriptions\\Services;
+namespace Modules\Subscriptions\Services;
 
-use Illuminate\\Database\\QueryException;
-use Modules\\Subscriptions\\Enums\\PlanStatus;
-use Modules\\Subscriptions\\Exceptions\\PlanCodeConflictException;
-use Modules\\Subscriptions\\Models\\Plan;
+use Illuminate\Database\QueryException;
+use Modules\Subscriptions\Enums\PlanStatus;
+use Modules\Subscriptions\Exceptions\PlanCodeConflictException;
+use Modules\Subscriptions\Models\Plan;
 
 class PlanService
 {
