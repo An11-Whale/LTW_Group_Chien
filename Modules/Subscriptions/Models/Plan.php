@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\\Subscriptions\\Models;
+namespace Modules\Subscriptions\Models;
 
-use Illuminate\\Database\\Eloquent\\Model;
-use Modules\\Subscriptions\\Enums\\PlanStatus;
+use Illuminate\Database\Eloquent\Model;
+use Modules\Subscriptions\Enums\PlanStatus;
 
 class Plan extends Model
 {
