@@ -1,17 +1,16 @@
 <?php
 
-namespace Modules\Subscriptions\Models;
+namespace Modules\\Subscriptions\\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Modules\Subscriptions\Enums\PlanStatus;
+use Illuminate\\Database\\Eloquent\\Model;
+use Modules\\Subscriptions\\Enums\\PlanStatus;
 
 class Plan extends Model
 {
-    protected $table = 'sub_plans';
+    protected $table = 'plans';
 
     /**
-     * Only fields accepted from validated create/update payloads.
-     * Workflow fields are managed by server-side services.
+     * Only validated business fields may be mass assigned.
      *
      * @var list<string>
      */
@@ -25,9 +24,6 @@ class Plan extends Model
     {
         return [
             'status' => PlanStatus::class,
-            'active_version_id' => 'integer',
-            'revision' => 'integer',
-            'created_by' => 'integer',
         ];
     }
 }
