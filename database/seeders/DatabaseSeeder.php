@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\SystemModule;
-use App\\Services\\ModuleRegistry;
-use Illuminate\\Database\\Seeder;
-use Spatie\\Permission\\Models\\Permission;
+use App\Models\SystemModule;
+use App\Services\ModuleRegistry;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
 
 class DatabaseSeeder extends Seeder
 {
