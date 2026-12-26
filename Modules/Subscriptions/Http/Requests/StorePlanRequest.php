@@ -1,8 +1,8 @@
 <?php
 
-namespace Modules\\Subscriptions\\Http\\Requests;
+namespace Modules\Subscriptions\Http\Requests;
 
-use Illuminate\\Foundation\\Http\\FormRequest;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StorePlanRequest extends FormRequest
 {
