@@ -33,8 +33,8 @@ class PlanController
                     PlanStatus::cases()
                 )),
             ],
-            'sort_by' => ['sometimes', 'string', Rule::in(['code', 'name', 'created_at'])],
-            'sort_direction' => ['sometimes', 'string', Rule::in(['asc', 'desc'])],
+            'sort' => ['sometimes', 'string', Rule::in(['code', 'name', 'created_at'])],
+            'direction' => ['sometimes', 'string', Rule::in(['asc', 'desc'])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
         ])->validate();
@@ -53,8 +53,8 @@ class PlanController
             $query->where('status', $filters['status']);
         }
 
-        $sortBy = $filters['sort_by'] ?? 'created_at';
-        $sortDirection = $filters['sort_direction'] ?? 'desc';
+        $sortBy = $filters['sort'] ?? 'created_at';
+        $sortDirection = $filters['direction'] ?? 'desc';
         $perPage = (int) ($filters['per_page'] ?? 15);
 
         $plans = $query
