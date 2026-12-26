@@ -1,14 +1,14 @@
 <?php
 
-namespace Modules\Subscriptions\Http\Requests;
+namespace Modules\\Subscriptions\\Http\\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\\Foundation\\Http\\FormRequest;
 
 class StorePlanRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('plans.create') ?? false;
+        return $this->user()?->can('subscriptions.plans.manage') ?? false;
     }
 
     protected function prepareForValidation(): void
