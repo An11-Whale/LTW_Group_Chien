@@ -8,7 +8,7 @@ class StorePlanRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('subscriptions.plans.manage') ?? false;
+        return $this->user()?->can('plans.create') ?? false;
     }
 
     protected function prepareForValidation(): void
