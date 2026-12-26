@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Support\\Facades\\Schema;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -16,7 +16,6 @@ return new class extends Migration
         Schema::rename('plans', 'sub_plans');
 
         Schema::table('sub_plans', function (Blueprint $table): void {
-            $table->string('status', 30)->default('draft')->change();
             $table->unsignedBigInteger('active_version_id')->nullable();
             $table->unsignedInteger('revision')->default(1);
             $table->unsignedBigInteger('created_by')->nullable();
