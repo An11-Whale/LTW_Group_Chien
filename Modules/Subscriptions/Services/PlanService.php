@@ -1,18 +1,18 @@
 <?php
 
-namespace Modules\Subscriptions\Services;
+namespace Modules\\Subscriptions\\Services;
 
-use Illuminate\Database\QueryException;
-use Modules\Subscriptions\Enums\PlanStatus;
-use Modules\Subscriptions\Exceptions\PlanCodeConflictException;
-use Modules\Subscriptions\Models\Plan;
+use Illuminate\\Database\\QueryException;
+use Modules\\Subscriptions\\Enums\\PlanStatus;
+use Modules\\Subscriptions\\Exceptions\\PlanCodeConflictException;
+use Modules\\Subscriptions\\Models\\Plan;
 
 class PlanService
 {
     /**
      * @param array{code: string, name: string, description?: string|null} $data
      */
-    public function create(array $data): Plan
+    public function create(array $data, ?int $createdBy = null): Plan
     {
         $code = strtoupper(trim($data['code']));
 
@@ -30,6 +30,8 @@ class PlanService
 
         $plan->description = $description === '' ? null : $description;
         $plan->status = PlanStatus::Draft;
+        $plan->revision = 1;
+        $plan->created_by = $createdBy;
 
         try {
             $plan->save();
@@ -50,6 +52,6 @@ class PlanService
         $message = strtolower($exception->getMessage());
 
         return in_array($sqlState, ['23000', '23505'], true)
-            && str_contains($message, 'plans_code_unique');
+            && str_contains($message, 'sub_plans_code_unique');
     }
 }
