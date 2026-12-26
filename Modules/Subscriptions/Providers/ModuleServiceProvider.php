@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\\Subscriptions\\Providers;
+namespace Modules\Subscriptions\Providers;
 
-use Illuminate\\Support\\Facades\\Route;
-use Illuminate\\Support\\ServiceProvider;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
 
 class ModuleServiceProvider extends ServiceProvider
 {
