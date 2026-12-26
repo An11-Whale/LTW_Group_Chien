@@ -34,8 +34,7 @@ class PlanService
         try {
             $plan->save();
         } catch (QueryException $exception) {
-            // Re-check the business key to identify a concurrent unique-code insert.
-            if (Plan::query()->where('code', $code)->exists()) {
+            if ($this->isCodeUniqueViolation($exception)) {
                 throw new PlanCodeConflictException();
             }
 
@@ -43,5 +42,14 @@ class PlanService
         }
 
         return $plan->refresh();
+    }
+
+    private function isCodeUniqueViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) ($exception->errorInfo[0] ?? $exception->getCode());
+        $message = strtolower($exception->getMessage());
+
+        return in_array($sqlState, ['23000', '23505'], true)
+            && str_contains($message, 'plans_code_unique');
     }
 }
