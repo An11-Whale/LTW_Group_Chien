@@ -14,10 +14,10 @@ Dùng luôn mã MF để theo dõi thay đổi. Phân công theo bảng W4. Nhó
 
 | Phụ trách | Mã | Phần bàn giao cho nhóm |
 | --- | --- | --- |
-| TV1, nhóm trưởng | MF-03 | Kỳ tuần, lần nộp, kết quả duyệt từng dòng và tổng đã duyệt cho MF-04/05. |
-| TV2 | MF-02, MF-04 | Bộ đếm trả bản ghi cho MF-01. Phiếu điều chỉnh giữ liên kết tới giờ gốc và hóa đơn nếu có. |
-| TV3 | MF-01, MF-06 | Ghi giờ, tách theo ngày và gợi ý task. Bàn giao dòng đủ dữ liệu để nộp. |
-| TV4 | MF-05, MF-07 | Phần giờ đủ điều kiện chuyển phí, mô tả có nguồn và kết quả bàn giao. |
+| Huỳnh Gia Huy (nhóm trưởng) | MF-03 | Kỳ tuần, lần nộp, kết quả duyệt từng dòng và tổng đã duyệt cho MF-04/05. |
+| Trần Hữu Nam | MF-02, MF-04 | Bộ đếm trả bản ghi cho MF-01. Phiếu điều chỉnh giữ liên kết tới giờ gốc và hóa đơn nếu có. |
+| Phan Cảnh Hậu | MF-01, MF-06 | Ghi giờ, tách theo ngày và gợi ý task. Bàn giao dòng đủ dữ liệu để nộp. |
+| Lâm Minh Phú | MF-05, MF-07 | Phần giờ đủ điều kiện chuyển phí, mô tả có nguồn và kết quả bàn giao. |
 
 ## 2. Truy vết yêu cầu
 
