@@ -1,3 +1,0 @@
-<?php
-
-// Phu trach: Duan
