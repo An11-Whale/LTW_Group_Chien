@@ -27,18 +27,25 @@ G0-01..06 tổng hợp các điểm cần xác nhận được nêu trong đặc
 
 ## Cổng review
 
-- [ ] G0-01..07 được xác nhận hoặc vẫn được ghi rõ `OPEN`.
-- [ ] Mỗi phần thiết kế được truy vết tới yêu cầu; điểm đặc tả không nêu được đánh dấu `TBD` hoặc “đề xuất của nhóm”.
-- [ ] ERD/API không trình bày tên cột, route, payload, response hay mã HTTP do người viết tự suy ra như yêu cầu của thầy.
-- [ ] Mỗi AC liên quan có tiêu chí kiểm tra và bằng chứng dự kiến.
-- [ ] Báo cáo tuần ghi đúng PR, người phụ trách, phần hoàn thành và phần còn lại.
+- [x] G0-01..07 được xác nhận hoặc vẫn được ghi rõ `OPEN`. Hiện chưa có bằng chứng xác nhận policy; các mục vẫn `OPEN`, vì vậy G0 chưa được thông qua để triển khai phần phụ thuộc.
+- [x] Mỗi phần thiết kế được truy vết tới yêu cầu; điểm đặc tả không nêu được đánh dấu `TBD` hoặc “đề xuất của nhóm”.
+- [x] ERD/API không trình bày tên cột, route, payload, response hay mã HTTP do người viết tự suy ra như yêu cầu của thầy. ERD là khái niệm; route/schema trong MF là đề xuất của nhóm.
+- [x] Mỗi AC liên quan có tiêu chí kiểm tra và bằng chứng dự kiến trong tài liệu MF/AI đã review.
+- [x] Báo cáo tuần ghi đúng PR, người phụ trách, phần hoàn thành và phần còn lại; URL PR chưa có thì ghi rõ chưa lưu.
+
+### Kết quả rà soát Leader — 27/12/2026
+
+- **G0:** G0-01..07 đã được rà và ghi trạng thái. Privacy, lịch sử/retention, sửa/thu hồi, guest, người duyệt action, policy chi tiết và quyền dữ liệu AI đều chưa có xác nhận được cung cấp; giữ `OPEN`. Đây là hoàn tất việc rà soát/tài liệu, **không đồng nghĩa G0 đã được duyệt**.
+- **ERD:** review bản khái niệm DSC-MF-01..05; đã ghi rõ truy vết MF-05/RQ-CORE-05 về phạm vi tìm kiếm, quyền hiện tại và trạng thái lưu trữ. Không chốt schema vật lý.
+- **MF-05:** DSC-AC-05 yêu cầu kênh lưu trữ không nhận tin mới trừ khi được mở lại theo quyền. RQ-CORE-05 còn yêu cầu search theo quyền thành viên, cutoff/provenance cho summary, và không làm mất retention/history khi archive. Search ngoài quyền phải trả rỗng; nội dung đã xóa/thu hồi không được trích summary. Cách triển khai cụ thể vẫn thuộc thiết kế sau G0.
+- **Docker:** Compose đã chạy 7/7 service; `db_mysql` Healthy; app cổng 8080, MySQL cổng 3307. Đây là kiểm tra môi trường, không phải kiểm thử chức năng Discuss.
 
 ## Báo cáo tiến độ tối Chủ nhật
 
-| Người | Đầu việc | Evidence (PR/file/kết quả) | Tổng checklist | Đã xong | Tiến độ |
-| --- | --- | --- | ---: | ---: | --- |
-| Nguyễn Minh Chung (Leader) | G0, review thiết kế, tổng hợp | Cập nhật sau | 0 | 0 | Chưa đánh giá |
-| Mai Nguyễn Nam Hải | DSC-MF-01/02, AI-01 planning | Cập nhật sau | 0 | 0 | Chưa đánh giá |
-| Phan Đình Phát | DSC-MF-03/04, AI-02 planning | Cập nhật sau | 0 | 0 | Chưa đánh giá |
+| Người | Đầu việc | Evidence (PR/file/kết quả) | Cơ sở tiến độ |
+| --- | --- | --- | --- |
+| Nguyễn Minh Chung (Leader) | G0 review, ERD/MF-05, Docker, tổng hợp | APPROVAL.md; discuss_erd.puml; DSC-W1-T01; Docker Compose 7/7 | Checklist task 4/4; báo cáo giảng viên còn chờ nộp; G0 business decisions vẫn OPEN |
+| Mai Nguyễn Nam Hải | DSC-MF-01/02, AI-01 planning | MF01_CHANNELS.md; MF02_MESSAGES.md; AI01_PLAN.md; branch `docs/discuss-mf01-mf02` @ `3d38adf`; merged vào `docs/discuss-mf-week1` tại `d43ddb6` | Checklist task 4/4; quyền dữ liệu AI-01 vẫn OPEN |
+| Phan Đình Phát | DSC-MF-03/04, AI-02 planning | MF03_MF04.md; AI02_PLAN.md; PR #2 merge commit `60bb956` | Checklist task 4/4; quyền dữ liệu AI-02 vẫn OPEN |
 
-Tính tiến độ theo checklist đã thống nhất và evidence có thể review; không tính bản nháp có sẵn là đóng góp mới của owner.
+Tiến độ được ghi theo checklist và evidence trong [sprint report](week1/reports/sprint-report.md). Không coi dữ liệu/model AI hoặc các policy G0 đang `OPEN` là đã hoàn thành.

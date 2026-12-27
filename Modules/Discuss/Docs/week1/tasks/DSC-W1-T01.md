@@ -27,9 +27,9 @@
 
 ## Tiêu chí hoàn thành
 
-- [ ] G0 decisions và quyền dữ liệu AI có người xác nhận hoặc ghi rõ `OPEN`.
-- [ ] ERD và phạm vi MF-05 được review; không trình bày đề xuất như yêu cầu nguồn.
-- [ ] Docker có kết quả tái hiện được hoặc blocker được ghi rõ.
-- [ ] Sprint report phản ánh đúng PR, evidence và việc còn lại.
+- [x] G0 decisions và quyền dữ liệu AI có người xác nhận hoặc ghi rõ `OPEN`; hiện các quyết định chưa được xác nhận nên vẫn `OPEN`.
+- [x] ERD khái niệm và phạm vi MF-05 được review; ghi nhận kết quả ở [APPROVAL.md](../../APPROVAL.md), không trình bày đề xuất như yêu cầu nguồn.
+- [x] Docker có kết quả thực tế: 7/7 services lên, `db_mysql` Healthy; ghi lệnh/kết quả ở [sprint report](../reports/sprint-report.md).
+- [x] Sprint report phản ánh trạng thái PR/evidence và phần còn lại; các URL PR chưa được cung cấp được ghi rõ.
 
-Tiến độ lấy số checklist hoàn tất có bằng chứng chia cho 4; mỗi mục bằng 25%. Không tính việc điều phối chưa có record/evidence.
+Tiến độ checklist task Tuần 1: 4/4 mục có evidence = 100%. Việc nộp báo cáo lên đúng branch/mã lớp theo hướng dẫn giảng viên được theo dõi riêng. Điều này không có nghĩa các policy G0 đã được duyệt hoặc các tính năng nghiệp vụ đã triển khai.

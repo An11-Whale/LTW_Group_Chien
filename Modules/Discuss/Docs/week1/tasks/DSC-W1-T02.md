@@ -27,9 +27,9 @@ Chuẩn bị phân tích và thiết kế có truy vết cho MF-01/02; đồng t
 
 ## Tiêu chí hoàn thành
 
-- [ ] MF-01/02 được đối chiếu với DSC-FR/MF/AC/RQ-CORE tương ứng.
-- [ ] Bản thiết kế nhóm có truy vết; nội dung chưa đặc tả được ghi `TBD`/đề xuất.
-- [ ] AI-01 có kế hoạch nguồn, quyền, manifest, nhãn, split và đánh giá; trạng thái quyền được ghi trung thực.
-- [ ] PR được mở và Leader review.
+- [x] MF-01/02 được đối chiếu với DSC-FR/MF/AC/RQ-CORE tương ứng.
+- [x] Bản thiết kế nhóm có truy vết; nội dung chưa đặc tả được ghi `TBD`/đề xuất.
+- [x] AI-01 có kế hoạch nguồn, quyền, manifest, nhãn, split và đánh giá; trạng thái quyền được ghi trung thực.
+- [x] PR được mở, Leader review và thay đổi đã tích hợp tại merge commit `d43ddb6`.
 
-Tiến độ lấy số checklist hoàn tất có bằng chứng chia cho 4; mỗi mục bằng 25%. Không tính bản nháp chưa được owner review; không tạo testcase task riêng.
+Tiến độ task Tuần 1: 4/4 tiêu chí có evidence = 100%. Đây chỉ là deliverable phân tích/thiết kế/kế hoạch; quyền dữ liệu AI-01 còn `OPEN`, nên chưa có dữ liệu hoặc model được huấn luyện. Không tạo testcase task riêng.

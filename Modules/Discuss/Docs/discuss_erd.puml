@@ -11,7 +11,7 @@ entity "Kênh/Hội thoại" as channel {
   Chủ kênh
   Thành viên
   Mục đích
-  Privacy / vòng đời
+  Privacy / trạng thái lưu trữ
 }
 
 entity "Membership (khái niệm)" as membership {
@@ -60,6 +60,9 @@ note right of channel
   Discuss REQUIREMENTS.md sections 4-6.
   Privacy and access details follow
   G0 / DSC-RQ-CORE-01.
+  Search visibility and archive state follow
+  DSC-MF-05 / DSC-RQ-CORE-05; archive keeps
+  permitted history and blocks new messages.
 end note
 
 note bottom of message
