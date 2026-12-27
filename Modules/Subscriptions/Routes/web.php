@@ -1,5 +1,5 @@
 <?php
-
+use Modules\Subscriptions\Http\Controllers\PlanController;
 use Illuminate\Support\Facades\Route;
 use App\Training\Routes as ExampleRoutes;
 use Modules\Subscriptions\Http\Controllers\PlanApprovalController;
@@ -18,7 +18,19 @@ Route::prefix('modules/subscriptions/api/plans')
     ->middleware(['auth', 'can:access Subscriptions'])
     ->name('modules.subscriptions.api.plans.')
     ->group(function (): void {
+                // Plan API (Member 1).
+        Route::get('/', [PlanController::class, 'index'])
+            ->middleware('can:subscriptions.plans.view')
+            ->name('index');
 
+        Route::post('/', [PlanController::class, 'store'])
+            ->middleware('can:subscriptions.plans.manage')
+            ->name('store');
+
+        Route::get('{id}', [PlanController::class, 'show'])
+            ->whereNumber('id')
+            ->middleware('can:subscriptions.plans.view')
+            ->name('show');
         // Submit: cần quyền quản lý Plan.
         Route::post(
             '{plan}/versions/{version}/submit',
