@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Gán nhãn hóa đơn AI-01</title>
+<style>body{font-family:"Times New Roman",serif;margin:20px;max-width:1100px}table{border-collapse:collapse;width:100%;margin-bottom:14px}th,td{border:1px solid #999;padding:4px}input,select{font:inherit;width:95%}button,.m input{font:inherit;width:auto}#out{white-space:pre-wrap;background:#eee;padding:8px}</style>
+<h2>Biểu mẫu gán nhãn hóa đơn (guideline 0.1)</h2>
+<p class="m">Mã tài liệu <input id="doc"> Số trang <input id="pages" type="number" min="1" value="1"> Người gán <input id="who"> Ngày <input id="day" type="date"></p>
+<h3>Thông tin chung</h3><table id="h"></table>
+<h3>Dòng hàng</h3><div id="lines"></div><button id="add">+ Thêm dòng hàng</button>
+<p><button id="save">Kiểm tra và tải JSON</button></p><p id="err" style="color:#b00"></p><div id="out"></div>
+<script>
+const H=['invoice_number','seller_name','invoice_date','tax','total'],L=['description','quantity','unit_price'],NUM=['tax','total','quantity','unit_price'];
+const head='<tr><th>Trường</th><th>status</th><th>raw_text</th><th>value</th><th>page</th><th>x0</th><th>y0</th><th>x1</th><th>y1</th></tr>';
+const row=k=>`<tr data-k="${k}"><td>${k}</td><td><select><option>present</option><option>missing</option><option>unreadable</option></select></td><td><input></td><td><input></td>${'<td><input type="number" min="0" style="width:60px"></td>'.repeat(5)}</tr>`;
+h.innerHTML=head+H.map(row).join('');
+function addLine(){const d=document.createElement('div');d.className='line';d.innerHTML='<table>'+head+L.map(row).join('')+'</table><button>Xóa dòng này</button>';d.querySelector('button').onclick=()=>d.remove();lines.appendChild(d)}
+add.onclick=addLine;addLine();
+function read(tr,errs){const k=tr.dataset.k,[raw,val,page,...b]=[...tr.querySelectorAll('input')].map(i=>i.value.trim()),status=tr.querySelector('select').value,f={status};
+ if(status==='missing')return f;
+ if(status==='present'){if(!raw)errs.push(k+': thiếu raw_text');if(!val)errs.push(k+': thiếu value');else if(NUM.includes(k)&&isNaN(+val))errs.push(k+': value phải là số, không có dấu phân cách nghìn')}
+ if(raw)f.raw_text=raw;if(val)f.value=NUM.includes(k)?+val:val;
+ const hasBox=b.every(x=>x!=='');
+ if(status==='present'&&(!page||!hasBox))errs.push(k+': thiếu page hoặc bbox');
+ if(page){f.page=+page;if(+page<1||+page>+pages.value)errs.push(k+': page ngoài số trang')}
+ if(hasBox){f.bbox=b.map(Number);if(f.bbox[0]>=f.bbox[2]||f.bbox[1]>=f.bbox[3])errs.push(k+': cần x0<x1 và y0<y1')}
+ return f}
+save.onclick=()=>{const errs=[],obj=t=>Object.fromEntries([...t.querySelectorAll('tr[data-k]')].map(r=>[r.dataset.k,read(r,errs)]));
+ if(!doc.value.trim())errs.push('Thiếu mã tài liệu');if(!who.value.trim()||!day.value)errs.push('Thiếu người gán hoặc ngày');
+ const data={document_id:doc.value.trim(),pages:+pages.value,header:obj(h),line_items:[...document.querySelectorAll('.line')].map(obj),annotation_metadata:{guideline_version:'0.1',annotator:who.value.trim(),annotated_at:day.value}};
+ err.textContent=errs.join(' · ');out.textContent='';if(errs.length)return;
+ const s=JSON.stringify(data,null,2);out.textContent=s;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=data.document_id+'.json';a.click()};
+</script></html>

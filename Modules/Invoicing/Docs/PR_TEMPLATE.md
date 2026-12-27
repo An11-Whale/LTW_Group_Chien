@@ -1,0 +1,8 @@
+- FR / MF / AC:
+- Nguồn:
+- Phạm vi (file, thư mục):
+- Migration:
+- Kết quả kiểm tra:
+- [ ] Đã đọc tài liệu bắt buộc (CUSTOMIZATION_GUIDE, đặc tả ERP.Core, REQUIREMENTS chung và Invoicing)
+- [ ] Chỉ sửa trong Modules/Invoicing/
+- [ ] Không có .env, mật khẩu, dữ liệu thật hoặc trọng số model

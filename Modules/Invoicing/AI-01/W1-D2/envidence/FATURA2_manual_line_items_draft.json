@@ -1,0 +1,238 @@
+{
+  "image_size": {
+    "width": 595,
+    "height": 841
+  },
+  "image_id": "Template1_Instance0",
+  "annotation_type": "manual_line_items_draft",
+  "provenance": "AI-assisted manual annotation based on the 595x841 image as reported by the user; not independently verified in this chat.",
+  "ground_truth": false,
+  "line_items": [
+    {
+      "row_index": 1,
+      "description": {
+        "raw_text": "Data score fire.",
+        "value": "Data score fire.",
+        "bbox": [
+          100,
+          535,
+          170,
+          546
+        ],
+        "status": "present"
+      },
+      "quantity": {
+        "raw_text": "6.00",
+        "value": 6.0,
+        "bbox": [
+          326,
+          535,
+          350,
+          546
+        ],
+        "status": "present"
+      },
+      "price": {
+        "raw_text": "$57.80",
+        "value": 57.8,
+        "bbox": [
+          468,
+          535,
+          505,
+          546
+        ],
+        "status": "present"
+      },
+      "row_bbox": [
+        10,
+        532,
+        559,
+        549
+      ],
+      "uncertain": true,
+      "notes": "Values reported as visible on image; bbox coordinates are estimates."
+    },
+    {
+      "row_index": 2,
+      "description": {
+        "raw_text": "Determine half.",
+        "value": "Determine half.",
+        "bbox": [
+          100,
+          552,
+          170,
+          563
+        ],
+        "status": "present"
+      },
+      "quantity": {
+        "raw_text": "2.00",
+        "value": 2.0,
+        "bbox": [
+          326,
+          552,
+          350,
+          563
+        ],
+        "status": "present"
+      },
+      "price": {
+        "raw_text": "$24.70",
+        "value": 24.7,
+        "bbox": [
+          468,
+          552,
+          505,
+          563
+        ],
+        "status": "present"
+      },
+      "row_bbox": [
+        10,
+        550,
+        559,
+        566
+      ],
+      "uncertain": true,
+      "notes": "Values reported as visible on image; bbox coordinates are estimates."
+    },
+    {
+      "row_index": 3,
+      "description": {
+        "raw_text": "Model read.",
+        "value": "Model read.",
+        "bbox": [
+          100,
+          570,
+          170,
+          581
+        ],
+        "status": "present"
+      },
+      "quantity": {
+        "raw_text": "1.00",
+        "value": 1.0,
+        "bbox": [
+          326,
+          570,
+          350,
+          581
+        ],
+        "status": "present"
+      },
+      "price": {
+        "raw_text": "$86.14",
+        "value": 86.14,
+        "bbox": [
+          468,
+          570,
+          505,
+          581
+        ],
+        "status": "present"
+      },
+      "row_bbox": [
+        10,
+        567,
+        559,
+        584
+      ],
+      "uncertain": true,
+      "notes": "Values reported as visible on image; bbox coordinates are estimates."
+    },
+    {
+      "row_index": 4,
+      "description": {
+        "raw_text": "Mother consider.",
+        "value": "Mother consider.",
+        "bbox": [
+          100,
+          588,
+          175,
+          599
+        ],
+        "status": "present"
+      },
+      "quantity": {
+        "raw_text": "1.00",
+        "value": 1.0,
+        "bbox": [
+          326,
+          588,
+          350,
+          599
+        ],
+        "status": "present"
+      },
+      "price": {
+        "raw_text": "$81.84",
+        "value": 81.84,
+        "bbox": [
+          468,
+          588,
+          505,
+          599
+        ],
+        "status": "present"
+      },
+      "row_bbox": [
+        10,
+        585,
+        559,
+        602
+      ],
+      "uncertain": true,
+      "notes": "Values reported as visible on image; bbox coordinates are estimates."
+    },
+    {
+      "row_index": 5,
+      "description": {
+        "raw_text": "Tv focus.",
+        "value": "Tv focus.",
+        "bbox": [
+          100,
+          606,
+          170,
+          617
+        ],
+        "status": "present"
+      },
+      "quantity": {
+        "raw_text": "4.00",
+        "value": 4.0,
+        "bbox": [
+          326,
+          606,
+          350,
+          617
+        ],
+        "status": "present"
+      },
+      "price": {
+        "raw_text": "$40.28",
+        "value": 40.28,
+        "bbox": [
+          468,
+          606,
+          505,
+          617
+        ],
+        "status": "present"
+      },
+      "row_bbox": [
+        10,
+        603,
+        559,
+        620
+      ],
+      "uncertain": true,
+      "notes": "Values reported as visible on image; bbox coordinates are estimates."
+    }
+  ],
+  "notes": [
+    "Keep field name price; unit_price versus line total is not established.",
+    "Preserve dollar symbol in raw_text; do not convert to EUR based on totals elsewhere on the invoice.",
+    "Do not modify prices to reconcile with SUB_TOTAL.",
+    "All bboxes are approximate and require QA with an annotation tool."
+  ]
+}

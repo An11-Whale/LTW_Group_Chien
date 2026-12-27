@@ -1,0 +1,158 @@
+{
+  "source": {
+    "dataset": "FATURA2",
+    "sample_id": "Template1_Instance0",
+    "source_annotation": "Original JSON + COCO-compatible annotation supplied by the user",
+    "image_size": {
+      "width": 595,
+      "height": 841
+    },
+    "coordinate_note": "COCO orig_size [841, 595] is interpreted as [height, width]. The boxes are treated as normalized center-x, center-y, width, height with vertical coordinates measured from the bottom; converted to pixel xyxy with top-left origin.",
+    "limitations": [
+      "The source COCO file does not provide class-id-to-label mapping in the inspected material.",
+      "The source annotation has no individual product-cell boxes or row-level product annotations.",
+      "This is a sample conversion/inspection artifact, not verified ground truth."
+    ]
+  },
+  "ai01_header_fields_observed": {
+    "seller_name": {
+      "raw_text": null,
+      "value": null,
+      "status": "unverified",
+      "note": "No exact value reproduced in this evidence file."
+    },
+    "seller_address": {
+      "raw_text": null,
+      "value": null,
+      "status": "unverified"
+    },
+    "invoice_number": {
+      "raw_text": null,
+      "value": null,
+      "status": "missing"
+    },
+    "date": {
+      "raw_text": "Date:20-Mar-2008",
+      "value": "2008-03-20",
+      "status": "present",
+      "bbox_xyxy": [
+        328,
+        52.6,
+        428.7,
+        64.6
+      ],
+      "page": 1
+    },
+    "due_date": {
+      "raw_text": "Due Date:16-Oct-2016",
+      "value": "2016-10-16",
+      "status": "present",
+      "bbox_xyxy": [
+        329,
+        68.6,
+        459.7,
+        80.6
+      ],
+      "page": 1
+    },
+    "subtotal": {
+      "raw_text": "725.30 EUR",
+      "value": 725.3,
+      "currency": "EUR",
+      "status": "present",
+      "bbox_xyxy": [
+        388,
+        665.6,
+        539.4,
+        677.6
+      ],
+      "page": 1
+    },
+    "tax": {
+      "raw_text": "28.18 EUR",
+      "value": 28.18,
+      "currency": "EUR",
+      "status": "present",
+      "bbox_xyxy": [
+        388,
+        694.6,
+        554.7,
+        706.6
+      ],
+      "page": 1
+    },
+    "total": {
+      "raw_text": "734.33 EUR",
+      "value": 734.33,
+      "currency": "EUR",
+      "status": "present",
+      "bbox_xyxy": [
+        388,
+        738.6,
+        504.0,
+        750.6
+      ],
+      "page": 1
+    }
+  },
+  "regions": {
+    "table": {
+      "raw_text": null,
+      "value": null,
+      "status": "present",
+      "bbox_xyxy": [
+        10.0,
+        512.1,
+        560.0,
+        610.1
+      ],
+      "page": 1,
+      "note": "Whole TABLE region only; no source-provided cell boxes."
+    },
+    "other": {
+      "raw_text": "Data score fire. 6.00; Determine half. 2.00; Model read. 1.00; Mother consider. 1.00; Tv focus. 4.00",
+      "value": null,
+      "status": "present",
+      "note": "Aggregate OCR text; not a structured line-item annotation."
+    }
+  },
+  "coco_class_mapping_spatially_matched": [
+    {
+      "class_id": 10,
+      "matched_original_field": "TABLE"
+    },
+    {
+      "class_id": 5,
+      "matched_original_field": "BUYER"
+    },
+    {
+      "class_id": 3,
+      "matched_original_field": "DATE"
+    },
+    {
+      "class_id": 4,
+      "matched_original_field": "DUE_DATE"
+    },
+    {
+      "class_id": 0,
+      "matched_original_field": "SELLER_SITE"
+    },
+    {
+      "class_id": 1,
+      "matched_original_field": "TOTAL"
+    },
+    {
+      "class_id": 2,
+      "matched_original_field": "TOTAL_WORDS"
+    },
+    {
+      "class_id": 11,
+      "matched_original_field": "LOGO"
+    },
+    {
+      "class_id": 13,
+      "matched_original_field": "multiple regions; no unique semantic label established"
+    }
+  ],
+  "conversion_status": "provisional"
+}
