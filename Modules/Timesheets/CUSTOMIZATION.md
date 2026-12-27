@@ -2,7 +2,7 @@
 
 **W4 · 24/12/2026 · Bản để nhóm và giảng viên xem xét**
 
-Nhóm chọn phương án B, hướng tới 9–10 điểm và triển khai đủ **5 luồng nghiệp vụ cùng 2 luồng AI**. Mục tiêu điểm là định hướng của nhóm. Kết quả chấm và nghiệm thu do giảng viên quyết định.
+Nhóm em triển khai đủ **5 luồng nghiệp vụ cùng 2 luồng AI**. Mục tiêu điểm là định hướng của nhóm. Kết quả chấm và nghiệm thu do giảng viên quyết định.
 
 **Trạng thái hiện tại.** Cả bốn thành viên đã mở được trang mẫu. Bản mã nguồn nhóm được đối chiếu ở commit `54394d0`. [Route hiện có](Routes/web.php) dẫn tới `/modules/timesheets/examples`. Màn hình dùng dữ liệu thực hành `training_*`, chưa chứng minh các luồng thật hoặc hai mô hình đã chạy. Tài liệu này mô tả thiết kế, chưa có migration hay kết quả nghiệm thu kèm theo.
 
