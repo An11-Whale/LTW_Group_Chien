@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP Core · Tồn kho</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182840;font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
+aside{background:#14243d;color:#fff;padding:27px 18px}aside strong{font-size:21px;display:flex;gap:11px;align-items:center;margin:0 10px 38px}svg{width:32px;color:#72ded5}
+small,aside p{font-size:12px;letter-spacing:1.2px;font-weight:650}aside p{color:#9baecb;margin:26px 12px 10px}
+button,input,select{font:inherit;border:1px solid #dce2eb;border-radius:8px;padding:10px 14px;background:white;color:inherit}button,select{cursor:pointer}
+aside button{border:none;background:none;color:#d4deed;display:block;text-align:left;width:100%;margin:2px 0}aside button.active,aside button:hover{color:white;background:#26536b;box-shadow:inset 3px 0 #65d8ce}
+header,section,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding:20px 4%;background:white;border-bottom:1px solid #e4e9ef}header span{color:#91611a;background:#fff3d5;padding:5px 12px;border-radius:6px;font-size:13px}
+main{padding:32px 4%}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;margin-bottom:4px}h2{font-size:18px}p,footer{color:#617189;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:25px 0}article,.panel{background:white;border:1px solid #e0e6ef;border-radius:13px;overflow:hidden}article{padding:19px}article b{font-size:32px;display:block;margin:7px 0}article:last-child{background:#066e68;color:white}article:last-child p{color:#d7fffa}
+.line{padding:21px}input{max-width:100%;width:245px}.scroll{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:16px;border-bottom:1px solid #edf0f4;font-variant-numeric:tabular-nums}th{background:#f8f9fc;color:#536581;font-size:13px}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}td:last-child{color:#007269;font-weight:700}td span{display:block;color:#697993;font-size:12px}.hint{padding:18px 20px}footer{margin:25px 0}#note{border-left:4px solid #16877b;padding:12px 16px;margin-top:20px;background:#e3f4f2;color:#1c5853}
+@media(max-width:990px){body{display:block}aside{padding:14px}aside strong{margin:0 0 10px}nav{display:flex;overflow:auto}aside button{white-space:nowrap;width:auto}aside p{display:none}.cards{grid-template-columns:1fr 1fr}main{padding:20px 4%}article{padding:13px}article b{font-size:26px}article p{font-size:13px}header{padding:15px}h1{font-size:25px}}
+</style>
+<body><aside><strong><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 2 30 9v14l-14 7-14-7V9zM2 9l14 7 14-7M16 16v14M9 5.5l14 7V20"/></svg>ERP Core</strong><nav id="nav"></nav></aside>
+<div><header><b>Chuỗi cung ứng　/　Tồn kho</b><span>Bản thiết kế · Dữ liệu giả</span></header>
+<main><section><div><h1 id="title">Tồn kho theo vị trí</h1><p>Đơn vị tính · Cái　 /　 Múi giờ · Việt Nam (UTC+7)</p></div>
+<select id="wh" aria-label="Chọn kho"><option value="">Tất cả kho</option><option>Kho Bắc</option><option>Kho Nam</option></select></section>
+<p id="note" hidden></p><div id="cards" class="cards" aria-live="polite"></div>
+<div class="panel"><div class="line"><h2 id="count">Danh sách mặt hàng</h2><input id="q" type="search" placeholder="Tìm tên hàng, SKU, vị trí…" aria-label="Tìm mặt hàng"></div>
+<div class="scroll"><table><thead><tr><th>Sản phẩm</th><th>Kho và vị trí</th><th>Thực tế</th><th>Đang giữ</th><th>Bị khóa</th><th>Khả dụng</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">Khả dụng = thực tế − đang giữ − bị khóa. Hàng đang chuyển được theo dõi riêng.</p></div>
+<footer><span>Inventory　·　Tuần 1</span><span>Chỉ xem thử · Không ghi dữ liệu</span></footer></main></div>
+<script>
+const get=id=>document.getElementById(id);
+const data=[['Bàn phím cơ','KB-01','Kho Bắc','A-01',12,3,2],['Chuột không dây','MS-02','Kho Bắc','A-02',40,8,0],['Bộ sạc USB-C','SC-03','Kho Nam','B-01',18,6,1],['Tai nghe','TN-04','Kho Nam','B-02',5,5,0],['Bàn phím cơ','KB-01','Kho Nam','B-03',24,0,1]];
+const menu=[['TỒN KHO'],['Số dư theo vị trí',''],['Nhập hàng','01 · Đối chiếu đơn mua, lô và số lượng chấp nhận.'],['Giữ và xuất hàng','02 · Kiểm tra khả dụng, xác nhận giữ, sau đó ghi nhận lượng xuất.'],['Chuyển kho','03 · Theo dõi kho đi, hàng đang chuyển và kho đến.'],['Kiểm kê','04 · Chụp số sổ, đếm, đối soát và duyệt chênh lệch.'],['Lô và hàng trả','05 · Truy lô, đối chiếu phiếu gốc và phân loại hàng trả.'],['PHÂN TÍCH'],['Dự báo nhu cầu','06 · Dự báo 4, 8 và 12 tuần. Chưa có mô hình.'],['Cảnh báo','07 · Đối soát biến động cần xác minh. Chưa có mô hình.']];
+for(const [name,msg] of menu){
+ const el=document.createElement(msg===undefined?'p':'button');el.textContent=name;get('nav').append(el);
+ if(msg===undefined)continue;
+ el.onclick=()=>{document.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b===el);b.setAttribute('aria-pressed',String(b===el))});get('title').textContent=msg?name:'Tồn kho theo vị trí';get('note').hidden=!msg;get('note').textContent='WHS-MF-'+msg+' Bảng dưới là số dư tham khảo.'};
+ if(!msg)el.click();
+}
+function draw(){
+ const s=get('q').value.trim().toLowerCase(),w=get('wh').value;
+ const show=data.filter(r=>(!w||r[2]===w)&&r.slice(0,4).join(' ').toLowerCase().includes(s));
+ let sums=[0,0,0,0];get('rows').innerHTML=show.map(([name,sku,wh,pos,a,b,c])=>{
+ let v=[a,b,c,a-b-c];v.forEach((n,i)=>sums[i]+=n);
+ return '<tr><td><b>'+name+'</b><span>'+sku+'</span></td><td>'+wh+'<span>'+pos+'</span></td>'+v.map(n=>'<td>'+n+'</td>').join('')+'</tr>'
+ }).join('')||'<tr><td colspan="6">Không tìm thấy mặt hàng. Hãy bỏ bộ lọc.</td></tr>';
+ get('cards').innerHTML=['Thực tế','Đang giữ','Bị khóa','Khả dụng'].map((n,i)=>'<article><p>'+n+'</p><b>'+sums[i]+'</b><p>'+['Tại kho','Theo đơn','Chưa được xuất','Có thể giữ'][i]+'</p></article>').join('');
+ get('count').textContent='Số dư theo vị trí ('+show.length+')';
+}
+get('wh').onchange=get('q').oninput=draw;draw();
+</script></body></html>
