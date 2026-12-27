@@ -17,15 +17,13 @@ class ApprovePlanVersionRequest extends FormRequest
             'idempotency_key' => [
                 'required',
                 'string',
-                'max:255',
+                'max:100',
             ],
-
-            'revision' => [
+            'expected_revision' => [
                 'required',
                 'integer',
                 'min:1',
             ],
-
             'reason' => [
                 'nullable',
                 'string',

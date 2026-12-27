@@ -11,6 +11,7 @@ class SubscriptionsPermissionSeeder extends Seeder
     public function run(): void
     {
         $permissions = [
+            'access Subscriptions',
             'subscriptions.plans.view',
             'subscriptions.plans.manage',
             'subscriptions.plans.approve',

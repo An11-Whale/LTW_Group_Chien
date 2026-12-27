@@ -6,6 +6,7 @@ use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Modules\Subscriptions\Enums\ApprovalAction;
+use Modules\Subscriptions\Enums\PlanStatus;
 use Modules\Subscriptions\Enums\PlanVersionStatus;
 use Modules\Subscriptions\Models\SubPlanApproval;
 use Modules\Subscriptions\Repositories\PlanApprovalRepository;
@@ -72,25 +73,6 @@ class PlanApprovalService
         );
     }
 
-    public function revise(
-        int $planId,
-        int $versionId,
-        int $actorId,
-        string $idempotencyKey,
-        int $expectedRevision,
-        string $reason
-    ): SubPlanApproval {
-        return $this->transition(
-            $planId,
-            $versionId,
-            $actorId,
-            ApprovalAction::Revise,
-            $idempotencyKey,
-            $expectedRevision,
-            $reason
-        );
-    }
-
     public function publish(
         int $planId,
         int $versionId,
@@ -104,25 +86,6 @@ class PlanApprovalService
             $versionId,
             $actorId,
             ApprovalAction::Publish,
-            $idempotencyKey,
-            $expectedRevision,
-            $reason
-        );
-    }
-
-    public function retire(
-        int $planId,
-        int $versionId,
-        int $actorId,
-        string $idempotencyKey,
-        int $expectedRevision,
-        ?string $reason = null
-    ): SubPlanApproval {
-        return $this->transition(
-            $planId,
-            $versionId,
-            $actorId,
-            ApprovalAction::Retire,
             $idempotencyKey,
             $expectedRevision,
             $reason
@@ -152,7 +115,7 @@ class PlanApprovalService
                 $reason
             ): SubPlanApproval {
 
-                // 1. Lock the plan.
+                // 1. Lock the plan and its version.
                 $plan = $this->repository->lockPlan($planId);
 
                 abort_unless(
@@ -161,7 +124,6 @@ class PlanApprovalService
                     'Không tìm thấy gói dịch vụ.'
                 );
 
-                // 2. Lock the version and verify ownership.
                 $version = $this->repository->lockVersion(
                     $planId,
                     $versionId
@@ -173,12 +135,12 @@ class PlanApprovalService
                     'Không tìm thấy phiên bản thuộc gói dịch vụ này.'
                 );
 
-                // 3. Handle an already processed idempotency key.
+                // 2. Handle an idempotent replay.
                 $existing = $this->repository->findByIdempotencyKey(
                     $idempotencyKey
                 );
 
-                if ($existing) {
+                if ($existing !== null) {
                     $this->assertSameRequest(
                         $existing,
                         $versionId,
@@ -190,7 +152,7 @@ class PlanApprovalService
                     return $existing;
                 }
 
-                // 4. Reject stale revisions.
+                // 3. Check optimistic locking.
                 abort_unless(
                     (int) $version->revision === $expectedRevision,
                     409,
@@ -207,23 +169,28 @@ class PlanApprovalService
                     'Trạng thái phiên bản không hợp lệ.'
                 );
 
-                // 5. Reject and Revise require a reason.
-                if (in_array(
-                    $action,
-                    [
-                        ApprovalAction::Reject,
-                        ApprovalAction::Revise,
-                    ],
-                    true
-                )) {
-                    abort_unless(
-                        $reason !== null,
-                        422,
-                        'Hành động này bắt buộc phải có lý do.'
+                // 4. Prevent the creator from approving their own version.
+                if (
+                    $action === ApprovalAction::Approve
+                    && $version->created_by !== null
+                ) {
+                    abort_if(
+                        (int) $version->created_by === $actorId,
+                        403,
+                        'Người tạo phiên bản không được tự phê duyệt.'
                     );
                 }
 
-                // 6. Validate required billing fields before Submit.
+                // 5. Reject requires a reason.
+                if ($action === ApprovalAction::Reject) {
+                    abort_unless(
+                        $reason !== null,
+                        422,
+                        'Từ chối phiên bản bắt buộc phải có lý do.'
+                    );
+                }
+
+                // 6. Validate billing terms before Submit.
                 if ($action === ApprovalAction::Submit) {
                     $requiredFields = [
                         'price',
@@ -246,18 +213,32 @@ class PlanApprovalService
                         . implode(', ', $missingFields)
                     );
 
-                    // If an end date exists, it must follow the start date.
-                    if (
-                        $version->effective_from !== null
-                        && $version->effective_to !== null
-                    ) {
-                        $start = strtotime(
-                            (string) $version->effective_from
-                        );
+                    abort_unless(
+                        is_numeric($version->price)
+                        && (float) $version->price >= 0,
+                        422,
+                        'Giá gói đăng ký không hợp lệ.'
+                    );
 
-                        $end = strtotime(
-                            (string) $version->effective_to
-                        );
+                    abort_unless(
+                        in_array($version->currency, ['VND', 'USD'], true),
+                        422,
+                        'Đơn vị tiền tệ không hợp lệ.'
+                    );
+
+                    abort_unless(
+                        in_array(
+                            $version->billing_cycle,
+                            ['day', 'month', 'year'],
+                            true
+                        ),
+                        422,
+                        'Chu kỳ thanh toán không hợp lệ.'
+                    );
+
+                    if ($version->effective_to !== null) {
+                        $start = strtotime((string) $version->effective_from);
+                        $end = strtotime((string) $version->effective_to);
 
                         abort_if(
                             $start === false
@@ -269,7 +250,36 @@ class PlanApprovalService
                     }
                 }
 
-                // 7. Apply the action through the State Machine.
+                // 7. Check Plan status before publishing a version.
+                $planStatus = null;
+
+                if ($action === ApprovalAction::Publish) {
+                    $planStatus = PlanStatus::tryFrom(
+                        (string) $plan->status
+                    );
+
+                    abort_unless(
+                        $planStatus !== null,
+                        409,
+                        'Trạng thái gói đăng ký không hợp lệ.'
+                    );
+
+                    abort_if(
+                        $planStatus === PlanStatus::Retired,
+                        409,
+                        'Không thể Publish phiên bản của gói đã ngừng hoạt động.'
+                    );
+
+                    if ($planStatus === PlanStatus::Draft) {
+                        abort_unless(
+                            $planStatus->canTransitionTo(PlanStatus::Active),
+                            409,
+                            'Không thể kích hoạt gói đăng ký.'
+                        );
+                    }
+                }
+
+                // 8. Apply the version state transition.
                 try {
                     $nextStatus = $this->stateMachine->transition(
                         $currentStatus,
@@ -280,38 +290,27 @@ class PlanApprovalService
                 }
 
                 abort_unless(
-                    $currentStatus->canMoveTo($nextStatus),
+                    $currentStatus->canTransitionTo($nextStatus),
                     409,
-                    'Chuyển trạng thái không hợp lệ.'
+                    'Chuyển trạng thái phiên bản không hợp lệ.'
                 );
 
-                // 8. Do not retire the active version.
-                if ($action === ApprovalAction::Retire) {
-                    $activeVersionId = $plan->active_version_id === null
-                        ? null
-                        : (int) $plan->active_version_id;
-
-                    abort_if(
-                        $activeVersionId === $versionId,
-                        409,
-                        'Không thể Retire phiên bản đang hoạt động. '
-                        . 'Hãy Publish phiên bản thay thế trước.'
-                    );
-                }
-
-                // 9. Prepare the version update.
+                // 9. Prepare version metadata.
                 $now = now();
 
                 $versionUpdates = [
                     'status' => $nextStatus->value,
                     'revision' => $expectedRevision + 1,
-                    'updated_by' => $actorId,
                     'updated_at' => $now,
                 ];
 
                 if ($action === ApprovalAction::Approve) {
                     $versionUpdates['approved_by'] = $actorId;
                     $versionUpdates['approved_at'] = $now;
+                }
+
+                if ($action === ApprovalAction::Publish) {
+                    $versionUpdates['published_at'] = $now;
                 }
 
                 $updated = $this->repository->updateVersion(
@@ -328,11 +327,12 @@ class PlanApprovalService
                     'Phiên bản đã được thay đổi bởi một yêu cầu khác.'
                 );
 
-                // 10. Publish updates the plan's active version.
+                // 10. Publish also activates the Plan.
                 if ($action === ApprovalAction::Publish) {
                     $planUpdated = $this->repository->updateActiveVersion(
                         $planId,
-                        $versionId
+                        $versionId,
+                        $actorId
                     );
 
                     abort_unless(
@@ -340,22 +340,74 @@ class PlanApprovalService
                         409,
                         'Không thể cập nhật phiên bản đang hoạt động của gói.'
                     );
+
+                    $this->repository->createAudit([
+                        'entity_type' => 'sub_plans',
+                        'entity_id' => $planId,
+                        'action' => 'publish_version',
+                        'before_state' => [
+                            'status' => $planStatus->value,
+                            'active_version_id' => $plan->active_version_id,
+                            'revision' => (int) $plan->revision,
+                        ],
+                        'after_state' => [
+                            'status' => PlanStatus::Active->value,
+                            'active_version_id' => $versionId,
+                            'revision' => (int) $plan->revision + 1,
+                        ],
+                        'reason' => $reason,
+                        'actor_id' => $actorId,
+                        'created_at' => $now,
+                    ]);
                 }
 
-                // 11. Save history in the same transaction.
-                return $this->repository->createHistory([
+                // 11. Save approval history in the same transaction.
+                $approval = $this->repository->createHistory([
                     'plan_version_id' => $versionId,
-                    'action' => $action,
-                    'from_status' => $currentStatus,
-                    'to_status' => $nextStatus,
-                    'actor_id' => $actorId,
+                    'action' => $action->value,
+                    'from_status' => $currentStatus->value,
+                    'to_status' => $nextStatus->value,
+                    'acted_by' => $actorId,
                     'idempotency_key' => $idempotencyKey,
                     'reason' => $reason,
+                    'acted_at' => $now,
+                ]);
+
+                // 12. Save version audit in the same transaction.
+                $beforeState = [
+                    'status' => $currentStatus->value,
+                    'revision' => $expectedRevision,
+                    'approved_by' => $version->approved_by,
+                    'approved_at' => $version->approved_at,
+                    'published_at' => $version->published_at,
+                ];
+
+                $afterState = [
+                    'status' => $nextStatus->value,
+                    'revision' => $expectedRevision + 1,
+                    'approved_by' => $versionUpdates['approved_by']
+                        ?? $version->approved_by,
+                    'approved_at' => $versionUpdates['approved_at']
+                        ?? $version->approved_at,
+                    'published_at' => $versionUpdates['published_at']
+                        ?? $version->published_at,
+                ];
+
+                $this->repository->createAudit([
+                    'entity_type' => 'sub_plan_versions',
+                    'entity_id' => $versionId,
+                    'action' => $action->value,
+                    'before_state' => $beforeState,
+                    'after_state' => $afterState,
+                    'reason' => $reason,
+                    'actor_id' => $actorId,
                     'created_at' => $now,
                 ]);
+
+                return $approval;
             }, 3);
         } catch (QueryException $exception) {
-            // The unique key protects against duplicate writes.
+            // Recover an identical concurrent idempotent request.
             if (!$this->isUniqueConstraintViolation($exception)) {
                 throw $exception;
             }
@@ -364,7 +416,7 @@ class PlanApprovalService
                 $idempotencyKey
             );
 
-            if (!$existing) {
+            if ($existing === null) {
                 throw $exception;
             }
 
@@ -390,7 +442,7 @@ class PlanApprovalService
         $sameRequest =
             (int) $existing->plan_version_id === $versionId
             && $existing->action === $action
-            && (int) $existing->actor_id === $actorId
+            && (int) $existing->acted_by === $actorId
             && ($existing->reason ?? null) === $reason;
 
         abort_unless(

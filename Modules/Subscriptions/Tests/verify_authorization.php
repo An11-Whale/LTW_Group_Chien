@@ -1,6 +1,6 @@
 <?php
 
-// Force the isolated HTTP test to run in testing environment.
+// Run the HTTP test in an isolated testing environment.
 putenv('APP_ENV=testing');
 $_ENV['APP_ENV'] = 'testing';
 $_SERVER['APP_ENV'] = 'testing';
@@ -8,6 +8,11 @@ $_SERVER['APP_ENV'] = 'testing';
 putenv('CACHE_STORE=array');
 $_ENV['CACHE_STORE'] = 'array';
 $_SERVER['CACHE_STORE'] = 'array';
+
+putenv('SESSION_DRIVER=array');
+$_ENV['SESSION_DRIVER'] = 'array';
+$_SERVER['SESSION_DRIVER'] = 'array';
+
 $projectRoot = dirname(__DIR__, 3);
 
 require $projectRoot . '/vendor/autoload.php';
@@ -35,15 +40,11 @@ config([
     ],
 
     'session.driver' => 'array',
-
-    // Laravel cache.
     'cache.default' => 'array',
-
-    // Spatie Permission cache.
     'permission.cache.store' => 'array',
 ]);
 
-// Reset cached services so Spatie uses the in-memory cache.
+// Reset services that may have been resolved before test configuration.
 $cacheManager = app(\Illuminate\Cache\CacheManager::class);
 $cacheManager->setDefaultDriver('array');
 
@@ -58,7 +59,28 @@ $db = \DB::connection('approval_http_test');
 $schema = \Schema::connection('approval_http_test');
 
 // --------------------------------------------------
-// 1. Run actual User and Permission migrations.
+// 1. Verify module metadata.
+// --------------------------------------------------
+
+$moduleConfigPath = $projectRoot
+    . '/Modules/Subscriptions/Config/config.php';
+
+if (!is_file($moduleConfigPath)) {
+    throw new RuntimeException(
+        'Subscriptions module configuration file was not found.'
+    );
+}
+
+$moduleConfig = require $moduleConfigPath;
+
+if (isset($moduleConfig['enabled']) && !$moduleConfig['enabled']) {
+    throw new RuntimeException(
+        'Subscriptions module is disabled in its configuration.'
+    );
+}
+
+// --------------------------------------------------
+// 2. Run actual User and Permission migrations.
 // --------------------------------------------------
 
 $userMigrationPath = $projectRoot
@@ -74,94 +96,32 @@ $permissionMigration = require $permissionMigrationPath;
 $permissionMigration->up();
 
 // --------------------------------------------------
-// 2. Create isolated Plan fixture.
+// 3. Run current Subscriptions migrations.
 // --------------------------------------------------
 
-$schema->create('sub_plans', function (
-    \Illuminate\Database\Schema\Blueprint $table
-): void {
-    $table->id();
-    $table->string('code')->unique();
-    $table->unsignedBigInteger('active_version_id')->nullable();
-    $table->unsignedInteger('revision')->default(1);
-    $table->timestamps();
-});
+// This baseline already creates:
+// sub_plans, sub_plan_versions, sub_plan_entitlements,
+// sub_plan_approvals and sub_audits.
+
+$baselinePath = $projectRoot
+    . '/Modules/Subscriptions/Database/Migrations/2026_12_24_000001_create_sub_plan_tables.php';
+
+$baselineMigration = require $baselinePath;
+$baselineMigration->up();
+
+// Migration B adds approved_by and approved_at.
+// Do not run the old Migration A.
+
+$metadataPath = $projectRoot
+    . '/Modules/Subscriptions/Database/Migrations/2026_12_25_220315_add_approval_metadata_to_sub_plan_versions_table.php';
+
+$metadataMigration = require $metadataPath;
+$metadataMigration->up();
 
 // --------------------------------------------------
-// 3. Create isolated Version fixture.
+// 4. Create isolated permission definitions.
 // --------------------------------------------------
 
-$schema->create('sub_plan_versions', function (
-    \Illuminate\Database\Schema\Blueprint $table
-): void {
-    $table->id();
-
-    $table->foreignId('plan_id')
-        ->constrained('sub_plans');
-
-    $table->unsignedInteger('version_no');
-    $table->string('status', 20)->default('draft');
-
-    $table->decimal('price', 15, 2)->nullable();
-    $table->string('currency', 3)->nullable();
-    $table->string('billing_cycle', 20)->nullable();
-
-    $table->dateTime('effective_from')->nullable();
-    $table->dateTime('effective_to')->nullable();
-
-    $table->text('pause_policy')->nullable();
-    $table->text('renewal_policy')->nullable();
-
-    $table->unsignedInteger('revision')->default(1);
-    $table->string('change_reason', 500)->nullable();
-
-    $table->string('idempotency_key', 64);
-    $table->string('request_hash', 64);
-
-    $table->unsignedBigInteger('created_by');
-    $table->unsignedBigInteger('updated_by')->nullable();
-
-    // Approval metadata fixture.
-    // This does not execute or settle ownership of migration B.
-    $table->unsignedBigInteger('approved_by')->nullable();
-    $table->timestamp('approved_at')->nullable();
-
-    $table->timestamps();
-
-    $table->unique(['plan_id', 'version_no']);
-    $table->unique(['plan_id', 'idempotency_key']);
-
-    $table->foreign(
-        'approved_by',
-        'sub_pv_approved_by_fk'
-    )
-        ->references('id')
-        ->on('users')
-        ->restrictOnDelete();
-});
-
-// --------------------------------------------------
-// 4. Run actual Member 3 Approval history migration.
-// --------------------------------------------------
-
-$approvalMigrationPath = $projectRoot
-    . '/Modules/Subscriptions/Database/Migrations/2026_12_24_193141_create_sub_plan_approvals_table.php';
-
-$approvalMigration = require $approvalMigrationPath;
-$approvalMigration->up();
-
-// --------------------------------------------------
-// 5. Create a non-super-admin test user.
-// --------------------------------------------------
-
-$user = \App\Models\User::query()->create([
-    'name' => 'Approval Authorization Test',
-    'email' => 'approval-auth-test@example.test',
-    'password' => 'temporary-test-password',
-    'is_super_admin' => false,
-]);
-
-// Create the two permissions used by this test.
 $modulePermission = \Spatie\Permission\Models\Permission::findOrCreate(
     'access Subscriptions',
     'web'
@@ -177,17 +137,79 @@ $managePermission = \Spatie\Permission\Models\Permission::findOrCreate(
     'web'
 );
 
-// Grant module access only.
-// Deliberately do NOT grant approval permission.
-$user->givePermissionTo($modulePermission);
+// --------------------------------------------------
+// 5. Create isolated non-super-admin test users.
+// --------------------------------------------------
 
-app(\Spatie\Permission\PermissionRegistrar::class)
-    ->forgetCachedPermissions();
+$createUser = static function (
+    string $name,
+    string $email,
+    array $permissions
+) use (
+    $modulePermission,
+    $approvePermission,
+    $managePermission
+): \App\Models\User {
+    $user = \App\Models\User::query()->create([
+        'name' => $name,
+        'email' => $email,
+        'password' => 'temporary-test-password',
+        'is_super_admin' => false,
+    ]);
 
-$user = $user->fresh();
+    $permissionMap = [
+        'access Subscriptions' => $modulePermission,
+        'subscriptions.plans.approve' => $approvePermission,
+        'subscriptions.plans.manage' => $managePermission,
+    ];
+
+    foreach ($permissions as $permissionName) {
+        if (!isset($permissionMap[$permissionName])) {
+            throw new RuntimeException(
+                'Unknown test permission: ' . $permissionName
+            );
+        }
+
+        $user->givePermissionTo($permissionMap[$permissionName]);
+    }
+
+    app(\Spatie\Permission\PermissionRegistrar::class)
+        ->forgetCachedPermissions();
+
+    return $user->fresh();
+};
+
+// User A: module access only; cannot Submit or Approve.
+$moduleOnlyUser = $createUser(
+    'Approval Module Only Test',
+    'approval-module-only@example.test',
+    [
+        'access Subscriptions',
+    ]
+);
+
+// User B: module access and Approve permission.
+$approver = $createUser(
+    'Approval Authorized Test',
+    'approval-authorized@example.test',
+    [
+        'access Subscriptions',
+        'subscriptions.plans.approve',
+    ]
+);
+
+// User C: module access and Manage permission.
+$submitter = $createUser(
+    'Approval Submitter Test',
+    'approval-submitter@example.test',
+    [
+        'access Subscriptions',
+        'subscriptions.plans.manage',
+    ]
+);
 
 // --------------------------------------------------
-// 6. Verify the test user's permission setup.
+// 6. Assertion helpers.
 // --------------------------------------------------
 
 $passed = 0;
@@ -199,267 +221,351 @@ $check = static function (
 ) use (&$passed, &$failed): void {
     if ($condition) {
         $passed++;
-        echo "[PASS] {$message}\n";
+        echo "[PASS] {$message}" . PHP_EOL;
         return;
     }
 
     $failed++;
-    echo "[FAIL] {$message}\n";
+    echo "[FAIL] {$message}" . PHP_EOL;
 };
 
-$check(
-    $user->can('access Subscriptions'),
-    'Test user has access to Subscriptions module'
-);
-
-$check(
-    !$user->can('subscriptions.plans.approve'),
-    'Test user does not have approval permission'
-);
+// --------------------------------------------------
+// 7. Permission checks.
+// --------------------------------------------------
 
 $check(
-    !$user->is_super_admin,
-    'Test user is not a super administrator'
+    $moduleOnlyUser->can('access Subscriptions'),
+    'Module-only user has Subscriptions access'
+);
+
+$check(
+    !$moduleOnlyUser->can('subscriptions.plans.approve'),
+    'Module-only user does not have approval permission'
+);
+
+$check(
+    !$moduleOnlyUser->can('subscriptions.plans.manage'),
+    'Module-only user does not have management permission'
+);
+
+$check(
+    !$moduleOnlyUser->is_super_admin,
+    'Module-only user is not a super administrator'
+);
+
+$check(
+    $approver->can('subscriptions.plans.approve'),
+    'Approver has approval permission'
+);
+
+$check(
+    !$approver->can('subscriptions.plans.manage'),
+    'Approver does not need management permission'
+);
+
+$check(
+    !$approver->is_super_admin,
+    'Approver is not a super administrator'
+);
+
+$check(
+    $submitter->can('subscriptions.plans.manage'),
+    'Submitter has management permission'
+);
+
+$check(
+    !$submitter->can('subscriptions.plans.approve'),
+    'Submitter does not have approval permission'
+);
+
+$check(
+    !$submitter->is_super_admin,
+    'Submitter is not a super administrator'
 );
 
 // --------------------------------------------------
-// 7. Create a pending approval version.
+// 8. Fixture factories using the current schema.
 // --------------------------------------------------
 
-$planId = (int) $db->table('sub_plans')->insertGetId([
-    'code' => 'HTTP-403-TEST',
-    'active_version_id' => null,
-    'revision' => 1,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
+$createPlan = static function (
+    string $code
+) use ($db, $submitter): int {
+    return (int) $db->table('sub_plans')->insertGetId([
+        'code' => $code,
+        'name' => 'Approval HTTP Test Plan',
+        'description' => 'Isolated HTTP authorization fixture',
+        'status' => 'draft',
+        'active_version_id' => null,
+        'revision' => 1,
+        'request_key' => null,
+        'created_by' => $submitter->id,
+        'updated_by' => null,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+};
 
-$versionId = (int) $db->table('sub_plan_versions')->insertGetId([
-    'plan_id' => $planId,
-    'version_no' => 1,
-    'status' => 'pending_approval',
+$createVersion = static function (
+    int $planId,
+    int $creatorId,
+    string $status = 'draft',
+    array $overrides = []
+) use ($db): int {
+    $attributes = [
+        'plan_id' => $planId,
+        'version_no' => 1,
+        'status' => $status,
+        'price' => '150000.00',
+        'currency' => 'VND',
+        'billing_cycle' => 'month',
+        'effective_from' => '2026-12-27',
+        'effective_to' => null,
+        'renewal_policy' => null,
+        'pause_policy' => null,
+        'revision' => 1,
+        'request_key' => null,
+        'created_by' => $creatorId,
+        'published_at' => null,
+        'approved_by' => null,
+        'approved_at' => null,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ];
 
-    'price' => '100000.00',
-    'currency' => 'VND',
-    'billing_cycle' => 'monthly',
+    $attributes = array_replace($attributes, $overrides);
 
-    'effective_from' => now()->toDateTimeString(),
-    'effective_to' => null,
-
-    'revision' => 2,
-    'idempotency_key' => hash('sha256', 'http-403-fixture'),
-    'request_hash' => hash('sha256', 'http-403-payload'),
-
-    'created_by' => $user->id,
-    'updated_by' => null,
-
-    'approved_by' => null,
-    'approved_at' => null,
-
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
-$beforeVersion = $db->table('sub_plan_versions')
-    ->where('id', $versionId)
-    ->first();
-
-$beforePlan = $db->table('sub_plans')
-    ->where('id', $planId)
-    ->first();
-
-$beforeHistoryCount = $db->table('sub_plan_approvals')
-    ->where('plan_version_id', $versionId)
-    ->count();
+    return (int) $db->table('sub_plan_versions')
+        ->insertGetId($attributes);
+};
 
 // --------------------------------------------------
-// 8. Authenticate the test user and send real HTTP request.
+// 9. HTTP request helper.
 // --------------------------------------------------
-
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($user);
-
-$request = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$planId}/versions/{$versionId}/approve",
-    'POST',
-    [
-        'revision' => 2,
-        'idempotency_key' => 'http-403-approval-test',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
-    ]
-);
 
 $httpKernel = $app->make(
     \Illuminate\Contracts\Http\Kernel::class
 );
 
-$response = $httpKernel->handle($request);
+$sendRequest = static function (
+    \App\Models\User $user,
+    string $uri,
+    array $payload
+) use ($httpKernel): array {
+    \Illuminate\Support\Facades\Auth::forgetGuards();
 
-$httpStatus = $response->getStatusCode();
+    \Illuminate\Support\Facades\Auth::guard('web')
+        ->setUser($user);
 
-$httpKernel->terminate($request, $response);
+    $request = \Illuminate\Http\Request::create(
+        $uri,
+        'POST',
+        $payload,
+        [],
+        [],
+        [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]
+    );
 
-echo "\nHTTP response status: {$httpStatus}\n";
+    $response = $httpKernel->handle($request);
 
-$check(
-    $httpStatus === 403,
-    'Approve request is rejected with HTTP 403'
+    $status = $response->getStatusCode();
+    $content = $response->getContent();
+
+    $httpKernel->terminate($request, $response);
+
+    return [
+        'status' => $status,
+        'body' => $content,
+        'json' => json_decode($content, true),
+    ];
+};
+
+echo PHP_EOL;
+echo "=== APPROVAL HTTP AUTHORIZATION TEST ===" . PHP_EOL;
+echo "Database: isolated SQLite in-memory" . PHP_EOL;
+echo "Routes: actual Laravel HTTP Kernel" . PHP_EOL;
+echo PHP_EOL;
+
+// --------------------------------------------------
+// 10. User without approval permission receives 403.
+// --------------------------------------------------
+
+$forbiddenPlanId = $createPlan('HTTP-FORBIDDEN-APPROVE');
+$forbiddenVersionId = $createVersion(
+    $forbiddenPlanId,
+    (int) $submitter->id,
+    'pending_approval'
 );
 
-// --------------------------------------------------
-// 9. Verify that protected data did not change.
-// --------------------------------------------------
-
-$afterVersion = $db->table('sub_plan_versions')
-    ->where('id', $versionId)
+$beforeForbiddenVersion = $db->table('sub_plan_versions')
+    ->where('id', $forbiddenVersionId)
     ->first();
 
-$afterPlan = $db->table('sub_plans')
-    ->where('id', $planId)
+$beforeForbiddenPlan = $db->table('sub_plans')
+    ->where('id', $forbiddenPlanId)
     ->first();
 
-$afterHistoryCount = $db->table('sub_plan_approvals')
-    ->where('plan_version_id', $versionId)
+$beforeForbiddenHistory = $db->table('sub_plan_approvals')
+    ->where('plan_version_id', $forbiddenVersionId)
     ->count();
 
-$check(
-    $afterVersion->status === $beforeVersion->status
-    && (int) $afterVersion->revision === (int) $beforeVersion->revision,
-    'Version status and revision remain unchanged'
-);
-
-$check(
-    $afterVersion->approved_by === $beforeVersion->approved_by
-    && $afterVersion->approved_at === $beforeVersion->approved_at,
-    'Approval metadata remains unchanged'
-);
-
-$check(
-    $afterPlan->active_version_id === $beforePlan->active_version_id
-    && (int) $afterPlan->revision === (int) $beforePlan->revision,
-    'Plan active version and revision remain unchanged'
-);
-
-$check(
-    $afterHistoryCount === $beforeHistoryCount,
-    'No approval history was created'
-);
-
-// --------------------------------------------------
-// 10. Test authorized Approve and Publish.
-// --------------------------------------------------
-
-// Create a separate user with approval permission.
-// This user exists only in the isolated SQLite test.
-$approver = \App\Models\User::query()->create([
-    'name' => 'Authorized Approval Test',
-    'email' => 'authorized-approval-test@example.test',
-    'password' => 'temporary-test-password',
-    'is_super_admin' => false,
-]);
-
-// Grant module access and approval permission.
-$approver->givePermissionTo($modulePermission);
-$approver->givePermissionTo($approvePermission);
-
-// Refresh Spatie's permission cache.
-app(\Spatie\Permission\PermissionRegistrar::class)
-    ->forgetCachedPermissions();
-
-$approver = $approver->fresh();
-
-// Verify the test account's permissions.
-$check(
-    $approver->can('access Subscriptions'),
-    'Authorized user has access to Subscriptions'
-);
-
-$check(
-    $approver->can('subscriptions.plans.approve'),
-    'Authorized user has approval permission'
-);
-
-$check(
-    !$approver->is_super_admin,
-    'Authorized user is not a super administrator'
-);
-
-// --------------------------------------------------
-// 10.1. Approve through the actual HTTP route.
-// --------------------------------------------------
-
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($approver);
-
-$approveRequest = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$planId}/versions/{$versionId}/approve",
-    'POST',
+$forbiddenApprove = $sendRequest(
+    $moduleOnlyUser,
+    "/modules/subscriptions/api/plans/{$forbiddenPlanId}/versions/{$forbiddenVersionId}/approve",
     [
-        'revision' => 2,
-        'idempotency_key' => 'http-approve-success-test',
-        'reason' => 'Approved by authorized test user.',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-forbidden-approve',
     ]
 );
 
-$approveResponse = $httpKernel->handle($approveRequest);
-
-$approveStatus = $approveResponse->getStatusCode();
-
-$httpKernel->terminate(
-    $approveRequest,
-    $approveResponse
-);
-
-echo "\nApprove HTTP status: {$approveStatus}\n";
+echo "Unauthorized Approve HTTP status: "
+    . $forbiddenApprove['status'] . PHP_EOL;
 
 $check(
-    $approveStatus === 200,
+    $forbiddenApprove['status'] === 403,
+    'User without approval permission receives HTTP 403'
+);
+
+// Verify that protected data did not change.
+$afterForbiddenVersion = $db->table('sub_plan_versions')
+    ->where('id', $forbiddenVersionId)
+    ->first();
+
+$afterForbiddenPlan = $db->table('sub_plans')
+    ->where('id', $forbiddenPlanId)
+    ->first();
+
+$afterForbiddenHistory = $db->table('sub_plan_approvals')
+    ->where('plan_version_id', $forbiddenVersionId)
+    ->count();
+
+$check(
+    $afterForbiddenVersion->status === $beforeForbiddenVersion->status
+    && (int) $afterForbiddenVersion->revision === (int) $beforeForbiddenVersion->revision,
+    'Forbidden Approve does not change Version status or revision'
+);
+
+$check(
+    $afterForbiddenVersion->approved_by === $beforeForbiddenVersion->approved_by
+    && $afterForbiddenVersion->approved_at === $beforeForbiddenVersion->approved_at,
+    'Forbidden Approve does not change approval metadata'
+);
+
+$check(
+    $afterForbiddenPlan->active_version_id === $beforeForbiddenPlan->active_version_id
+    && (int) $afterForbiddenPlan->revision === (int) $beforeForbiddenPlan->revision,
+    'Forbidden Approve does not change Plan data'
+);
+
+$check(
+    $afterForbiddenHistory === $beforeForbiddenHistory,
+    'Forbidden Approve does not create approval history'
+);
+
+// --------------------------------------------------
+// 11. User without management permission receives 403.
+// --------------------------------------------------
+
+$forbiddenSubmitPlanId = $createPlan('HTTP-FORBIDDEN-SUBMIT');
+$forbiddenSubmitVersionId = $createVersion(
+    $forbiddenSubmitPlanId,
+    (int) $submitter->id,
+    'draft'
+);
+
+$beforeForbiddenSubmitHistory = $db->table('sub_plan_approvals')
+    ->where('plan_version_id', $forbiddenSubmitVersionId)
+    ->count();
+
+$forbiddenSubmit = $sendRequest(
+    $moduleOnlyUser,
+    "/modules/subscriptions/api/plans/{$forbiddenSubmitPlanId}/versions/{$forbiddenSubmitVersionId}/submit",
+    [
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-forbidden-submit',
+    ]
+);
+
+echo "Unauthorized Submit HTTP status: "
+    . $forbiddenSubmit['status'] . PHP_EOL;
+
+$check(
+    $forbiddenSubmit['status'] === 403,
+    'User without management permission receives HTTP 403 on Submit'
+);
+
+$afterForbiddenSubmitVersion = $db->table('sub_plan_versions')
+    ->where('id', $forbiddenSubmitVersionId)
+    ->first();
+
+$afterForbiddenSubmitHistory = $db->table('sub_plan_approvals')
+    ->where('plan_version_id', $forbiddenSubmitVersionId)
+    ->count();
+
+$check(
+    $afterForbiddenSubmitVersion->status === 'draft'
+    && (int) $afterForbiddenSubmitVersion->revision === 1,
+    'Forbidden Submit does not change Version status or revision'
+);
+
+$check(
+    $afterForbiddenSubmitHistory === $beforeForbiddenSubmitHistory,
+    'Forbidden Submit does not create approval history'
+);
+
+// --------------------------------------------------
+// 12. Authorized Approve through the actual HTTP route.
+// --------------------------------------------------
+
+$workflowPlanId = $createPlan('HTTP-AUTHORIZED-WORKFLOW');
+$workflowVersionId = $createVersion(
+    $workflowPlanId,
+    (int) $submitter->id,
+    'pending_approval'
+);
+
+$approveResponse = $sendRequest(
+    $approver,
+    "/modules/subscriptions/api/plans/{$workflowPlanId}/versions/{$workflowVersionId}/approve",
+    [
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-authorized-approve',
+        'reason' => 'Approved by authorized test user.',
+    ]
+);
+
+echo "Authorized Approve HTTP status: "
+    . $approveResponse['status'] . PHP_EOL;
+
+$check(
+    $approveResponse['status'] === 200,
     'Authorized Approve request returns HTTP 200'
 );
 
-$approveJson = json_decode(
-    $approveResponse->getContent(),
-    true
-);
-
 $check(
-    is_array($approveJson)
-    && ($approveJson['data']['action'] ?? null) === 'approve',
-    'Approve response contains the correct action'
+    is_array($approveResponse['json'])
+    && ($approveResponse['json']['approval']['action'] ?? null) === 'approve',
+    'Approve response contains the correct approval action'
 );
 
-// Verify the version after approval.
 $approvedVersion = $db->table('sub_plan_versions')
-    ->where('id', $versionId)
+    ->where('id', $workflowVersionId)
     ->first();
 
 $approveHistory = $db->table('sub_plan_approvals')
-    ->where('idempotency_key', 'http-approve-success-test')
+    ->where('idempotency_key', 'http-authorized-approve')
     ->first();
 
 $check(
     $approvedVersion->status === 'approved',
-    'HTTP Approve changes version status to approved'
+    'HTTP Approve changes Version status to approved'
 );
 
 $check(
-    (int) $approvedVersion->revision === 3,
-    'HTTP Approve increments version revision'
+    (int) $approvedVersion->revision === 2,
+    'HTTP Approve increments Version revision'
 );
 
 $check(
@@ -469,7 +575,7 @@ $check(
 
 $check(
     $approvedVersion->approved_at !== null,
-    'HTTP Approve records approval timestamp'
+    'HTTP Approve records approved_at'
 );
 
 $check(
@@ -477,93 +583,79 @@ $check(
     && $approveHistory->action === 'approve'
     && $approveHistory->from_status === 'pending_approval'
     && $approveHistory->to_status === 'approved'
-    && (int) $approveHistory->actor_id === (int) $approver->id,
-    'HTTP Approve creates the correct history record'
+    && (int) $approveHistory->acted_by === (int) $approver->id,
+    'HTTP Approve creates correct history with acted_by'
 );
 
 // --------------------------------------------------
-// 10.2. Publish through the actual HTTP route.
+// 13. Authorized Publish through the actual HTTP route.
 // --------------------------------------------------
 
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($approver);
-
-$publishRequest = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$planId}/versions/{$versionId}/publish",
-    'POST',
+$publishResponse = $sendRequest(
+    $approver,
+    "/modules/subscriptions/api/plans/{$workflowPlanId}/versions/{$workflowVersionId}/publish",
     [
-        'revision' => 3,
-        'idempotency_key' => 'http-publish-success-test',
+        'expected_revision' => 2,
+        'idempotency_key' => 'http-authorized-publish',
         'reason' => 'Published by authorized test user.',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
     ]
 );
 
-$publishResponse = $httpKernel->handle($publishRequest);
-
-$publishStatus = $publishResponse->getStatusCode();
-
-$httpKernel->terminate(
-    $publishRequest,
-    $publishResponse
-);
-
-echo "\nPublish HTTP status: {$publishStatus}\n";
+echo "Authorized Publish HTTP status: "
+    . $publishResponse['status'] . PHP_EOL;
 
 $check(
-    $publishStatus === 200,
+    $publishResponse['status'] === 200,
     'Authorized Publish request returns HTTP 200'
 );
 
-$publishJson = json_decode(
-    $publishResponse->getContent(),
-    true
-);
-
 $check(
-    is_array($publishJson)
-    && ($publishJson['data']['action'] ?? null) === 'publish',
-    'Publish response contains the correct action'
+    is_array($publishResponse['json'])
+    && ($publishResponse['json']['approval']['action'] ?? null) === 'publish',
+    'Publish response contains the correct approval action'
 );
 
-// Verify published version.
 $publishedVersion = $db->table('sub_plan_versions')
-    ->where('id', $versionId)
+    ->where('id', $workflowVersionId)
     ->first();
 
 $publishedPlan = $db->table('sub_plans')
-    ->where('id', $planId)
+    ->where('id', $workflowPlanId)
     ->first();
 
 $publishHistory = $db->table('sub_plan_approvals')
-    ->where('idempotency_key', 'http-publish-success-test')
+    ->where('idempotency_key', 'http-authorized-publish')
     ->first();
 
 $check(
     $publishedVersion->status === 'published',
-    'HTTP Publish changes version status to published'
+    'HTTP Publish changes Version status to published'
 );
 
 $check(
-    (int) $publishedVersion->revision === 4,
-    'HTTP Publish increments version revision'
+    (int) $publishedVersion->revision === 3,
+    'HTTP Publish increments Version revision'
 );
 
 $check(
-    (int) $publishedPlan->active_version_id === $versionId,
-    'HTTP Publish updates plan active_version_id'
+    $publishedVersion->published_at !== null,
+    'HTTP Publish records published_at'
 );
 
 $check(
-    (int) $publishedPlan->revision === 2,
-    'HTTP Publish increments plan revision'
+    (int) $publishedPlan->active_version_id === $workflowVersionId,
+    'HTTP Publish updates Plan active_version_id'
+);
+
+$check(
+    $publishedPlan->status === 'active'
+    && (int) $publishedPlan->revision === 2,
+    'HTTP Publish activates Plan and increments Plan revision'
+);
+
+$check(
+    (int) $publishedPlan->updated_by === (int) $approver->id,
+    'HTTP Publish records Plan updated_by'
 );
 
 $check(
@@ -577,41 +669,20 @@ $check(
     && $publishHistory->action === 'publish'
     && $publishHistory->from_status === 'approved'
     && $publishHistory->to_status === 'published'
-    && (int) $publishHistory->actor_id === (int) $approver->id,
-    'HTTP Publish creates the correct history record'
+    && (int) $publishHistory->acted_by === (int) $approver->id,
+    'HTTP Publish creates correct history with acted_by'
 );
 
 // --------------------------------------------------
-// 10.3. Publish must be blocked before approval.
+// 14. Publish before approval must be rejected.
 // --------------------------------------------------
 
-$blockedPlanId = (int) $db->table('sub_plans')->insertGetId([
-    'code' => 'HTTP-PRE-PUBLISH-TEST',
-    'active_version_id' => null,
-    'revision' => 1,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
-$blockedVersionId = (int) $db->table('sub_plan_versions')->insertGetId([
-    'plan_id' => $blockedPlanId,
-    'version_no' => 1,
-    'status' => 'pending_approval',
-    'price' => '100000.00',
-    'currency' => 'VND',
-    'billing_cycle' => 'monthly',
-    'effective_from' => now()->toDateTimeString(),
-    'effective_to' => null,
-    'revision' => 1,
-    'idempotency_key' => hash('sha256', 'pre-publish-fixture'),
-    'request_hash' => hash('sha256', 'pre-publish-payload'),
-    'created_by' => $approver->id,
-    'updated_by' => null,
-    'approved_by' => null,
-    'approved_at' => null,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
+$blockedPlanId = $createPlan('HTTP-PUBLISH-BEFORE-APPROVAL');
+$blockedVersionId = $createVersion(
+    $blockedPlanId,
+    (int) $submitter->id,
+    'pending_approval'
+);
 
 $beforeBlockedVersion = $db->table('sub_plan_versions')
     ->where('id', $blockedVersionId)
@@ -625,46 +696,23 @@ $beforeBlockedHistory = $db->table('sub_plan_approvals')
     ->where('plan_version_id', $blockedVersionId)
     ->count();
 
-// Authorized user attempts to publish an unapproved version.
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($approver);
-
-$blockedPublishRequest = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$blockedPlanId}/versions/{$blockedVersionId}/publish",
-    'POST',
+$blockedResponse = $sendRequest(
+    $approver,
+    "/modules/subscriptions/api/plans/{$blockedPlanId}/versions/{$blockedVersionId}/publish",
     [
-        'revision' => 1,
-        'idempotency_key' => 'http-publish-before-approval-test',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-publish-before-approval',
     ]
 );
 
-$blockedPublishResponse = $httpKernel->handle(
-    $blockedPublishRequest
-);
-
-$blockedPublishStatus = $blockedPublishResponse->getStatusCode();
-
-$httpKernel->terminate(
-    $blockedPublishRequest,
-    $blockedPublishResponse
-);
-
-echo "\nPublish before approval HTTP status: {$blockedPublishStatus}\n";
+echo "Publish before approval HTTP status: "
+    . $blockedResponse['status'] . PHP_EOL;
 
 $check(
-    $blockedPublishStatus === 409,
-    'Publish before approval is rejected with HTTP 409'
+    $blockedResponse['status'] === 409,
+    'Publish before approval returns HTTP 409'
 );
 
-// Verify that the version remains unchanged.
 $afterBlockedVersion = $db->table('sub_plan_versions')
     ->where('id', $blockedVersionId)
     ->first();
@@ -679,8 +727,8 @@ $afterBlockedHistory = $db->table('sub_plan_approvals')
 
 $check(
     $afterBlockedVersion->status === $beforeBlockedVersion->status
-    && (int) $afterBlockedVersion->revision === 1,
-    'Blocked Publish does not change version status or revision'
+    && (int) $afterBlockedVersion->revision === (int) $beforeBlockedVersion->revision,
+    'Blocked Publish does not change Version status or revision'
 );
 
 $check(
@@ -690,9 +738,10 @@ $check(
 );
 
 $check(
-    $afterBlockedPlan->active_version_id === $beforeBlockedPlan->active_version_id
-    && (int) $afterBlockedPlan->revision === 1,
-    'Blocked Publish does not change plan active version or revision'
+    $afterBlockedPlan->status === $beforeBlockedPlan->status
+    && $afterBlockedPlan->active_version_id === $beforeBlockedPlan->active_version_id
+    && (int) $afterBlockedPlan->revision === (int) $beforeBlockedPlan->revision,
+    'Blocked Publish does not change Plan data'
 );
 
 $check(
@@ -701,134 +750,51 @@ $check(
 );
 
 // --------------------------------------------------
-// 10.4. Test authorized Submit.
+// 15. Authorized Submit through the actual HTTP route.
 // --------------------------------------------------
 
-// Create a non-super-admin employee with manage permission.
-$submitter = \App\Models\User::query()->create([
-    'name' => 'Authorized Submit Test',
-    'email' => 'authorized-submit-test@example.test',
-    'password' => 'temporary-test-password',
-    'is_super_admin' => false,
-]);
-
-$submitter->givePermissionTo($modulePermission);
-$submitter->givePermissionTo($managePermission);
-
-app(\Spatie\Permission\PermissionRegistrar::class)
-    ->forgetCachedPermissions();
-
-$submitter = $submitter->fresh();
-
-$check(
-    $submitter->can('access Subscriptions'),
-    'Submitter has access to Subscriptions'
+$submitPlanId = $createPlan('HTTP-AUTHORIZED-SUBMIT');
+$submitVersionId = $createVersion(
+    $submitPlanId,
+    (int) $submitter->id,
+    'draft'
 );
 
-$check(
-    $submitter->can('subscriptions.plans.manage'),
-    'Submitter has plan management permission'
-);
-
-$check(
-    !$submitter->can('subscriptions.plans.approve'),
-    'Submitter does not have approval permission'
-);
-
-// Create a Plan for valid Submit.
-$submitPlanId = (int) $db->table('sub_plans')->insertGetId([
-    'code' => 'HTTP-SUBMIT-VALID',
-    'active_version_id' => null,
-    'revision' => 1,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
-// Create a complete Draft version.
-$submitVersionId = (int) $db->table('sub_plan_versions')->insertGetId([
-    'plan_id' => $submitPlanId,
-    'version_no' => 1,
-    'status' => 'draft',
-    'price' => '150000.00',
-    'currency' => 'VND',
-    'billing_cycle' => 'monthly',
-    'effective_from' => now()->toDateTimeString(),
-    'effective_to' => null,
-    'revision' => 1,
-    'idempotency_key' => hash('sha256', 'http-submit-valid-fixture'),
-    'request_hash' => hash('sha256', 'http-submit-valid-payload'),
-    'created_by' => $submitter->id,
-    'updated_by' => null,
-    'approved_by' => null,
-    'approved_at' => null,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
-// Authenticate the Submitter.
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($submitter);
-
-// Submit through the actual HTTP route.
-$submitRequest = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$submitPlanId}/versions/{$submitVersionId}/submit",
-    'POST',
+$submitResponse = $sendRequest(
+    $submitter,
+    "/modules/subscriptions/api/plans/{$submitPlanId}/versions/{$submitVersionId}/submit",
     [
-        'revision' => 1,
-        'idempotency_key' => 'http-submit-valid-test',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-authorized-submit',
     ]
 );
 
-$submitResponse = $httpKernel->handle($submitRequest);
-
-$submitStatus = $submitResponse->getStatusCode();
-
-$httpKernel->terminate($submitRequest, $submitResponse);
-
-echo "\nSubmit HTTP status: {$submitStatus}\n";
+echo "Authorized Submit HTTP status: "
+    . $submitResponse['status'] . PHP_EOL;
 
 $check(
-    $submitStatus === 200,
-    'Valid Submit request returns HTTP 200'
-);
-
-$submitJson = json_decode(
-    $submitResponse->getContent(),
-    true
+    $submitResponse['status'] === 200,
+    'Authorized Submit request returns HTTP 200'
 );
 
 $check(
-    is_array($submitJson)
-    && ($submitJson['data']['action'] ?? null) === 'submit',
-    'Submit response contains the correct action'
+    is_array($submitResponse['json'])
+    && ($submitResponse['json']['approval']['action'] ?? null) === 'submit',
+    'Submit response contains the correct approval action'
 );
 
-// Verify successful Submit.
 $submittedVersion = $db->table('sub_plan_versions')
     ->where('id', $submitVersionId)
     ->first();
 
 $submitHistory = $db->table('sub_plan_approvals')
-    ->where('idempotency_key', 'http-submit-valid-test')
+    ->where('idempotency_key', 'http-authorized-submit')
     ->first();
 
 $check(
     $submittedVersion->status === 'pending_approval'
     && (int) $submittedVersion->revision === 2,
-    'Valid Submit changes draft to pending_approval'
-);
-
-$check(
-    (int) $submittedVersion->updated_by === (int) $submitter->id,
-    'Valid Submit records the submitting user'
+    'Authorized Submit changes Draft to PendingApproval'
 );
 
 $check(
@@ -836,42 +802,30 @@ $check(
     && $submitHistory->action === 'submit'
     && $submitHistory->from_status === 'draft'
     && $submitHistory->to_status === 'pending_approval'
-    && (int) $submitHistory->actor_id === (int) $submitter->id,
-    'Valid Submit creates the correct approval history'
+    && (int) $submitHistory->acted_by === (int) $submitter->id,
+    'Authorized Submit creates correct history with acted_by'
+);
+
+$check(
+    $db->table('sub_audits')
+        ->where('entity_type', 'sub_plan_versions')
+        ->where('entity_id', $submitVersionId)
+        ->where('action', 'submit')
+        ->exists(),
+    'Authorized Submit creates Version audit'
 );
 
 // --------------------------------------------------
-// 10.5. Submit must fail when billing information is missing.
+// 16. Submit must reject incomplete billing information.
 // --------------------------------------------------
 
-$invalidPlanId = (int) $db->table('sub_plans')->insertGetId([
-    'code' => 'HTTP-SUBMIT-MISSING-PRICE',
-    'active_version_id' => null,
-    'revision' => 1,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
-
-// This Draft intentionally has no price.
-$invalidVersionId = (int) $db->table('sub_plan_versions')->insertGetId([
-    'plan_id' => $invalidPlanId,
-    'version_no' => 1,
-    'status' => 'draft',
-    'price' => null,
-    'currency' => 'VND',
-    'billing_cycle' => 'monthly',
-    'effective_from' => now()->toDateTimeString(),
-    'effective_to' => null,
-    'revision' => 1,
-    'idempotency_key' => hash('sha256', 'http-submit-invalid-fixture'),
-    'request_hash' => hash('sha256', 'http-submit-invalid-payload'),
-    'created_by' => $submitter->id,
-    'updated_by' => null,
-    'approved_by' => null,
-    'approved_at' => null,
-    'created_at' => now(),
-    'updated_at' => now(),
-]);
+$invalidPlanId = $createPlan('HTTP-SUBMIT-MISSING-PRICE');
+$invalidVersionId = $createVersion(
+    $invalidPlanId,
+    (int) $submitter->id,
+    'draft',
+    ['price' => null]
+);
 
 $beforeInvalidVersion = $db->table('sub_plan_versions')
     ->where('id', $invalidVersionId)
@@ -881,44 +835,23 @@ $beforeInvalidHistory = $db->table('sub_plan_approvals')
     ->where('plan_version_id', $invalidVersionId)
     ->count();
 
-// Submit the incomplete Draft.
-\Illuminate\Support\Facades\Auth::forgetGuards();
-
-\Illuminate\Support\Facades\Auth::guard('web')
-    ->setUser($submitter);
-
-$invalidSubmitRequest = \Illuminate\Http\Request::create(
-    "/modules/subscriptions/plans/{$invalidPlanId}/versions/{$invalidVersionId}/submit",
-    'POST',
+$invalidSubmitResponse = $sendRequest(
+    $submitter,
+    "/modules/subscriptions/api/plans/{$invalidPlanId}/versions/{$invalidVersionId}/submit",
     [
-        'revision' => 1,
-        'idempotency_key' => 'http-submit-missing-price-test',
-    ],
-    [],
-    [],
-    [
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        'expected_revision' => 1,
+        'idempotency_key' => 'http-submit-missing-price',
     ]
 );
 
-$invalidSubmitResponse = $httpKernel->handle($invalidSubmitRequest);
-
-$invalidSubmitStatus = $invalidSubmitResponse->getStatusCode();
-
-$httpKernel->terminate(
-    $invalidSubmitRequest,
-    $invalidSubmitResponse
-);
-
-echo "\nSubmit missing price HTTP status: {$invalidSubmitStatus}\n";
+echo "Submit missing price HTTP status: "
+    . $invalidSubmitResponse['status'] . PHP_EOL;
 
 $check(
-    $invalidSubmitStatus === 422,
-    'Submit without required price is rejected with HTTP 422'
+    $invalidSubmitResponse['status'] === 422,
+    'Submit without required price returns HTTP 422'
 );
 
-// Verify that the rejected Submit did not change data.
 $afterInvalidVersion = $db->table('sub_plan_versions')
     ->where('id', $invalidVersionId)
     ->first();
@@ -930,7 +863,7 @@ $afterInvalidHistory = $db->table('sub_plan_approvals')
 $check(
     $afterInvalidVersion->status === 'draft'
     && (int) $afterInvalidVersion->revision === 1,
-    'Rejected Submit keeps version in draft with unchanged revision'
+    'Rejected Submit keeps Version in Draft with unchanged revision'
 );
 
 $check(
@@ -944,16 +877,22 @@ $check(
     'Rejected Submit does not create approval history'
 );
 
+$check(
+    !$db->table('sub_audits')
+        ->where('entity_type', 'sub_plan_versions')
+        ->where('entity_id', $invalidVersionId)
+        ->exists(),
+    'Rejected Submit does not create Version audit'
+);
+
 // --------------------------------------------------
-// 10. Summary.
+// Summary.
 // --------------------------------------------------
 
-echo "\n=== AUTHORIZATION TEST SUMMARY ===\n";
-echo "Passed: {$passed}\n";
-echo "Failed: {$failed}\n";
+echo PHP_EOL;
+echo "=== AUTHORIZATION TEST SUMMARY ===" . PHP_EOL;
+echo "Passed: {$passed}" . PHP_EOL;
+echo "Failed: {$failed}" . PHP_EOL;
+echo "Total: " . ($passed + $failed) . PHP_EOL;
 
-if ($failed > 0) {
-    exit(1);
-}
-
-echo "HTTP authorization test completed successfully.\n";
+exit($failed === 0 ? 0 : 1);

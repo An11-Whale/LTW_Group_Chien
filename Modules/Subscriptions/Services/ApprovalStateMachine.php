@@ -8,10 +8,6 @@ use Modules\Subscriptions\Enums\PlanVersionStatus;
 
 class ApprovalStateMachine
 {
-    /**
-     * Xác định trạng thái tiếp theo dựa trên trạng thái hiện tại
-     * và hành động được thực hiện.
-     */
     public function transition(
         PlanVersionStatus $currentStatus,
         ApprovalAction $action
@@ -26,18 +22,11 @@ class ApprovalStateMachine
             [PlanVersionStatus::PendingApproval, ApprovalAction::Reject]
                 => PlanVersionStatus::Rejected,
 
-            [PlanVersionStatus::Rejected, ApprovalAction::Revise]
-                => PlanVersionStatus::Draft,
-
             [PlanVersionStatus::Approved, ApprovalAction::Publish]
                 => PlanVersionStatus::Published,
 
-            [PlanVersionStatus::Published, ApprovalAction::Retire]
-                => PlanVersionStatus::Retired,
-
             default => throw new DomainException(
-                "Hành động '{$action->value}' không hợp lệ " .
-                "khi phiên bản đang ở trạng thái '{$currentStatus->value}'."
+                "Action '{$action->value}' is invalid for version status '{$currentStatus->value}'."
             ),
         };
     }

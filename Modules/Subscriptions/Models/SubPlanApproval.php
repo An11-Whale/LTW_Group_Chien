@@ -14,18 +14,13 @@ class SubPlanApproval extends Model
 
     protected $guarded = ['id'];
 
-    public $timestamps = false;
-
-    /**
-     * Cast các trường trạng thái và hành động sang PHP Enum.
-     */
     protected function casts(): array
     {
         return [
             'action' => ApprovalAction::class,
             'from_status' => PlanVersionStatus::class,
             'to_status' => PlanVersionStatus::class,
-            'created_at' => 'datetime',
+            'acted_at' => 'datetime',
         ];
     }
 
@@ -34,6 +29,6 @@ class SubPlanApproval extends Model
      */
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'actor_id');
+        return $this->belongsTo(User::class, 'acted_by');
     }
 }

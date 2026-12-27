@@ -8,37 +8,22 @@ enum PlanVersionStatus: string
     case PendingApproval = 'pending_approval';
     case Approved = 'approved';
     case Published = 'published';
-    case Retired = 'retired';
     case Rejected = 'rejected';
-
-    /**
-     * Kiểm tra trạng thái tiếp theo có hợp lệ không.
-     */
-    public function canMoveTo(self $next): bool
+    public function canTransitionTo(self $next): bool
     {
-        return in_array($next, match ($this) {
-            self::Draft => [
-                self::PendingApproval,
-            ],
-
-            self::PendingApproval => [
-                self::Approved,
-                self::Rejected,
-            ],
-
-            self::Approved => [
-                self::Published,
-            ],
-
-            self::Published => [
-                self::Retired,
-            ],
-
-            self::Rejected => [
-                self::Draft,
-            ],
-
-            self::Retired => [],
-        }, true);
+        return match ($this) {
+            self::Draft => $next === self::PendingApproval,
+            self::PendingApproval => in_array($next, [self::Approved, self::Rejected], true),
+            self::Approved => $next === self::Published,
+            self::Published, self::Rejected => false,
+        };
+    }
+    public function isEditable(): bool
+    {
+        return $this === self::Draft;
+    }
+    public function isLocked(): bool
+    {
+        return in_array($this, [self::Published, self::Rejected], true);
     }
 }

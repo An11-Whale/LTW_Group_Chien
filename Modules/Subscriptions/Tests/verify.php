@@ -8,113 +8,84 @@ use Modules\Subscriptions\Services\ApprovalStateMachine;
 
 $machine = new ApprovalStateMachine();
 
-$validCases = [
-    [
-        'Submit',
-        PlanVersionStatus::Draft,
-        ApprovalAction::Submit,
-        PlanVersionStatus::PendingApproval,
-    ],
-    [
-        'Approve',
-        PlanVersionStatus::PendingApproval,
-        ApprovalAction::Approve,
-        PlanVersionStatus::Approved,
-    ],
-    [
-        'Reject',
-        PlanVersionStatus::PendingApproval,
-        ApprovalAction::Reject,
-        PlanVersionStatus::Rejected,
-    ],
-    [
-        'Publish',
-        PlanVersionStatus::Approved,
-        ApprovalAction::Publish,
-        PlanVersionStatus::Published,
-    ],
-    [
-        'Retire',
-        PlanVersionStatus::Published,
-        ApprovalAction::Retire,
-        PlanVersionStatus::Retired,
-    ],
-    [
-        'Revise',
-        PlanVersionStatus::Rejected,
-        ApprovalAction::Revise,
-        PlanVersionStatus::Draft,
-    ],
-];
-
-$invalidCases = [
-    [
-        'Không cho Approve trực tiếp từ Draft',
-        PlanVersionStatus::Draft,
-        ApprovalAction::Approve,
-    ],
-    [
-        'Không cho Publish khi đang Pending Approval',
-        PlanVersionStatus::PendingApproval,
-        ApprovalAction::Publish,
-    ],
-    [
-        'Không cho Retire khi chưa Published',
-        PlanVersionStatus::Approved,
-        ApprovalAction::Retire,
-    ],
-    [
-        'Không cho Revise khi đang Draft',
-        PlanVersionStatus::Draft,
-        ApprovalAction::Revise,
-    ],
-    [
-        'Không cho Revise khi đang Pending Approval',
-        PlanVersionStatus::PendingApproval,
-        ApprovalAction::Revise,
-    ],
+$expectedTransitions = [
+    'Draft:Submit' => 'PendingApproval',
+    'PendingApproval:Approve' => 'Approved',
+    'PendingApproval:Reject' => 'Rejected',
+    'Approved:Publish' => 'Published',
 ];
 
 $passed = 0;
 $failed = 0;
 
-echo "=== APPROVAL STATE MACHINE TEST ===\n\n";
+$record = function (bool $success, string $message) use (&$passed, &$failed): void {
+    if ($success) {
+        $passed++;
+        return;
+    }
 
-foreach ($validCases as [$name, $from, $action, $expected]) {
-    try {
-        $actual = $machine->transition($from, $action);
+    $failed++;
+    echo "FAIL: {$message}" . PHP_EOL;
+};
 
-        if ($actual !== $expected) {
-            throw new RuntimeException('Trạng thái trả về không đúng.');
+// Test 1: State Machine xử lý mọi tổ hợp Status và Action.
+foreach (PlanVersionStatus::cases() as $status) {
+    foreach (ApprovalAction::cases() as $action) {
+        $key = $status->name . ':' . $action->name;
+        $expected = $expectedTransitions[$key] ?? null;
+
+        try {
+            $actual = $machine->transition($status, $action);
+
+            if ($expected === null) {
+                $record(false, "{$key} phải bị từ chối nhưng lại chuyển sang {$actual->name}");
+            } else {
+                $record(
+                    $actual->name === $expected,
+                    "{$key}: mong đợi {$expected}, nhận được {$actual->name}"
+                );
+            }
+        } catch (DomainException $exception) {
+            $record(
+                $expected === null,
+                "{$key} đáng lẽ chuyển sang {$expected} nhưng bị từ chối"
+            );
+        } catch (Throwable $exception) {
+            $record(false, "{$key} phát sinh lỗi ngoài dự kiến: " . $exception->getMessage());
         }
-
-        echo "[PASS] {$name}\n";
-        $passed++;
-    } catch (\Throwable $e) {
-        echo "[FAIL] {$name}: {$e->getMessage()}\n";
-        $failed++;
     }
 }
 
-echo "\n=== INVALID TRANSITION TEST ===\n\n";
+// Test 2: Kiểm tra ma trận chuyển trạng thái của PlanVersionStatus.
+$allowedStatusTransitions = [
+    'Draft:PendingApproval',
+    'PendingApproval:Approved',
+    'PendingApproval:Rejected',
+    'Approved:Published',
+];
 
-foreach ($invalidCases as [$name, $from, $action]) {
-    try {
-        $machine->transition($from, $action);
+foreach (PlanVersionStatus::cases() as $from) {
+    foreach (PlanVersionStatus::cases() as $to) {
+        $key = $from->name . ':' . $to->name;
+        $expected = in_array($key, $allowedStatusTransitions, true);
 
-        echo "[FAIL] {$name}: Hệ thống đã chấp nhận chuyển trạng thái sai.\n";
-        $failed++;
-    } catch (\DomainException $e) {
-        echo "[PASS] {$name}\n";
-        $passed++;
-    } catch (\Throwable $e) {
-        echo "[FAIL] {$name}: Lỗi không mong đợi.\n";
-        $failed++;
+        try {
+            $actual = $from->canTransitionTo($to);
+
+            $record(
+                $actual === $expected,
+                "{$key}: kết quả canTransitionTo() không đúng mong đợi"
+            );
+        } catch (Throwable $exception) {
+            $record(false, "{$key} phát sinh lỗi: " . $exception->getMessage());
+        }
     }
 }
 
-echo "\n=== SUMMARY ===\n";
-echo "Passed: {$passed}\n";
-echo "Failed: {$failed}\n";
+echo PHP_EOL;
+echo "Approval State Machine Test" . PHP_EOL;
+echo "Passed: {$passed}" . PHP_EOL;
+echo "Failed: {$failed}" . PHP_EOL;
+echo "Total: " . ($passed + $failed) . PHP_EOL;
 
 exit($failed === 0 ? 0 : 1);

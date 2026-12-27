@@ -24,7 +24,7 @@ config([
 $db = \DB::connection('approval_test');
 $schema = \Schema::connection('approval_test');
 
-// Minimal User table for the Approval actor foreign key.
+// Create users before running the actual migrations.
 $schema->create('users', function (
     \Illuminate\Database\Schema\Blueprint $table
 ): void {
@@ -32,73 +32,31 @@ $schema->create('users', function (
     $table->string('name');
 });
 
-// Isolated Plan fixture.
-// Fields follow the technical contract used by PlanApprovalService.
-$schema->create('sub_plans', function (
-    \Illuminate\Database\Schema\Blueprint $table
-): void {
-    $table->id();
-    $table->string('code')->unique();
-    $table->unsignedBigInteger('active_version_id')->nullable();
-    $table->unsignedInteger('revision')->default(1);
-    $table->timestamps();
-});
+// Run the current Leader baseline migration.
+$baselinePath = $projectRoot
+    . '/Modules/Subscriptions/Database/Migrations/2026_12_24_000001_create_sub_plan_tables.php';
 
-// Isolated Version fixture.
-// Fields follow Member 2's Migration.
-$schema->create('sub_plan_versions', function (
-    \Illuminate\Database\Schema\Blueprint $table
-): void {
-    $table->id();
+$baselineMigration = require $baselinePath;
+$baselineMigration->up();
 
-    $table->foreignId('plan_id')
-        ->constrained('sub_plans');
-
-    $table->unsignedInteger('version_no');
-    $table->string('status', 20)->default('draft');
-
-    $table->decimal('price', 15, 2)->nullable();
-    $table->string('currency', 3)->nullable();
-    $table->string('billing_cycle', 20)->nullable();
-
-    $table->dateTime('effective_from')->nullable();
-    $table->dateTime('effective_to')->nullable();
-
-    $table->text('pause_policy')->nullable();
-    $table->text('renewal_policy')->nullable();
-
-    $table->unsignedInteger('revision')->default(1);
-    $table->string('change_reason', 500)->nullable();
-
-    $table->string('idempotency_key', 64);
-    $table->string('request_hash', 64);
-
-    $table->unsignedBigInteger('created_by');
-    $table->unsignedBigInteger('updated_by')->nullable();
-
-    $table->timestamps();
-
-    $table->unique(['plan_id', 'version_no']);
-    $table->unique(['plan_id', 'idempotency_key']);
-});
-
-// Run the actual Approval migration on isolated SQLite.
-$migrationPath = $projectRoot
-    . '/Modules/Subscriptions/Database/Migrations/2026_12_24_193141_create_sub_plan_approvals_table.php';
-
-$migration = require $migrationPath;
-$migration->up();
-
-// Run the actual approval metadata migration on isolated SQLite.
-$metadataMigrationPath = $projectRoot
+// Run Migration B. Do not run the old Migration A.
+$metadataPath = $projectRoot
     . '/Modules/Subscriptions/Database/Migrations/2026_12_25_220315_add_approval_metadata_to_sub_plan_versions_table.php';
 
-$metadataMigration = require $metadataMigrationPath;
+$metadataMigration = require $metadataPath;
 $metadataMigration->up();
 
-// Create a test actor.
-$actorId = (int) $db->table('users')->insertGetId([
-    'name' => 'Approval Test User',
+// Create isolated test actors.
+$submitterId = (int) $db->table('users')->insertGetId([
+    'name' => 'Approval Test Submitter',
+]);
+
+$approverId = (int) $db->table('users')->insertGetId([
+    'name' => 'Approval Test Approver',
+]);
+
+$otherActorId = (int) $db->table('users')->insertGetId([
+    'name' => 'Approval Test Other Actor',
 ]);
 
 $service = new \Modules\Subscriptions\Services\PlanApprovalService(
@@ -106,10 +64,13 @@ $service = new \Modules\Subscriptions\Services\PlanApprovalService(
     new \Modules\Subscriptions\Repositories\PlanApprovalRepository()
 );
 
+// --------------------------------------------------
+// Test helpers
+// --------------------------------------------------
+
 $passed = 0;
 $failed = 0;
 
-// Assertions.
 $assert = static function (
     bool $condition,
     string $message
@@ -119,22 +80,20 @@ $assert = static function (
     }
 };
 
-// Test runner.
 $run = static function (
     string $name,
     callable $test
 ) use (&$passed, &$failed): void {
     try {
         $test();
-        echo "[PASS] {$name}\n";
+        echo "[PASS] {$name}" . PHP_EOL;
         $passed++;
     } catch (\Throwable $exception) {
-        echo "[FAIL] {$name}: {$exception->getMessage()}\n";
+        echo "[FAIL] {$name}: {$exception->getMessage()}" . PHP_EOL;
         $failed++;
     }
 };
 
-// Expect a specific HTTP status.
 $expectHttpStatus = static function (
     callable $callback,
     int $expectedStatus
@@ -146,8 +105,8 @@ $expectHttpStatus = static function (
     ) {
         if ($exception->getStatusCode() !== $expectedStatus) {
             throw new \RuntimeException(
-                'Expected HTTP ' . $expectedStatus .
-                ', received ' . $exception->getStatusCode()
+                'Expected HTTP ' . $expectedStatus
+                . ', received ' . $exception->getStatusCode()
             );
         }
 
@@ -159,64 +118,75 @@ $expectHttpStatus = static function (
     );
 };
 
-// Plan fixture factory.
+// --------------------------------------------------
+// Fixture factories
+// --------------------------------------------------
+
 $createPlan = static function (
-    ?int $activeVersionId = null
-) use ($db): int {
+    string $status = 'draft'
+) use ($db, $submitterId): int {
     static $sequence = 0;
 
+    $sequence++;
+
     return (int) $db->table('sub_plans')->insertGetId([
-        'code' => 'TEST-PLAN-' . (++$sequence),
-        'active_version_id' => $activeVersionId,
+        'code' => 'APPROVAL-TEST-' . $sequence,
+        'name' => 'Approval Test Plan ' . $sequence,
+        'description' => 'Isolated approval test fixture',
+        'status' => $status,
+        'active_version_id' => null,
         'revision' => 1,
+        'request_key' => null,
+        'created_by' => $submitterId,
+        'updated_by' => null,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 };
 
-// Version fixture factory.
 $createVersion = static function (
     int $planId,
     string $status = 'draft',
-    int $revision = 1,
-    bool $completeBilling = true
-) use ($db, $actorId): int {
+    ?int $creatorId = null,
+    array $overrides = []
+) use ($db, $submitterId): int {
     static $sequence = 0;
 
     $sequence++;
-    $key = hash('sha256', 'fixture-' . $planId . '-' . $sequence);
+
     $now = now();
 
-    return (int) $db->table('sub_plan_versions')->insertGetId([
+    $attributes = [
         'plan_id' => $planId,
         'version_no' => $sequence,
         'status' => $status,
-
-        'price' => $completeBilling ? '100.00' : null,
+        'price' => '100.00',
         'currency' => 'VND',
-        'billing_cycle' => 'monthly',
-
-        'effective_from' => '2026-12-25 00:00:00',
+        'billing_cycle' => 'month',
+        'effective_from' => '2026-12-25',
         'effective_to' => null,
-
-        'pause_policy' => null,
         'renewal_policy' => null,
-
-        'revision' => $revision,
-        'change_reason' => null,
-
-        'idempotency_key' => $key,
-        'request_hash' => hash('sha256', $key),
-
-        'created_by' => $actorId,
-        'updated_by' => null,
-
+        'pause_policy' => null,
+        'revision' => 1,
+        'request_key' => null,
+        'created_by' => $creatorId ?? $submitterId,
+        'published_at' => null,
+        'approved_by' => null,
+        'approved_at' => null,
         'created_at' => $now,
         'updated_at' => $now,
-    ]);
+    ];
+
+    $attributes = array_replace($attributes, $overrides);
+
+    return (int) $db->table('sub_plan_versions')
+        ->insertGetId($attributes);
 };
 
-echo "=== APPROVAL SERVICE TEST ===\n\n";
+echo PHP_EOL;
+echo "=== APPROVAL SERVICE TEST ===" . PHP_EOL;
+echo "Database: isolated SQLite in-memory" . PHP_EOL;
+echo PHP_EOL;
 
 // --------------------------------------------------
 // 1. Submit
@@ -227,10 +197,10 @@ $submitVersionId = $createVersion($submitPlanId);
 
 $submitApprovalId = null;
 
-$run('Submit changes draft to pending_approval', function () use (
+$run('Submit changes Draft to PendingApproval and records history', function () use (
     $service,
     $db,
-    $actorId,
+    $submitterId,
     $submitPlanId,
     $submitVersionId,
     $assert,
@@ -239,8 +209,8 @@ $run('Submit changes draft to pending_approval', function () use (
     $approval = $service->submit(
         $submitPlanId,
         $submitVersionId,
-        $actorId,
-        'test-submit-001',
+        $submitterId,
+        'svc-submit-001',
         1
     );
 
@@ -250,21 +220,23 @@ $run('Submit changes draft to pending_approval', function () use (
         ->where('id', $submitVersionId)
         ->first();
 
-    $assert(
-        $version->status === 'pending_approval',
-        'Version status was not updated.'
-    );
+    $history = $db->table('sub_plan_approvals')
+        ->where('id', $submitApprovalId)
+        ->first();
+
+    $assert($version->status === 'pending_approval', 'Version status is incorrect.');
+    $assert((int) $version->revision === 2, 'Version revision was not incremented.');
+    $assert($history !== null, 'Approval history was not created.');
+    $assert((int) $history->acted_by === $submitterId, 'Submit actor is incorrect.');
+    $assert($history->action === 'submit', 'History action is incorrect.');
 
     $assert(
-        (int) $version->revision === 2,
-        'Version revision was not incremented.'
-    );
-
-    $assert(
-        $db->table('sub_plan_approvals')
-            ->where('id', $submitApprovalId)
+        $db->table('sub_audits')
+            ->where('entity_type', 'sub_plan_versions')
+            ->where('entity_id', $submitVersionId)
+            ->where('action', 'submit')
             ->exists(),
-        'Approval history was not created.'
+        'Version audit was not created.'
     );
 });
 
@@ -272,55 +244,53 @@ $run('Submit changes draft to pending_approval', function () use (
 // 2. Idempotency replay
 // --------------------------------------------------
 
-$run('Same idempotency key returns existing history', function () use (
+$run('Identical idempotency replay returns existing history', function () use (
     $service,
     $db,
-    $actorId,
+    $submitterId,
     $submitPlanId,
     $submitVersionId,
-    $assert,
-    $submitApprovalId
+    $submitApprovalId,
+    $assert
 ): void {
-    // Expected revision remains 1 intentionally.
-    // An identical replay must return history before checking stale revision.
     $approval = $service->submit(
         $submitPlanId,
         $submitVersionId,
-        $actorId,
-        'test-submit-001',
+        $submitterId,
+        'svc-submit-001',
         1
     );
 
     $assert(
         (int) $approval->id === $submitApprovalId,
-        'Existing Approval record was not returned.'
+        'Existing history was not returned.'
     );
 
     $assert(
         $db->table('sub_plan_approvals')
-            ->where('idempotency_key', 'test-submit-001')
+            ->where('idempotency_key', 'svc-submit-001')
             ->count() === 1,
-        'Duplicate Approval history was created.'
+        'Duplicate history was created.'
     );
 });
 
 // --------------------------------------------------
-// 3. Idempotency key reuse conflict
+// 3. Idempotency key conflict
 // --------------------------------------------------
 
-$run('Reusing key for a different action returns 409', function () use (
+$run('Reusing idempotency key for another action returns 409', function () use (
     $service,
-    $actorId,
     $submitPlanId,
     $submitVersionId,
+    $approverId,
     $expectHttpStatus
 ): void {
     $expectHttpStatus(
         fn () => $service->approve(
             $submitPlanId,
             $submitVersionId,
-            $actorId,
-            'test-submit-001',
+            $approverId,
+            'svc-submit-001',
             2
         ),
         409
@@ -328,217 +298,61 @@ $run('Reusing key for a different action returns 409', function () use (
 });
 
 // --------------------------------------------------
-// 4. Approve
+// 4. Stale revision
 // --------------------------------------------------
 
-$run('Approve changes status and records actor history', function () use (
-    $service,
-    $db,
-    $actorId,
-    $submitPlanId,
-    $submitVersionId,
-    $assert
-): void {
-    $approval = $service->approve(
-        $submitPlanId,
-        $submitVersionId,
-        $actorId,
-        'test-approve-001',
-        2,
-        'Đã kiểm tra thông tin gói dịch vụ.'
-    );
-
-    $version = $db->table('sub_plan_versions')
-        ->where('id', $submitVersionId)
-        ->first();
-
-    $assert(
-        $version->status === 'approved',
-        'Version status is not approved.'
-    );
-
-        $assert(
-        (int) $version->approved_by === $actorId,
-        'Approved user was not recorded correctly.'
-    );
-
-    $assert(
-        $version->approved_at !== null,
-        'Approval timestamp was not recorded on plan version.'
-    );
-
-    $assert(
-        (int) $version->revision === 3,
-        'Revision was not incremented after approval.'
-    );
-
-    $assert(
-        (int) $approval->actor_id === $actorId,
-        'Approval actor is incorrect.'
-    );
-
-    $assert(
-        $approval->reason === 'Đã kiểm tra thông tin gói dịch vụ.',
-        'Approval note was not saved.'
-    );
-
-    $assert(
-        $approval->action === \Modules\Subscriptions\Enums\ApprovalAction::Approve,
-        'Approval action Enum is incorrect.'
-    );
-
-    $assert(
-        $approval->created_at !== null,
-        'Approval timestamp was not recorded.'
-    );
-});
-
-// --------------------------------------------------
-// 5. Reject
-// --------------------------------------------------
-
-$rejectPlanId = $createPlan();
-$rejectVersionId = $createVersion(
-    $rejectPlanId,
-    'pending_approval'
+$stalePlanId = $createPlan();
+$staleVersionId = $createVersion(
+    $stalePlanId,
+    'draft',
+    null,
+    ['revision' => 2]
 );
 
-$run('Reject changes status and saves reason', function () use (
+$run('Stale revision returns 409 without changing Version', function () use (
     $service,
     $db,
-    $actorId,
-    $rejectPlanId,
-    $rejectVersionId,
-    $assert
+    $submitterId,
+    $stalePlanId,
+    $staleVersionId,
+    $assert,
+    $expectHttpStatus
 ): void {
-    $approval = $service->reject(
-        $rejectPlanId,
-        $rejectVersionId,
-        $actorId,
-        'test-reject-001',
-        1,
-        'Thiếu thông tin điều kiện thu phí.'
+    $expectHttpStatus(
+        fn () => $service->submit(
+            $stalePlanId,
+            $staleVersionId,
+            $submitterId,
+            'svc-stale-001',
+            1
+        ),
+        409
     );
 
     $version = $db->table('sub_plan_versions')
-        ->where('id', $rejectVersionId)
+        ->where('id', $staleVersionId)
         ->first();
 
-    $assert(
-        $version->status === 'rejected',
-        'Version status is not rejected.'
-    );
-
-    $assert(
-        (int) $version->revision === 2,
-        'Revision was not incremented after rejection.'
-    );
-
-    $assert(
-        $approval->reason === 'Thiếu thông tin điều kiện thu phí.',
-        'Reject reason was not saved.'
-    );
+    $assert($version->status === 'draft', 'Stale request changed Version status.');
+    $assert((int) $version->revision === 2, 'Stale request changed revision.');
 });
 
 // --------------------------------------------------
-// 6. Revise rejected version back to draft
-// --------------------------------------------------
-
-$run('Revise changes rejected back to draft', function () use (
-    $service,
-    $db,
-    $actorId,
-    $rejectPlanId,
-    $rejectVersionId,
-    $assert
-): void {
-    $approval = $service->revise(
-        $rejectPlanId,
-        $rejectVersionId,
-        $actorId,
-        'test-revise-001',
-        2,
-        'Đã tiếp nhận lý do từ chối, mở lại để chỉnh sửa.'
-    );
-
-    $version = $db->table('sub_plan_versions')
-        ->where('id', $rejectVersionId)
-        ->first();
-
-    $assert(
-        $version->status === 'draft',
-        'Version did not return to draft.'
-    );
-
-    $assert(
-        (int) $version->revision === 3,
-        'Revision was not incremented after Revise.'
-    );
-
-    $assert(
-        $approval->action === \Modules\Subscriptions\Enums\ApprovalAction::Revise,
-        'Revise action was not saved.'
-    );
-});
-
-// --------------------------------------------------
-// 7. Submit again after Revise
-// --------------------------------------------------
-
-$run('Revised draft can be submitted again', function () use (
-    $service,
-    $db,
-    $actorId,
-    $rejectPlanId,
-    $rejectVersionId,
-    $assert
-): void {
-    $service->submit(
-        $rejectPlanId,
-        $rejectVersionId,
-        $actorId,
-        'test-resubmit-001',
-        3
-    );
-
-    $version = $db->table('sub_plan_versions')
-        ->where('id', $rejectVersionId)
-        ->first();
-
-    $assert(
-        $version->status === 'pending_approval',
-        'Revised version was not submitted again.'
-    );
-
-    $assert(
-        (int) $version->revision === 4,
-        'Revision was not incremented after re-submit.'
-    );
-
-    $assert(
-        $db->table('sub_plan_approvals')
-            ->where('plan_version_id', $rejectVersionId)
-            ->count() === 3,
-        'Reject, Revise and Submit history was not preserved.'
-    );
-});
-
-// --------------------------------------------------
-// 8. Submit missing billing information
+// 5. Missing price
 // --------------------------------------------------
 
 $missingPlanId = $createPlan();
 $missingVersionId = $createVersion(
     $missingPlanId,
     'draft',
-    1,
-    false
+    null,
+    ['price' => null]
 );
 
-$run('Submit missing price returns 422 without changing version', function () use (
+$run('Submit without price returns 422', function () use (
     $service,
     $db,
-    $actorId,
+    $submitterId,
     $missingPlanId,
     $missingVersionId,
     $assert,
@@ -548,8 +362,8 @@ $run('Submit missing price returns 422 without changing version', function () us
         fn () => $service->submit(
             $missingPlanId,
             $missingVersionId,
-            $actorId,
-            'test-missing-price-001',
+            $submitterId,
+            'svc-missing-price',
             1
         ),
         422
@@ -559,44 +373,374 @@ $run('Submit missing price returns 422 without changing version', function () us
         ->where('id', $missingVersionId)
         ->first();
 
-    $assert(
-        $version->status === 'draft'
-        && (int) $version->revision === 1,
-        'Invalid Submit changed the version.'
-    );
+    $assert($version->status === 'draft', 'Invalid Submit changed status.');
+    $assert((int) $version->revision === 1, 'Invalid Submit changed revision.');
 
     $assert(
         !$db->table('sub_plan_approvals')
-            ->where('idempotency_key', 'test-missing-price-001')
+            ->where('idempotency_key', 'svc-missing-price')
             ->exists(),
         'Invalid Submit created Approval history.'
     );
 });
 
 // --------------------------------------------------
-// 9. Publish
+// 6. Invalid currency
+// --------------------------------------------------
+
+$currencyPlanId = $createPlan();
+$currencyVersionId = $createVersion(
+    $currencyPlanId,
+    'draft',
+    null,
+    ['currency' => 'EUR']
+);
+
+$run('Submit with unsupported currency returns 422', function () use (
+    $service,
+    $submitterId,
+    $currencyPlanId,
+    $currencyVersionId,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->submit(
+            $currencyPlanId,
+            $currencyVersionId,
+            $submitterId,
+            'svc-invalid-currency',
+            1
+        ),
+        422
+    );
+});
+
+// --------------------------------------------------
+// 7. Invalid billing cycle
+// --------------------------------------------------
+
+$cyclePlanId = $createPlan();
+$cycleVersionId = $createVersion(
+    $cyclePlanId,
+    'draft',
+    null,
+    ['billing_cycle' => 'monthly']
+);
+
+$run('Submit with unsupported billing cycle returns 422', function () use (
+    $service,
+    $submitterId,
+    $cyclePlanId,
+    $cycleVersionId,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->submit(
+            $cyclePlanId,
+            $cycleVersionId,
+            $submitterId,
+            'svc-invalid-cycle',
+            1
+        ),
+        422
+    );
+});
+
+// --------------------------------------------------
+// 8. Invalid effective date range
+// --------------------------------------------------
+
+$datePlanId = $createPlan();
+$dateVersionId = $createVersion(
+    $datePlanId,
+    'draft',
+    null,
+    [
+        'effective_from' => '2026-12-25',
+        'effective_to' => '2026-12-01',
+    ]
+);
+
+$run('Submit with effective_to before effective_from returns 422', function () use (
+    $service,
+    $submitterId,
+    $datePlanId,
+    $dateVersionId,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->submit(
+            $datePlanId,
+            $dateVersionId,
+            $submitterId,
+            'svc-invalid-date',
+            1
+        ),
+        422
+    );
+});
+
+// --------------------------------------------------
+// 9. Approve
+// --------------------------------------------------
+
+$approvePlanId = $createPlan();
+$approveVersionId = $createVersion($approvePlanId);
+
+$run('Approve records approver metadata and history', function () use (
+    $service,
+    $db,
+    $submitterId,
+    $approverId,
+    $approvePlanId,
+    $approveVersionId,
+    $assert
+): void {
+    $service->submit(
+        $approvePlanId,
+        $approveVersionId,
+        $submitterId,
+        'svc-approve-submit',
+        1
+    );
+
+    $approval = $service->approve(
+        $approvePlanId,
+        $approveVersionId,
+        $approverId,
+        'svc-approve-001',
+        2,
+        'Billing information checked.'
+    );
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $approveVersionId)
+        ->first();
+
+    $assert($version->status === 'approved', 'Version is not approved.');
+    $assert((int) $version->revision === 3, 'Approve revision is incorrect.');
+    $assert((int) $version->approved_by === $approverId, 'approved_by is incorrect.');
+    $assert($version->approved_at !== null, 'approved_at was not recorded.');
+    $assert((int) $approval->acted_by === $approverId, 'Approval actor is incorrect.');
+    $assert(
+        $approval->action === \Modules\Subscriptions\Enums\ApprovalAction::Approve,
+        'Approval action Enum is incorrect.'
+    );
+$assert(
+    $approval->reason === 'Billing information checked.',
+    'Approval reason was not saved.'
+);
+});
+
+// --------------------------------------------------
+// 10. Prevent self-approval
+// --------------------------------------------------
+
+$selfPlanId = $createPlan();
+$selfVersionId = $createVersion(
+    $selfPlanId,
+    'draft',
+    $approverId
+);
+
+$run('Creator cannot approve their own Version', function () use (
+    $service,
+    $db,
+    $submitterId,
+    $approverId,
+    $selfPlanId,
+    $selfVersionId,
+    $assert,
+    $expectHttpStatus
+): void {
+    $service->submit(
+        $selfPlanId,
+        $selfVersionId,
+        $submitterId,
+        'svc-self-submit',
+        1
+    );
+
+    $expectHttpStatus(
+        fn () => $service->approve(
+            $selfPlanId,
+            $selfVersionId,
+            $approverId,
+            'svc-self-approve',
+            2
+        ),
+        403
+    );
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $selfVersionId)
+        ->first();
+
+    $assert($version->status === 'pending_approval', 'Self-approval changed status.');
+    $assert($version->approved_by === null, 'Self-approval recorded an approver.');
+});
+
+// --------------------------------------------------
+// 11. Reject
+// --------------------------------------------------
+
+$rejectPlanId = $createPlan();
+$rejectVersionId = $createVersion($rejectPlanId);
+
+$run('Reject records reason and changes status', function () use (
+    $service,
+    $db,
+    $submitterId,
+    $approverId,
+    $rejectPlanId,
+    $rejectVersionId,
+    $assert
+): void {
+    $service->submit(
+        $rejectPlanId,
+        $rejectVersionId,
+        $submitterId,
+        'svc-reject-submit',
+        1
+    );
+
+    $approval = $service->reject(
+        $rejectPlanId,
+        $rejectVersionId,
+        $approverId,
+        'svc-reject-001',
+        2,
+        '  Missing billing conditions.  '
+    );
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $rejectVersionId)
+        ->first();
+
+    $assert($version->status === 'rejected', 'Version is not rejected.');
+    $assert((int) $version->revision === 3, 'Reject revision is incorrect.');
+    $assert(
+        $approval->reason === 'Missing billing conditions.',
+        'Reject reason was not trimmed and saved correctly.'
+    );
+});
+
+// --------------------------------------------------
+// 12. Reject requires a reason
+// --------------------------------------------------
+
+$emptyReasonPlanId = $createPlan();
+$emptyReasonVersionId = $createVersion(
+    $emptyReasonPlanId,
+    'pending_approval'
+);
+
+$run('Reject without a reason returns 422', function () use (
+    $service,
+    $db,
+    $approverId,
+    $emptyReasonPlanId,
+    $emptyReasonVersionId,
+    $assert,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->reject(
+            $emptyReasonPlanId,
+            $emptyReasonVersionId,
+            $approverId,
+            'svc-empty-reason',
+            1,
+            ''
+        ),
+        422
+    );
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $emptyReasonVersionId)
+        ->first();
+
+    $assert($version->status === 'pending_approval', 'Empty reason changed status.');
+});
+
+// --------------------------------------------------
+// 13. Publish before approval
+// --------------------------------------------------
+
+$earlyPublishPlanId = $createPlan();
+$earlyPublishVersionId = $createVersion($earlyPublishPlanId);
+
+$run('Publish before approval returns 409', function () use (
+    $service,
+    $db,
+    $approverId,
+    $earlyPublishPlanId,
+    $earlyPublishVersionId,
+    $assert,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->publish(
+            $earlyPublishPlanId,
+            $earlyPublishVersionId,
+            $approverId,
+            'svc-publish-early',
+            1
+        ),
+        409
+    );
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $earlyPublishVersionId)
+        ->first();
+
+    $plan = $db->table('sub_plans')
+        ->where('id', $earlyPublishPlanId)
+        ->first();
+
+    $assert($version->status === 'draft', 'Early Publish changed Version status.');
+    $assert($plan->status === 'draft', 'Early Publish activated Plan.');
+    $assert($plan->active_version_id === null, 'Early Publish changed active version.');
+});
+
+// --------------------------------------------------
+// 14. Full Submit -> Approve -> Publish workflow
 // --------------------------------------------------
 
 $publishPlanId = $createPlan();
-$publishVersionId = $createVersion(
-    $publishPlanId,
-    'approved'
-);
+$publishVersionId = $createVersion($publishPlanId);
 
-$run('Publish updates status and active_version_id', function () use (
+$run('Full workflow publishes Version and activates Plan', function () use (
     $service,
     $db,
-    $actorId,
+    $submitterId,
+    $approverId,
     $publishPlanId,
     $publishVersionId,
     $assert
 ): void {
+    $service->submit(
+        $publishPlanId,
+        $publishVersionId,
+        $submitterId,
+        'svc-flow-submit',
+        1
+    );
+
+    $service->approve(
+        $publishPlanId,
+        $publishVersionId,
+        $approverId,
+        'svc-flow-approve',
+        2
+    );
+
     $approval = $service->publish(
         $publishPlanId,
         $publishVersionId,
-        $actorId,
-        'test-publish-001',
-        1
+        $approverId,
+        'svc-flow-publish',
+        3
     );
 
     $version = $db->table('sub_plan_versions')
@@ -607,143 +751,84 @@ $run('Publish updates status and active_version_id', function () use (
         ->where('id', $publishPlanId)
         ->first();
 
-    $assert(
-        $version->status === 'published',
-        'Version status is not published.'
-    );
+    $assert($version->status === 'published', 'Version is not published.');
+    $assert((int) $version->revision === 4, 'Version revision is incorrect.');
+    $assert($version->published_at !== null, 'published_at was not recorded.');
 
-    $assert(
-        (int) $version->revision === 2,
-        'Revision was not incremented after Publish.'
-    );
-
-    $assert(
-        (int) $plan->active_version_id === $publishVersionId,
-        'Plan active_version_id was not updated.'
-    );
-
-    $assert(
-        (int) $plan->revision === 2,
-        'Plan revision was not incremented.'
-    );
+    $assert($plan->status === 'active', 'Plan did not become active.');
+    $assert((int) $plan->active_version_id === $publishVersionId, 'Active version pointer is incorrect.');
+    $assert((int) $plan->revision === 2, 'Plan revision was not incremented.');
+    $assert((int) $plan->updated_by === $approverId, 'Plan updated_by is incorrect.');
 
     $assert(
         $approval->action === \Modules\Subscriptions\Enums\ApprovalAction::Publish,
         'Publish action was not recorded.'
     );
+
+    $assert(
+        $db->table('sub_plan_approvals')
+            ->where('plan_version_id', $publishVersionId)
+            ->count() === 3,
+        'The three approval workflow history records were not preserved.'
+    );
+
+    $assert(
+        $db->table('sub_audits')
+            ->where('entity_type', 'sub_plan_versions')
+            ->where('entity_id', $publishVersionId)
+            ->count() === 3,
+        'Version audit history is incomplete.'
+    );
+
+    $assert(
+        $db->table('sub_audits')
+            ->where('entity_type', 'sub_plans')
+            ->where('entity_id', $publishPlanId)
+            ->where('action', 'publish_version')
+            ->exists(),
+        'Plan Publish audit was not created.'
+    );
 });
 
 // --------------------------------------------------
-// 10. Retire the active version must fail
+// 15. Retired Plan cannot be published
 // --------------------------------------------------
 
-$run('Retire active version returns 409', function () use (
+$retiredPlanId = $createPlan('retired');
+$retiredVersionId = $createVersion(
+    $retiredPlanId,
+    'approved'
+);
+
+$run('Publish on a retired Plan returns 409', function () use (
     $service,
     $db,
-    $actorId,
-    $publishPlanId,
-    $publishVersionId,
+    $approverId,
+    $retiredPlanId,
+    $retiredVersionId,
     $assert,
     $expectHttpStatus
 ): void {
-    $historyBefore = $db->table('sub_plan_approvals')
-        ->where('plan_version_id', $publishVersionId)
-        ->count();
-
     $expectHttpStatus(
-        fn () => $service->retire(
-            $publishPlanId,
-            $publishVersionId,
-            $actorId,
-            'test-retire-active-001',
-            2,
-            'Không được nghỉ phiên bản đang hoạt động.'
+        fn () => $service->publish(
+            $retiredPlanId,
+            $retiredVersionId,
+            $approverId,
+            'svc-retired-publish',
+            1
         ),
         409
     );
 
     $version = $db->table('sub_plan_versions')
-        ->where('id', $publishVersionId)
+        ->where('id', $retiredVersionId)
         ->first();
 
-    $assert(
-        $version->status === 'published'
-        && (int) $version->revision === 2,
-        'Rejected Retire changed the active version.'
-    );
-
-    $assert(
-        $db->table('sub_plan_approvals')
-            ->where('plan_version_id', $publishVersionId)
-            ->count() === $historyBefore,
-        'Rejected Retire created history.'
-    );
+    $assert($version->status === 'approved', 'Retired Plan Publish changed Version.');
 });
 
 // --------------------------------------------------
-// 11. Retire an old, non-active version
-// --------------------------------------------------
-
-$retirePlanId = $createPlan();
-$oldVersionId = $createVersion(
-    $retirePlanId,
-    'published'
-);
-$activeReplacementId = $createVersion(
-    $retirePlanId,
-    'published'
-);
-
-$db->table('sub_plans')
-    ->where('id', $retirePlanId)
-    ->update([
-        'active_version_id' => $activeReplacementId,
-    ]);
-
-$run('Retire old non-active version succeeds', function () use (
-    $service,
-    $db,
-    $actorId,
-    $retirePlanId,
-    $oldVersionId,
-    $activeReplacementId,
-    $assert
-): void {
-    $service->retire(
-        $retirePlanId,
-        $oldVersionId,
-        $actorId,
-        'test-retire-old-001',
-        1,
-        'Phiên bản cũ đã được thay thế.'
-    );
-
-    $oldVersion = $db->table('sub_plan_versions')
-        ->where('id', $oldVersionId)
-        ->first();
-
-    $plan = $db->table('sub_plans')
-        ->where('id', $retirePlanId)
-        ->first();
-
-    $assert(
-        $oldVersion->status === 'retired',
-        'Old version was not retired.'
-    );
-
-    $assert(
-        (int) $oldVersion->revision === 2,
-        'Old version revision was not incremented.'
-    );
-
-    $assert(
-        (int) $plan->active_version_id === $activeReplacementId,
-        'Retiring the old version changed the active pointer.'
-    );
-});
-
-// --------------------------------------------------
-// 12. Version belonging to another Plan
+// 16. Version belonging to another Plan
 // --------------------------------------------------
 
 $ownerPlanId = $createPlan();
@@ -752,7 +837,7 @@ $wrongPlanVersionId = $createVersion($ownerPlanId);
 
 $run('Version belonging to another Plan returns 404', function () use (
     $service,
-    $actorId,
+    $submitterId,
     $otherPlanId,
     $wrongPlanVersionId,
     $expectHttpStatus
@@ -761,8 +846,8 @@ $run('Version belonging to another Plan returns 404', function () use (
         fn () => $service->submit(
             $otherPlanId,
             $wrongPlanVersionId,
-            $actorId,
-            'test-wrong-plan-001',
+            $submitterId,
+            'svc-wrong-plan',
             1
         ),
         404
@@ -770,28 +855,70 @@ $run('Version belonging to another Plan returns 404', function () use (
 });
 
 // --------------------------------------------------
-// 13. Invalid transition
+// 17. Missing Plan
+// --------------------------------------------------
+
+$run('Missing Plan returns 404', function () use (
+    $service,
+    $submitterId,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->submit(
+            999999,
+            1,
+            $submitterId,
+            'svc-missing-plan',
+            1
+        ),
+        404
+    );
+});
+
+// --------------------------------------------------
+// 18. Missing Version
+// --------------------------------------------------
+
+$missingVersionPlanId = $createPlan();
+
+$run('Missing Version returns 404', function () use (
+    $service,
+    $submitterId,
+    $missingVersionPlanId,
+    $expectHttpStatus
+): void {
+    $expectHttpStatus(
+        fn () => $service->submit(
+            $missingVersionPlanId,
+            999999,
+            $submitterId,
+            'svc-missing-version',
+            1
+        ),
+        404
+    );
+});
+
+// --------------------------------------------------
+// 19. Invalid state transition
 // --------------------------------------------------
 
 $invalidPlanId = $createPlan();
-$invalidVersionId = $createVersion(
-    $invalidPlanId,
-    'draft'
-);
+$invalidVersionId = $createVersion($invalidPlanId);
 
-$run('Retire draft version returns 409', function () use (
+$run('Approve a Draft Version returns 409', function () use (
     $service,
-    $actorId,
+    $approverId,
     $invalidPlanId,
     $invalidVersionId,
     $expectHttpStatus
 ): void {
     $expectHttpStatus(
-        fn () => $service->retire(
+        fn () => $service->approve(
             $invalidPlanId,
             $invalidVersionId,
-            $actorId,
-            'test-invalid-transition-001',
+            $approverId,
+            'svc-invalid-approve',
             1
         ),
         409
@@ -799,54 +926,24 @@ $run('Retire draft version returns 409', function () use (
 });
 
 // --------------------------------------------------
-// 14. Stale revision
+// 20. Transaction rollback when Approval history fails
 // --------------------------------------------------
 
-$stalePlanId = $createPlan();
-$staleVersionId = $createVersion(
-    $stalePlanId,
-    'draft',
-    2
-);
+$rollbackHistoryPlanId = $createPlan();
+$rollbackHistoryVersionId = $createVersion($rollbackHistoryPlanId);
 
-$run('Stale revision returns 409', function () use (
-    $service,
-    $actorId,
-    $stalePlanId,
-    $staleVersionId,
-    $expectHttpStatus
-): void {
-    $expectHttpStatus(
-        fn () => $service->submit(
-            $stalePlanId,
-            $staleVersionId,
-            $actorId,
-            'test-stale-revision-001',
-            1
-        ),
-        409
-    );
-});
-
-// --------------------------------------------------
-// 15. Transaction rollback when history insert fails
-// --------------------------------------------------
-
-$rollbackPlanId = $createPlan();
-$rollbackVersionId = $createVersion($rollbackPlanId);
-
-$run('Failed history insert rolls back version update', function () use (
+$run('Failed Approval history insert rolls back Version and Audit', function () use (
     $service,
     $db,
-    $actorId,
-    $rollbackPlanId,
-    $rollbackVersionId,
+    $submitterId,
+    $rollbackHistoryPlanId,
+    $rollbackHistoryVersionId,
     $assert
 ): void {
     $db->unprepared("
         CREATE TRIGGER fail_approval_history_insert
         BEFORE INSERT ON sub_plan_approvals
-        WHEN NEW.idempotency_key = 'test-rollback-001'
+        WHEN NEW.idempotency_key = 'svc-rollback-history'
         BEGIN
             SELECT RAISE(ABORT, 'Forced Approval history failure');
         END
@@ -856,10 +953,10 @@ $run('Failed history insert rolls back version update', function () use (
 
     try {
         $service->submit(
-            $rollbackPlanId,
-            $rollbackVersionId,
-            $actorId,
-            'test-rollback-001',
+            $rollbackHistoryPlanId,
+            $rollbackHistoryVersionId,
+            $submitterId,
+            'svc-rollback-history',
             1
         );
     } catch (\Illuminate\Database\QueryException $exception) {
@@ -871,25 +968,201 @@ $run('Failed history insert rolls back version update', function () use (
     }
 
     $version = $db->table('sub_plan_versions')
-        ->where('id', $rollbackVersionId)
+        ->where('id', $rollbackHistoryVersionId)
+        ->first();
+
+    $assert($exceptionCaught, 'Expected Approval history insert to fail.');
+    $assert($version->status === 'draft', 'Version update was not rolled back.');
+    $assert((int) $version->revision === 1, 'Version revision was not rolled back.');
+
+    $assert(
+        !$db->table('sub_plan_approvals')
+            ->where('idempotency_key', 'svc-rollback-history')
+            ->exists(),
+        'Approval history remained after rollback.'
+    );
+
+    $assert(
+        !$db->table('sub_audits')
+            ->where('entity_type', 'sub_plan_versions')
+            ->where('entity_id', $rollbackHistoryVersionId)
+            ->exists(),
+        'Version audit remained after rollback.'
+    );
+});
+
+// --------------------------------------------------
+// 21. Transaction rollback when Audit insert fails
+// --------------------------------------------------
+
+$rollbackAuditPlanId = $createPlan();
+$rollbackAuditVersionId = $createVersion($rollbackAuditPlanId);
+
+$run('Failed Audit insert rolls back Version and Approval history', function () use (
+    $service,
+    $db,
+    $submitterId,
+    $rollbackAuditPlanId,
+    $rollbackAuditVersionId,
+    $assert
+): void {
+    $db->unprepared("
+        CREATE TRIGGER fail_version_audit_insert
+        BEFORE INSERT ON sub_audits
+        WHEN NEW.entity_type = 'sub_plan_versions'
+         AND NEW.entity_id = {$rollbackAuditVersionId}
+        BEGIN
+            SELECT RAISE(ABORT, 'Forced Version audit failure');
+        END
+    ");
+
+    $exceptionCaught = false;
+
+    try {
+        $service->submit(
+            $rollbackAuditPlanId,
+            $rollbackAuditVersionId,
+            $submitterId,
+            'svc-rollback-audit',
+            1
+        );
+    } catch (\Illuminate\Database\QueryException $exception) {
+        $exceptionCaught = true;
+    } finally {
+        $db->unprepared(
+            'DROP TRIGGER IF EXISTS fail_version_audit_insert'
+        );
+    }
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $rollbackAuditVersionId)
+        ->first();
+
+    $assert($exceptionCaught, 'Expected Version audit insert to fail.');
+    $assert($version->status === 'draft', 'Version update was not rolled back.');
+
+    $assert(
+        !$db->table('sub_plan_approvals')
+            ->where('idempotency_key', 'svc-rollback-audit')
+            ->exists(),
+        'Approval history remained after Audit rollback.'
+    );
+});
+
+// --------------------------------------------------
+// 22. Transaction rollback when Publish audit fails
+// --------------------------------------------------
+
+$publishRollbackPlanId = $createPlan();
+
+$publishRollbackVersionId = $createVersion(
+    $publishRollbackPlanId,
+    'approved',
+    $submitterId,
+    [
+        'revision' => 3,
+        'approved_by' => $approverId,
+        'approved_at' => now(),
+        'published_at' => null,
+    ]
+);
+
+$run('Failed Publish audit rolls back Version, Plan and Approval history', function () use (
+    $service,
+    $db,
+    $approverId,
+    $publishRollbackPlanId,
+    $publishRollbackVersionId,
+    $assert
+): void {
+    // Fail at the last audit write, after Version, Plan,
+    // Plan audit and Approval history have been updated.
+    $db->unprepared("
+        CREATE TRIGGER fail_publish_version_audit
+        BEFORE INSERT ON sub_audits
+        WHEN NEW.entity_type = 'sub_plan_versions'
+         AND NEW.entity_id = {$publishRollbackVersionId}
+         AND NEW.action = 'publish'
+        BEGIN
+            SELECT RAISE(ABORT, 'Forced Publish audit failure');
+        END
+    ");
+
+    $exceptionCaught = false;
+
+    try {
+        $service->publish(
+            $publishRollbackPlanId,
+            $publishRollbackVersionId,
+            $approverId,
+            'svc-rollback-publish-audit',
+            3
+        );
+    } catch (\Illuminate\Database\QueryException $exception) {
+        $exceptionCaught = true;
+    } finally {
+        $db->unprepared(
+            'DROP TRIGGER IF EXISTS fail_publish_version_audit'
+        );
+    }
+
+    $version = $db->table('sub_plan_versions')
+        ->where('id', $publishRollbackVersionId)
+        ->first();
+
+    $plan = $db->table('sub_plans')
+        ->where('id', $publishRollbackPlanId)
         ->first();
 
     $assert(
         $exceptionCaught,
-        'Expected history insert to fail.'
+        'Expected Publish audit insertion to fail.'
     );
 
     $assert(
-        $version->status === 'draft'
-        && (int) $version->revision === 1,
-        'Version update was not rolled back.'
+        $version->status === 'approved'
+        && (int) $version->revision === 3
+        && $version->published_at === null,
+        'Version Publish changes were not fully rolled back.'
+    );
+
+    $assert(
+        (int) $version->approved_by === $approverId
+        && $version->approved_at !== null,
+        'Previous approval metadata was not preserved.'
+    );
+
+    $assert(
+        $plan->status === 'draft'
+        && $plan->active_version_id === null
+        && (int) $plan->revision === 1
+        && $plan->updated_by === null,
+        'Plan Publish changes were not fully rolled back.'
     );
 
     $assert(
         !$db->table('sub_plan_approvals')
-            ->where('idempotency_key', 'test-rollback-001')
+            ->where('idempotency_key', 'svc-rollback-publish-audit')
             ->exists(),
-        'Unexpected Approval history remained after rollback.'
+        'Publish approval history remained after rollback.'
+    );
+
+    $assert(
+        !$db->table('sub_audits')
+            ->where('entity_type', 'sub_plans')
+            ->where('entity_id', $publishRollbackPlanId)
+            ->where('action', 'publish_version')
+            ->exists(),
+        'Plan audit remained after rollback.'
+    );
+
+    $assert(
+        !$db->table('sub_audits')
+            ->where('entity_type', 'sub_plan_versions')
+            ->where('entity_id', $publishRollbackVersionId)
+            ->where('action', 'publish')
+            ->exists(),
+        'Version audit remained after rollback.'
     );
 });
 
@@ -897,8 +1170,10 @@ $run('Failed history insert rolls back version update', function () use (
 // Summary
 // --------------------------------------------------
 
-echo "\n=== SUMMARY ===\n";
-echo "Passed: {$passed}\n";
-echo "Failed: {$failed}\n";
+echo PHP_EOL;
+echo "=== APPROVAL SERVICE TEST SUMMARY ===" . PHP_EOL;
+echo "Passed: {$passed}" . PHP_EOL;
+echo "Failed: {$failed}" . PHP_EOL;
+echo "Total: " . ($passed + $failed) . PHP_EOL;
 
 exit($failed === 0 ? 0 : 1);
