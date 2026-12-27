@@ -1,0 +1,30 @@
+{
+  "model": "model_seed42_nocalib.joblib",
+  "test_samples": 4,
+  "macro_f1": 0.3333,
+  "macro_f1_ci95": [
+    0.0,
+    1.0
+  ],
+  "ece": 0.4681,
+  "per_class": {
+    "compliant": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "deviation": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2.0
+    },
+    "missing": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    }
+  }
+}

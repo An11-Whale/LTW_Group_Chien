@@ -1,0 +1,26 @@
+{
+  "dataset_id": "sign-ai-01-v1",
+  "owner": "TV4",
+  "license_or_consent": "public_or_approved_only",
+  "contains_pii": false,
+  "split_policy": {
+    "group_by": "doc_group_id",
+    "ratios": { "train": 0.7, "val": 0.15, "test": 0.15 },
+    "min_total_docs": 500,
+    "min_variants": 20,
+    "min_test_docs": 100,
+    "min_unseen_test_variants": 5
+  },
+  "labels": ["party_role", "entity_name", "date_sign", "date_effective", "amount", "obligation", "absent"],
+  "records": [
+    {
+      "doc_id": "DOC_0001",
+      "doc_group_id": "GRP_0001",
+      "variant_id": "VAR_01",
+      "is_unseen_variant": false,
+      "hard_cases": ["multi_party", "scan_low_dpi"],
+      "sha256": "replace_with_file_sha256",
+      "split": "train"
+    }
+  ]
+}

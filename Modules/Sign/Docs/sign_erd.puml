@@ -1,0 +1,204 @@
+@startuml sign_erd
+!theme plain
+hide circle
+skinparam linetype ortho
+
+entity "users (Core)" as users {
+  * id : bigint <<PK>>
+  --
+  name : varchar
+  email : varchar <<UQ>>
+  is_super_admin : boolean
+}
+
+entity "sign_documents (TV1 - MF-01/02)" as sign_documents {
+  * id : bigint <<PK>>
+  --
+  * source_module : varchar(64)
+  * source_id : bigint
+  * document_name : varchar(255)
+  * original_filename : varchar(255)
+  mime_type : varchar(120)
+  * file_size : bigint
+  * file_path : varchar(500)
+  * checksum : varchar(64)
+  * document_version : int
+  * route_version : int
+  parent_document_id : bigint <<FK>>
+  * status : varchar(32)
+  * route_type : varchar(24)
+  * verification_method : varchar(32)
+  * idempotency_key : varchar(64)
+  * request_hash : varchar(64)
+  published_at : timestamp
+  expires_at : timestamp
+  locked_at : timestamp
+  * created_by : bigint <<FK>>
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+entity "sign_signers (TV1 - MF-01/02)" as sign_signers {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * user_id : bigint <<FK>>
+  * role : varchar(32)
+  * sequence : int
+  * signing_status : varchar(32)
+  verification_method : varchar(32)
+  * verification_status : varchar(32)
+  signature_positions : json
+  verified_at : timestamp
+  signed_at : timestamp
+}
+
+entity "sign_routes (TV1/TV3 - MF-01/04)" as sign_routes {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * route_type : varchar(24)
+  * sequence : int
+  * signer_id : bigint <<FK>>
+  * status : varchar(32)
+  activated_at : timestamp
+  completed_at : timestamp
+}
+
+entity "sign_invitations (TV1 - MF-02)" as sign_invitations {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * signer_id : bigint <<FK>>
+  * token_hash : varchar(64) <<UQ>>
+  * verification_method : varchar(32)
+  * failed_attempts : smallint
+  * max_attempts : smallint
+  * expires_at : timestamp
+  verified_at : timestamp
+  revoked_at : timestamp
+  revoked_reason : varchar(255)
+  * issued_by : bigint <<FK>>
+  * idempotency_key : varchar(64)
+}
+
+entity "sign_audit_logs (TV1..TV3)" as sign_audit_logs {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  signer_id : bigint <<FK>>
+  invitation_id : bigint <<FK>>
+  actor_id : bigint <<FK>>
+  * event : varchar(64)
+  from_status : varchar(32)
+  to_status : varchar(32)
+  document_checksum : varchar(64)
+  metadata : json
+  ip_address : varchar(45)
+  user_agent : varchar(255)
+  * created_at : timestamp
+}
+
+entity "sign_decisions (TV2 - MF-03)" as sign_decisions {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * signer_id : bigint <<FK>>
+  * decision : varchar(24)
+  reason : text
+  signed_fields : json
+  * document_checksum : varchar(64)
+  * document_version : int
+  * decided_at : timestamp
+  * idempotency_key : varchar(64)
+}
+
+entity "sign_evidences (TV3 - MF-04/05)" as sign_evidences {
+  * id : bigint <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * final_checksum : varchar(64)
+  * result_file_path : varchar(500)
+  * evidence_bundle_json : json
+  * finalized_by : bigint <<FK>>
+  * finalized_at : timestamp
+}
+
+entity "sign_ai_extraction_jobs (TV4 - AI-01)" as sign_ai_extraction_jobs {
+  * id : char(36) <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * document_version : int
+  * route_version : int
+  * document_checksum : varchar(64)
+  * input_snapshot_hash : varchar(64)
+  * cutoff_at : timestamp
+  * model_version : varchar(64)
+  * checkpoint_sha256 : varchar(64)
+  * schema_version : varchar(32)
+  * status : varchar(32)
+  confidence : decimal(5,4)
+  abstain_reason : varchar(255)
+  result_json : json
+  * requested_by : bigint <<FK>>
+  reviewed_by : bigint <<FK>>
+  review_decision : varchar(24)
+  override_reason : text
+  * idempotency_key : varchar(64)
+}
+
+entity "sign_ai_playbooks (TV5 - AI-02)" as sign_ai_playbooks {
+  * id : bigint <<PK>>
+  --
+  * name : varchar(150)
+  * contract_type : varchar(64)
+  * version : varchar(32)
+  * conditions_json : json
+  * is_active : boolean
+  * approved_by : bigint <<FK>>
+  approved_at : timestamp
+}
+
+entity "sign_ai_playbook_reviews (TV5 - AI-02)" as sign_ai_playbook_reviews {
+  * id : char(36) <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * playbook_id : bigint <<FK>>
+  * playbook_version : varchar(32)
+  * document_version : int
+  * route_version : int
+  * document_checksum : varchar(64)
+  * input_snapshot_hash : varchar(64)
+  * cutoff_at : timestamp
+  * model_version : varchar(64)
+  * checkpoint_sha256 : varchar(64)
+  * status : varchar(32)
+  confidence : decimal(5,4)
+  abstain_reason : varchar(255)
+  findings_json : json
+  * requested_by : bigint <<FK>>
+  reviewed_by : bigint <<FK>>
+  review_decision : varchar(24)
+  override_reason : text
+  * idempotency_key : varchar(64)
+}
+
+users ||--o{ sign_documents : "created_by"
+sign_documents ||--o{ sign_documents : "parent_document_id"
+sign_documents ||--o{ sign_signers : "document_id"
+users ||--o{ sign_signers : "user_id"
+sign_documents ||--o{ sign_routes : "document_id"
+sign_signers ||--|| sign_routes : "signer_id"
+sign_documents ||--o{ sign_invitations : "document_id"
+sign_signers ||--o{ sign_invitations : "signer_id"
+users ||--o{ sign_invitations : "issued_by"
+sign_documents ||--o{ sign_audit_logs : "document_id"
+sign_signers ||--o{ sign_audit_logs : "signer_id"
+sign_invitations ||--o{ sign_audit_logs : "invitation_id"
+sign_documents ||--o{ sign_decisions : "document_id"
+sign_signers ||--o| sign_decisions : "signer_id"
+sign_documents ||--o| sign_evidences : "document_id"
+sign_documents ||--o{ sign_ai_extraction_jobs : "document_id"
+sign_documents ||--o{ sign_ai_playbook_reviews : "document_id"
+sign_ai_playbooks ||--o{ sign_ai_playbook_reviews : "playbook_id"
+@enduml

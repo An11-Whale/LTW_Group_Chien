@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "splits": {
+    "train": {
+      "count": 6,
+      "documents": 3,
+      "label_distribution": {
+        "missing": 2,
+        "insufficient-context": 2,
+        "compliant": 1,
+        "deviation": 1
+      },
+      "sha256": "007029cacbb3938eb4269cd57a9f0df4e89f2a34c5167a205e0ec6c3a8058eb0"
+    },
+    "val": {
+      "count": 0,
+      "documents": 0,
+      "label_distribution": {},
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test": {
+      "count": 4,
+      "documents": 2,
+      "label_distribution": {
+        "compliant": 2,
+        "deviation": 2
+      },
+      "sha256": "fb9bed2c2c9d222a90c2081385581b15e8f892c2ffcaf82efa9115d2ea065a88"
+    }
+  }
+}

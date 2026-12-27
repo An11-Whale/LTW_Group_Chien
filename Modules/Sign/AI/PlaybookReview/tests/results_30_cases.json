@@ -1,0 +1,246 @@
+{
+  "total": 30,
+  "passed": 30,
+  "cases": [
+    {
+      "case_id": "C01",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C02",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C03",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C04",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C05",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C06",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C07",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C08",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C09",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C10",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C11",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C12",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C13",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C14",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C15",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C16",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C17",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C18",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C19",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C20",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C21",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C22",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C23",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C24",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C25",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C26",
+      "expected": "missing",
+      "predicted": "missing",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C27",
+      "expected": "insufficient-context",
+      "predicted": "insufficient-context",
+      "abstained": true,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C28",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C29",
+      "expected": "compliant",
+      "predicted": "compliant",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    },
+    {
+      "case_id": "C30",
+      "expected": "deviation",
+      "predicted": "deviation",
+      "abstained": false,
+      "schema_ok": true,
+      "passed": true
+    }
+  ]
+}

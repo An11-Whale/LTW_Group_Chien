@@ -1,0 +1,54 @@
+# Khai báo custom Sign (Tuần 1 · Cổng G0 · Lộ trình 5 tuần)
+
+- **Phiên bản tài liệu:** `v1.1` (Cập nhật lộ trình 5 tuần & Cổng G0)
+- **Mã thay đổi / người phụ trách:** `SIG-CORE-01` · Thành viên 1 (Leader) · Branch `feature/sign-core`
+- **Tài liệu G0 đi kèm (trong `Modules/Sign/Docs/`):**
+  - Chính sách G0 đã chốt (10 chính sách): [APPROVAL.md](Docs/APPROVAL.md)
+  - ERD tổng thể & sơ đồ PlantUML: [CORE_ERD.md](Docs/CORE_ERD.md), [sign_erd.puml](Docs/sign_erd.puml)
+  - Thiết lập Repo & Phân chia Tuần 1: [REPOSITORY_SETUP.md](Docs/REPOSITORY_SETUP.md), [WEEK1_DIVISION.md](Docs/WEEK1_DIVISION.md)
+- **Lộ trình 5 tuần & phân công 5 thành viên:**
+  - **TV1 (Leader):** Nền tảng (`ModuleServiceProvider`, `SignRoleSeeder`, `CORE_ERD.md`, `APPROVAL.md`, `API_CONTRACT.md`) + triển khai/kiểm thử **MF-01 & MF-02**.
+  - **TV2:** **MF-03** (Xem tài liệu, ký và từ chối) — thiết kế tại `Docs/mf03/` (Tuần 1), code/test (Tuần 2–4).
+  - **TV3:** **MF-04 & MF-05** (Điều phối, hoàn tất, hết hạn, thu hồi, chứng cứ) — thiết kế tại `Docs/mf04_05/` (Tuần 1), code/test (Tuần 3–4).
+  - **TV4:** **SIG-AI-01** (Trích điều khoản & thông tin trước ký) — G0/G1 tại `AI/ai01/` (Tuần 1–2), model/eval/tích hợp (Tuần 3–5).
+  - **TV5:** **SIG-AI-02** (Đối chiếu điều khoản với Playbook) — G0/G1 tại `AI/ai02/` (Tuần 1–2), model/eval/tích hợp (Tuần 3–5).
+- **FR, MF, AC liên quan:**
+  - `SIG-FR-01` / `SIG-MF-01` / `SIG-AC-01` / `SIG-RQ-CORE-01` (Chuẩn bị hồ sơ và cấu hình tuyến ký)
+  - `SIG-FR-02` / `SIG-MF-02` / `SIG-AC-02` / `SIG-RQ-CORE-02` (Phát hành lời mời và xác minh người ký)
+- **Phần mềm tham khảo, phiên bản, URL, mục/trang và hành vi được dẫn chứng:**
+  - [Odoo 18: Sign](https://www.odoo.com/documentation/18.0/applications/productivity/sign.html) (ghi nhận tại `Modules/Sign/REQUIREMENTS.md` mục 11 và `REFERENCE_SOURCES.md`).
+  - Hành vi kế thừa: chuẩn bị tài liệu ký, gán người ký/vai trò/thứ tự, đánh dấu vị trí ký, phát hành lời mời ký có thời hạn và xác minh người nhận trước khi mở quyền thực hiện thao tác ký.
+- **Phần giữ nguyên từ nguồn / phần cần chủ nghiệp vụ xác nhận (G0):**
+  - Giữ nguyên nguyên tắc từ `SIG-RQ-CORE-01/02`: khóa file nguồn theo SHA-256 khi phát hành; không cho phép sửa file hoặc tuyến sau khi phát hành; token chỉ lưu hash SHA-256 và có TTL + cơ chế thu hồi; biết `document_id` hoặc URL không đủ để ký.
+  - Các policy cần chủ nghiệp vụ/nhóm xác nhận thêm ở G0 cho các giai đoạn sau: chính sách lưu trữ chứng thư số pháp lý bên thứ ba (CA/HSM) và quy tắc xóa/ẩn danh tài liệu hết hạn dài hạn.
+- **Phạm vi triển khai đợt này; phần chưa triển khai:**
+  - Triển khai: MF-01 (tạo hồ sơ draft, upload file private + tính SHA-256 server-side, thêm người ký/vai trò/thứ tự/vị trí/phương thức xác minh/hạn ký, cập nhật tuyến ký khi draft, xem danh sách & chi tiết có ACL) và MF-02 (phát hành hồ sơ, tạo lời mời với token ngẫu nhiên chỉ lưu SHA-256 hash, TTL + thu hồi token cũ khi phát hành lại, xác minh token/hạn/thu hồi/danh tính/lượt ký/toàn vẹn file, lưu lịch sử audit).
+  - Chưa triển khai (thuộc phạm vi Thành viên 2, 3, 4, 5): MF-03 (ký/từ chối), MF-04/MF-05 (hoàn tất, chứng cứ, thu hồi hồ sơ, hết hạn), SIG-AI-01 và SIG-AI-02. Giữ nguyên vùng mẫu `Modules/Sign/Routes/web.php` và `Modules/Sign/Examples/*`.
+- **Route, method, tên route, request/response và lỗi:**
+  - Khai báo chi tiết trong `Modules/Sign/API_CONTRACT.md` với tiền tố `/api/sign/v1`.
+  - Tên route dùng tiền tố `api.sign.v1.*`, bọc middleware `api`, `auth:sanctum`, `module.active:Sign`, `can:access Sign`.
+- **Vai trò, permission, phạm vi doanh nghiệp/bản ghi:**
+  - Cấp module: `access Sign` (Spatie Permission) + trạng thái bật của `Sign` qua `EnsureModuleIsActive`.
+  - Cấp bản ghi (`SignDocumentPolicy` + Service): chỉ `created_by` (hoặc Super Admin) được sửa tuyến, phát hành, phát hành lời mời; chỉ `created_by` hoặc `signer` thuộc hồ sơ (hoặc Super Admin) được xem chi tiết; xác minh lời mời kiểm tra `$user->id === $signer->user_id` + đúng lượt ký.
+- **Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:**
+  - Chi tiết tại `Modules/Sign/DATABASE_SCHEMA.md`: `sign_documents`, `sign_signers`, `sign_routes`, `sign_invitations`, `sign_audit_logs`.
+  - Dữ liệu người dùng thuộc lõi `users`; tệp gốc hiện lưu riêng tư trong `storage/app/private/sign/` và giữ `source_module`, `source_id`, `document_version` để tích hợp `Modules/Documents` khi phân hệ `Documents` hoàn thiện entities thật.
+- **Migration mới, chuyển đổi dữ liệu cũ, phục hồi và tương thích phiên bản:**
+  - Migration mới: `Modules/Sign/Database/Migrations/2026_12_22_010000_create_sign_tables.php`, nạp qua `Modules/Sign/Providers/ModuleServiceProvider.php` (`loadMigrationsFrom`).
+  - Dùng Schema Builder chuẩn, không dùng DB `ENUM`, index/FK đặt tên < 64 ký tự, FK `restrictOnDelete` tương thích MySQL/PostgreSQL/SQL Server. Không đụng bảng `training_*` hay dữ liệu cũ.
+- **Service, event/job, queue, timeout, retry, idempotency:**
+  - Services: `SignDocumentService`, `SignRouteService`, `SignInvitationService`.
+  - Idempotency: `POST /documents` (unique `(created_by, idempotency_key)` + `request_hash`), `POST /documents/{id}/publish` (row lock `lockForUpdate` + kiểm tra trạng thái), `POST /documents/{id}/invitations` (unique `(signer_id, idempotency_key)`).
+- **Config/env mới, giá trị mặc định; không ghi secret:**
+  - `Modules/Sign/Config/options.php` (`sign_options`): `max_upload_kb` (`20480`), `allowed_extensions` (`['pdf', 'docx', 'png', 'jpg']`), `invitation_ttl_hours` (`72`), `max_verify_attempts` (`5`), `storage_subdir` (`sign/documents`).
+- **Module/API nội bộ phụ thuộc; hợp đồng tích hợp:**
+  - Phụ thuộc lõi `User` (`auth:sanctum`, `spatie/laravel-permission`), `EnsureModuleIsActive`. `Modules/Documents` chưa có bảng nghiệp vụ thật nên sử dụng `source_module` + `source_id` và lưu trữ private tương thích quy ước `Modules/AI`.
+- **Kiểm tra ánh xạ từng AC, dữ liệu kiểm tra và kết quả:**
+  - Bộ 20 ca kiểm thử tích hợp/unit cho MF-01 và MF-02 sẽ triển khai tại `Modules/Sign/Tests/`.
+- **Cách triển khai, smoke test và khôi phục:**
+  - Chạy `php artisan migrate`, `php artisan route:list --path=api/sign/v1`, chạy bộ kiểm thử Sign và `php tests/Training/verify.php`. Khôi phục bằng bản sao lưu DB trước khi migrate (không chạy `migrate:fresh`).
+- **Nếu có AI:** Không tự triển khai code AI trong phạm vi MF-01/MF-02 của Thành viên 1 (thuộc Thành viên 4 `SIG-AI-01` và Thành viên 5 `SIG-AI-02`). Tuy nhiên, để đảm bảo tuân thủ `AI_REQUIREMENTS_STANDARD.md` (`SYS-01..05`, `LOCAL-01..03`), phần Sign Core cung cấp sẵn:
+  - `sign_documents.route_version` + `SignDocument::snapshotFingerprint()` + `SignDocumentService::assertSnapshotValid()` để khóa snapshot nguồn (`document_version`, `checksum`, `route_version`) và tự động làm mất hiệu lực dự đoán AI khi nguồn/ACL thay đổi.
+  - `SignDocumentPolicy::requestAiAnalysis()` và `SignDocumentPolicy::reviewAiProposal()` để tách quyền yêu cầu phân tích AI và quyền chấp nhận/từ chối đề xuất AI; đảm bảo AI không tự ký hoặc thay đổi `sign_documents.status`.
+  - Hợp đồng JSON & schema chuẩn `SYS-01..04` cho 6 endpoint AI trong `API_CONTRACT.md` và `DATABASE_SCHEMA.md`.
+- **Người review / Leader tích hợp / PR:** Thành viên 1 (Leader) trên nhánh `feature/sign-core`.

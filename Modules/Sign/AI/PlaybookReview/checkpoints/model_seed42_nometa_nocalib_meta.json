@@ -1,0 +1,9 @@
+{
+  "model_file": "model_seed42_nometa_nocalib.joblib",
+  "sha256": "644a043f0f85932f522ecb97d823f76a26d8089c76a513d569488b1918544c1c",
+  "seed": 42,
+  "use_meta": false,
+  "calibrated": false,
+  "train_samples": 6,
+  "trained_at": "2026-12-24T12:23:01.316112+00:00"
+}
