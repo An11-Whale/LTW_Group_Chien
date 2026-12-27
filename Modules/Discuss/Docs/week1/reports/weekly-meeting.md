@@ -11,8 +11,8 @@
 | --- | --- | --- | --- | --- |
 | G0 policy còn mở |  |  |  |  |
 | DSC-W1-T01 |  |  |  |  |
-| DSC-W1-T02 / MF-01 |  |  |  |  |
-| DSC-W1-T03 / MF-02 |  |  |  |  |
+| DSC-W1-T02 / MF-01/02, AI-01 plan |  |  |  |  |
+| DSC-W1-T03 / MF-03/04, AI-02 plan |  |  |  |  |
 | Docker và kiểm thử |  |  |  |  |
 | Mã lớp–ca và báo cáo giảng viên |  |  |  |  |
 

@@ -1,89 +1,90 @@
 @startuml
-title Discuss — ERD đề xuất cho DSC-MF-01/02 (chờ G0)
+title Discuss — ERD khái niệm DSC-MF-01..05
 hide methods
 hide stereotypes
 
-entity "users (core)" as users {
-  * id : bigint <<PK>>
+entity "Người dùng (Core)" as user
+
+entity "Kênh/Hội thoại" as channel {
+  Tên
+  Loại
+  Chủ kênh
+  Thành viên
+  Mục đích
+  Privacy / vòng đời
 }
 
-entity "discuss_channels" as channels {
-  * id : bigint <<PK>>
-  --
-  name : varchar
-  purpose : text nullable
-  visibility : enum <<G0>>
-  status : enum <<G0>>
-  created_by : bigint <<FK users.id>>
-  created_at : timestamp
-  updated_at : timestamp
+entity "Membership (khái niệm)" as membership {
+  Thành viên
+  Thay đổi vai trò
 }
 
-entity "discuss_channel_members" as members {
-  * id : bigint <<PK>>
-  --
-  channel_id : bigint <<FK>>
-  user_id : bigint <<FK users.id>>
-  role : enum <<G0>>
-  status : enum
-  joined_at : timestamp
-  removed_at : timestamp nullable
-  created_at : timestamp
-  updated_at : timestamp
-  --
-  UNIQUE(channel_id, user_id) <<proposed>>
+entity "Tin nhắn" as message {
+  Tác giả
+  Nội dung
+  Thời điểm
+  Luồng trả lời
+  Phiên bản
 }
 
-entity "discuss_messages" as messages {
-  * id : bigint <<PK>>
-  --
-  channel_id : bigint <<FK>>
-  sender_id : bigint <<FK users.id>>
-  reply_to_id : bigint nullable <<FK discuss_messages.id>>
-  client_request_id : uuid
-  request_hash : char(64)
-  body : text
-  edit_version : int
-  edited_at : timestamp nullable
-  recalled_at : timestamp nullable <<G0>>
-  created_at : timestamp
-  updated_at : timestamp
-  --
-  UNIQUE(sender_id, client_request_id) <<proposed>>
+entity "Tham chiếu file (khái niệm)" as attachment {
+  Tài liệu / phiên bản nguồn
+  Người chia sẻ
+  Phạm vi kênh
+  Quyền nguồn
 }
 
-entity "discuss_message_revisions" as revisions {
-  * id : bigint <<PK>>
-  --
-  message_id : bigint <<FK>>
-  editor_id : bigint <<FK users.id>>
-  edit_version : int
-  body_snapshot : text
-  created_at : timestamp
-  --
-  <<only if edit-history policy is approved>>
+entity "Sự kiện nghiệp vụ (khái niệm)" as source_event {
+  Loại sự kiện
+  Hồ sơ / tin nguồn
 }
 
-users ||--o{ channels : creates
-channels ||--o{ members : has
-users ||--o{ members : joins
-channels ||--o{ messages : contains
-users ||--o{ messages : sends
-messages o|--o{ messages : replies to
-messages ||--o{ revisions : may retain
-users ||--o{ revisions : edits
+entity "Thông báo (khái niệm)" as notification {
+  Sự kiện nguồn
+  Phạm vi người nhận
+  Trạng thái đã xem / tắt nhắc
+}
 
-note right of channels
-  visibility, roles, archive/reopen
-  behavior must be approved at G0.
+user ||--o{ channel : owns
+channel ||--o{ membership : has
+user ||--o{ membership : participates
+channel ||--o{ message : contains
+user ||--o{ message : authors
+message o|--o{ message : reply/thread
+message }o--o{ attachment : references
+source_event ||--o{ notification : produces
+user ||--o{ notification : receives
+
+note right of channel
+  Information and lifecycle come from
+  Discuss REQUIREMENTS.md sections 4-6.
+  Privacy and access details follow
+  G0 / DSC-RQ-CORE-01.
 end note
 
-note bottom of messages
-  Enforce reply belongs to the same channel.
-  Enforce membership and active-channel state
-  on every server request.
-  Idempotency key must be unique and checked
-  transactionally; a reused key with a different
-  request_hash returns conflict.
+note bottom of message
+  Author, content, timestamp, reply/thread,
+  and version are required by section 4
+  and DSC-RQ-CORE-02.
+end note
+
+note right of attachment
+  File reference, version, sender and channel
+  scope follow DSC-MF-03 / RQ-CORE-03.
+  Link presence does not grant source access.
+end note
+
+note right of notification
+  Mention/profile-update event and recipient
+  scope follow DSC-MF-04 / RQ-CORE-04.
+  Preview must respect current access.
+end note
+
+note bottom
+  Conceptual ERD only. Table/column names,
+  data types, keys, constraints, API routes,
+  and response codes are not specified here.
+  Any implementation proposal must be traced
+  to requirements and reviewed by the group.
 end note
 @enduml

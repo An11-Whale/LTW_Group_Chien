@@ -1,59 +1,39 @@
-# Hợp đồng thiết kế DSC-MF-01 — Kênh và thành viên
+# DSC-MF-01 — Tạo kênh và quản lý thành viên
 
-**Trạng thái:** Đề xuất tuần 1, chờ G0; chưa phải API production.
+**Loại tài liệu:** Phân tích yêu cầu và đầu việc thiết kế Tuần 1; chưa phải API/schema đã được duyệt.
 **Phụ trách:** Nguyễn Mai Nam Hải.
 **Truy vết:** DSC-FR-01, DSC-MF-01, DSC-AC-01, DSC-RQ-CORE-01.
 
-## Đối tượng tối thiểu đề xuất
+## Yêu cầu có trong đặc tả
 
-- **Channel:** `id`, `name`, `purpose`, `visibility`, `status`, `created_by`, timestamps.
-- **Membership:** `channel_id`, `user_id`, `role`, `status`, `joined_at`, `removed_at`.
-- `visibility`, role, quyền tạo kênh, lịch sử membership và chính sách archive phải được chốt trong [APPROVAL.md](../APPROVAL.md).
+Nguồn: [REQUIREMENTS.md](../../REQUIREMENTS.md), mục 5, 6 và 12.
 
-## API dự kiến
+- Tác nhân chính là chủ kênh; tiền điều kiện là có quyền tạo kênh trong đơn vị.
+- Luồng nêu việc nhập tên, mục đích, loại kênh; chọn thành viên; kiểm tra privacy/quyền mời; tạo kênh và ghi chủ; thông báo theo phạm vi.
+- Người được mời không hợp lệ thì không được thêm.
+- Đổi kênh riêng thành công khai cần quyền và ghi nhận quyết định.
+- DSC-AC-01: người ngoài không mở được kênh riêng bằng đường dẫn trực tiếp.
+- DSC-RQ-CORE-01 yêu cầu thiết kế channel, privacy, members và role changes; membership phải được kiểm tra ở server và thay đổi quyền phải được đồng bộ.
+- Tình huống bổ sung ở RQ-CORE-01: người bị xóa khỏi kênh không đọc được thread summary hoặc attachment qua link cũ.
 
-Prefix đề xuất: `/modules/discuss/channels`; route names và payload cuối cùng cần review cùng Leader.
+## Phần nhóm cần thiết kế và review
 
-| Method / path | Ý nghĩa | Điều kiện server |
+Mục 10 yêu cầu thiết kế màn hình, API và dữ liệu có truy vết FR/MF. Đặc tả không cung cấp sẵn tên bảng/cột, kiểu dữ liệu, route, HTTP method, request/response, hay mã lỗi. Nhóm tự lập bản thiết kế cho các phần này phải ghi rõ **“đề xuất của nhóm”**, kèm mã yêu cầu hỗ trợ và các câu hỏi chưa chốt; không ghi như quy định của thầy.
+
+| Phần cần thiết kế | Căn cứ bắt buộc | Nội dung chưa được đặc tả |
 | --- | --- | --- |
-| `GET /modules/discuss/channels` | Liệt kê kênh hiện người dùng được phép thấy | Query theo membership/visibility đã duyệt; không lấy danh sách toàn cục rồi ẩn bằng UI |
-| `POST /modules/discuss/channels` | Tạo kênh | Xác minh quyền tạo; actor hiện tại là creator; validate member IDs và quyền mời |
-| `GET /modules/discuss/channels/{channel}` | Xem kênh | 404/403 theo policy đã chốt nếu actor không được truy cập |
-| `POST /modules/discuss/channels/{channel}/members` | Thêm thành viên | Kiểm tra role được phép mời, user hợp lệ, chống thêm trùng |
-| `DELETE /modules/discuss/channels/{channel}/members/{user}` | Thu hồi membership | Kiểm tra quyền quản lý; hiệu lực tức thời với request tiếp theo |
+| Dữ liệu kênh/thành viên | Tên, loại, chủ, thành viên, mục đích; privacy và role changes (mục 4, RQ-CORE-01) | Tên bảng/cột, ID, kiểu dữ liệu, khóa/index |
+| Luồng tạo/quản lý thành viên | DSC-MF-01, DSC-AC-01 | Route, method, payload, response và mã HTTP |
+| Màn hình | Các bước trong DSC-MF-01 | Bố cục và thao tác giao diện cụ thể |
+| Privacy/role | Mục 5, RQ-CORE-01 và các điểm G0 | Giá trị privacy, danh sách role và quyền chi tiết |
 
-### Request minh họa
+## Tiêu chí kiểm tra lấy từ yêu cầu
 
-```json
-{
-  "name": "Kế hoạch dự án",
-  "purpose": "Trao đổi nội bộ",
-  "visibility": "private",
-  "member_ids": [12, 18]
-}
-```
-
-`visibility` chỉ là giá trị minh họa, không được dùng làm mặc định cho đến khi G0 chốt danh mục visibility. Server không nhận `created_by` hoặc quyền/role đặc biệt do client tự chọn.
-
-### Quy tắc và lỗi cần thống nhất
-
-- Validate tên/mục đích và giới hạn độ dài theo chuẩn chung của dự án.
-- Không tiết lộ channel private qua show, list, nested resource hoặc ID đoán được.
-- Không tin `member_ids` là bằng chứng người gọi có quyền mời.
-- Đổi/gỡ membership phải làm mất quyền ở các request kế tiếp; cache nếu có phải invalidated.
-- Lỗi dự kiến: `401` chưa đăng nhập, `403/404` không được phép theo policy, `422` dữ liệu sai, `409` conflict trạng thái.
-
-## Test cases bắt buộc
-
-| ID | Tình huống | Kết quả mong đợi |
+| ID | Căn cứ | Kết quả cần chứng minh |
 | --- | --- | --- |
-| MF01-T01 | Thành viên truy cập channel private được tham gia | Chỉ thấy trường được phép |
-| MF01-T02 | Người ngoài truy cập URL/ID channel private | Bị từ chối; không rò nội dung |
-| MF01-T03 | Thành viên bị gỡ quyền rồi gọi lại URL cũ | Request mới bị từ chối |
-| MF01-T04 | Người không có quyền thêm thành viên | Không đổi membership |
-| MF01-T05 | Thêm cùng user lặp lại | Kết quả idempotent hoặc conflict theo hợp đồng đã chốt; không tạo membership trùng |
-| MF01-T06 | Client gửi `created_by`/role giả | Server bỏ qua hoặc validation reject; không nâng quyền |
-| MF01-T07 | User được mời không hợp lệ | Không tạo membership một phần |
-| MF01-T08 | Channel inactive/archived | Quyền đọc/ghi theo trạng thái đã chốt, không tự suy diễn |
+| MF01-T01 | DSC-AC-01 | Người ngoài không mở được kênh riêng bằng đường dẫn trực tiếp |
+| MF01-T02 | DSC-MF-01, nhánh ngoại lệ | Người được mời không hợp lệ không được thêm |
+| MF01-T03 | DSC-MF-01, nhánh ngoại lệ | Đổi private sang public chỉ khi có quyền và có ghi nhận quyết định |
+| MF01-T04 | DSC-RQ-CORE-01 | Người bị xóa khỏi kênh không đọc thread summary/attachment qua link cũ |
 
-**Nghiệm thu:** DSC-AC-01 phải chứng minh người ngoài không mở được channel private bằng đường dẫn trực tiếp.
+Các tiêu chí là diễn giải kiểm tra từ yêu cầu, không quy định cách cài đặt hay mã HTTP. G0 chưa chốt phải tiếp tục để `OPEN`.

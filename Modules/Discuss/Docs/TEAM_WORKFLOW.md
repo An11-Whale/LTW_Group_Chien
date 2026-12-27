@@ -15,8 +15,8 @@ Sprint plan, daily meeting và báo cáo nằm trong [kế hoạch Tuần 1](wee
 | Người | Nhánh gợi ý | Deliverable |
 | --- | --- | --- |
 | Nguyễn Minh Chung (Leader) | `docs/discuss-mf-week1` | G0, ERD tích hợp, Docker evidence, review/weekly report |
-| Nguyễn Mai Nam Hải | `docs/discuss-mf01` | [MF01_CHANNELS.md](week1/MF01_CHANNELS.md) |
-| Phan Đình Phát | `docs/discuss-mf02` | [MF02_MESSAGES.md](week1/MF02_MESSAGES.md) |
+| Nguyễn Mai Nam Hải | `docs/discuss-mf01-mf02` | [MF01_CHANNELS.md](week1/MF01_CHANNELS.md), [MF02_MESSAGES.md](week1/MF02_MESSAGES.md), kế hoạch AI-01 |
+| Phan Đình Phát | `docs/discuss-mf03-mf04` | [MF03_MF04.md](week1/MF03_MF04.md), kế hoạch AI-02 |
 
 Nếu repo nhóm dùng nhánh mặc định khác `main`, lấy tên nhánh từ trưởng nhóm thay vì đoán.
 
@@ -28,14 +28,16 @@ Khi clone trực tiếp repo nhóm, Git thường đặt remote đó tên `origi
 git status --short
 git remote -v
 git fetch origin
-git switch -c docs/discuss-mf01 origin/main
 
-# Chỉ stage file thuộc đầu việc.
+# Ví dụ cho Nguyễn Mai Nam Hải; Phát dùng branch/file list của mình trong bảng.
+git switch -c docs/discuss-mf01-mf02 origin/main
+
+# Chỉ stage file thuộc đầu việc của mình.
 git diff
-git add Modules/Discuss/
+git add Modules/Discuss/Docs/week1/MF01_CHANNELS.md Modules/Discuss/Docs/week1/MF02_MESSAGES.md
 git diff --cached
-git commit -m "docs(discuss): thiết kế DSC-MF-01"
-git push -u origin docs/discuss-mf01
+git commit -m "docs(discuss): thiết kế DSC-MF-01/02"
+git push -u origin docs/discuss-mf01-mf02
 ```
 
 Nếu nhánh tích hợp repo nhóm không tên `main`, thay `origin/main` bằng nhánh do Leader chỉ định. Tạo PR vào nhánh tích hợp repo nhóm, ghi mã DSC-FR/MF/RQ/AC, file thay đổi, test/evidence, phần chưa chốt và tiến độ dựa trên checklist. Không commit `.env`, dữ liệu hội thoại thật, dump database hoặc file ngoài phạm vi.
@@ -73,8 +75,8 @@ Các lệnh trên chỉ stage tài liệu Discuss, không stage thay đổi `doc
 docs(discuss): nộp tiến độ Tuần 1 (nhóm 3 thành viên - G0)
 
 - Leader: G0 [x/y], ERD [x/y], Docker [x/y].
-- Nguyễn Mai Nam Hải: DSC-MF-01 [x/y].
-- Phan Đình Phát: DSC-MF-02 [x/y].
+- Nguyễn Mai Nam Hải: DSC-MF-01/02, AI-01 plan [x/y].
+- Phan Đình Phát: DSC-MF-03/04, AI-02 plan [x/y].
 - Mã lớp-ca: <mã chính xác do giảng viên cấp>.
 ```
 

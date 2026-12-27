@@ -1,63 +1,40 @@
-# Hợp đồng thiết kế DSC-MF-02 — Tin nhắn và trả lời
+# DSC-MF-02 — Gửi tin nhắn và trả lời theo luồng
 
-**Trạng thái:** Đề xuất tuần 1, chờ G0; chưa phải API production.
-**Phụ trách:** Phan Đình Phát.
+**Loại tài liệu:** Phân tích yêu cầu và đầu việc thiết kế Tuần 1; chưa phải API/schema đã được duyệt.
+**Phụ trách:** Nguyễn Mai Nam Hải.
 **Truy vết:** DSC-FR-02, DSC-MF-02, DSC-AC-02, DSC-RQ-CORE-02.
 
-## Đối tượng tối thiểu đề xuất
+## Yêu cầu có trong đặc tả
 
-- **Message:** `id`, `channel_id`, `sender_id`, nullable `reply_to_id`, `client_request_id`, `request_hash`, `body`, `edit_version`, timestamps.
-- Hành vi edit/retract, snapshot lịch sử và retention chỉ triển khai sau khi policy được duyệt tại [APPROVAL.md](../APPROVAL.md).
-- Mọi ID người gửi lấy từ authenticated actor; không nhận `sender_id` làm quyền từ client.
+Nguồn: [REQUIREMENTS.md](../../REQUIREMENTS.md), mục 4, 5, 6, 9 và 12.
 
-## API dự kiến
+- Tin nhắn có tác giả, nội dung, thời điểm, luồng trả lời và phiên bản (mục 4).
+- Người dùng nhập tin hoặc chọn luồng trả lời; gửi kèm mã yêu cầu; lưu xác nhận và cung cấp cho thành viên có quyền (DSC-MF-02).
+- Khi mất mạng, giữ trạng thái chưa xác nhận; gửi lại cùng mã thì trả tin đã nhận (DSC-MF-02).
+- DSC-AC-02: một lần gửi không xuất hiện thành nhiều tin sau khi mạng phục hồi.
+- DSC-RQ-CORE-02 nêu Message ID, thread/reply ID, text, timestamp và edit version; yêu cầu chống gửi lặp, kiểm tra quyền edit/delete, history theo policy được duyệt.
+- Mục 4 yêu cầu kiểm tra version khi chuyển trạng thái đã xác nhận để tránh ghi đè đồng thời.
+- Policy lịch sử khi sửa/thu hồi và retention cần được chốt theo mục 9.
 
-| Method / path | Ý nghĩa | Điều kiện server |
+## Phần nhóm cần thiết kế và review
+
+Mục 10 yêu cầu thiết kế màn hình, API và dữ liệu có truy vết FR/MF. Đặc tả không quy định route, HTTP method, header cụ thể, cấu trúc request/response, mã lỗi, tên bảng/cột hay kiểu dữ liệu. Nếu nhóm đề xuất các chi tiết đó, phải ghi **“đề xuất của nhóm”**, dẫn nguồn yêu cầu và chờ review; không ghi như chuẩn do thầy cung cấp.
+
+| Phần cần thiết kế | Căn cứ bắt buộc | Nội dung chưa được đặc tả |
 | --- | --- | --- |
-| `GET /modules/discuss/channels/{channel}/messages` | Đọc tin theo phạm vi được phép | Xác minh membership/visibility hiện tại trước khi query |
-| `POST /modules/discuss/channels/{channel}/messages` | Gửi tin hoặc reply | Channel cho phép gửi; actor có quyền; reply parent thuộc cùng channel |
-| `PATCH /modules/discuss/messages/{message}` | Sửa tin nếu policy cho phép | Kiểm tra quyền sửa và `expected_version`; ghi lịch sử nếu policy yêu cầu |
-| `DELETE /modules/discuss/messages/{message}` | Thu hồi tin nếu policy cho phép | Kiểm tra quyền; giữ dấu vết theo policy, không hard-delete mặc định |
+| Dữ liệu tin nhắn | Message ID, thread/reply ID, text, timestamp, edit version (RQ-CORE-02) | Tên bảng/cột, kiểu dữ liệu và cấu trúc lưu trữ |
+| Gửi/trả lời | DSC-MF-02; tin có tác giả, thời điểm và luồng liên quan | Route, method, payload/response và cách biểu diễn mã yêu cầu |
+| Sửa/thu hồi/lịch sử | RQ-CORE-02; policy được duyệt | Quyền cụ thể, thời hạn sửa/thu hồi và retention |
+| Màn hình | Các bước trong DSC-MF-02 | Bố cục và thao tác giao diện cụ thể |
 
-### Gửi tin và idempotency
+## Tiêu chí kiểm tra lấy từ yêu cầu
 
-```http
-POST /modules/discuss/channels/{channel}/messages
-Idempotency-Key: <client-generated-uuid>
-Content-Type: application/json
-```
-
-```json
-{
-  "body": "Cập nhật tiến độ",
-  "reply_to_id": null
-}
-```
-
-- Ràng buộc unique được lưu ở database trên actor + idempotency key; check-before-insert không đủ chống race.
-- Cùng key + cùng request signature trả lại message đã tạo, không sinh message thứ hai.
-- Cùng key + payload khác trả `409 Conflict`.
-- Tạo message và ghi nhận idempotency phải an toàn khi request retry hoặc chạy đồng thời.
-- Reply phải thuộc đúng channel; không cho reply vào tin nhắn thuộc channel khác hoặc record không được actor đọc.
-
-### Sửa/thu hồi và lỗi
-
-- Sửa cần `expected_version`; mismatch trả `409`, không ghi đè phiên bản mới.
-- Ai được sửa/thu hồi, có thời hạn hay không và cách hiển thị nội dung thu hồi là quyết định G0.
-- Lỗi dự kiến: `401` chưa đăng nhập, `403/404` không có quyền, `422` payload sai, `409` idempotency/version conflict, `410` nếu policy chọn trạng thái hết hiệu lực.
-
-## Test cases bắt buộc
-
-| ID | Tình huống | Kết quả mong đợi |
+| ID | Căn cứ | Kết quả cần chứng minh |
 | --- | --- | --- |
-| MF02-T01 | Thành viên gửi tin vào channel đang hoạt động | Có đúng một tin, actor/time do server ghi |
-| MF02-T02 | Retry cùng key và cùng payload sau mất response | Trả lại cùng message ID, không tạo bản sao |
-| MF02-T03 | Dùng lại key với payload khác | `409`; không tạo thêm tin |
-| MF02-T04 | Reply đến parent trong cùng channel | Lưu đúng quan hệ reply |
-| MF02-T05 | Reply đến parent channel khác | Từ chối; không rò nội dung parent |
-| MF02-T06 | Người ngoài hoặc thành viên đã bị gỡ gửi tin | Bị từ chối |
-| MF02-T07 | Channel archived/inactive | Không nhận tin mới theo DSC-AC-05 sau khi policy được chốt |
-| MF02-T08 | Hai tab sửa cùng version | Bản gửi sau nhận `409`; không ghi đè |
-| MF02-T09 | Client giả `sender_id` hoặc version không hợp lệ | Không thể mạo danh hoặc bỏ qua optimistic lock |
+| MF02-T01 | DSC-AC-02 | Retry sau mất mạng không tạo nhiều tin |
+| MF02-T02 | DSC-MF-02, nhánh ngoại lệ | Gửi lại cùng mã yêu cầu trả tin đã nhận |
+| MF02-T03 | DSC-FR-02, mục 4 | Tin có tác giả, nội dung, thời điểm và quan hệ luồng trả lời |
+| MF02-T04 | DSC-RQ-CORE-02 | Quyền edit/delete được kiểm tra và history tuân theo policy đã duyệt |
+| MF02-T05 | Mục 4, quy tắc version | Thay đổi đồng thời không ghi đè version đã xác nhận |
 
-**Nghiệm thu:** DSC-AC-02 phải chứng minh gửi lại cùng request không tạo nhiều tin.
+Các tiêu chí là diễn giải kiểm tra từ yêu cầu; không quy định route, cấu trúc response hay mã HTTP. G0 chưa chốt phải tiếp tục để `OPEN`.

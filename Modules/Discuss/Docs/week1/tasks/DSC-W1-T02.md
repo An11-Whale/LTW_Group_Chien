@@ -1,33 +1,35 @@
-# DSC-W1-T02 — Thiết kế DSC-MF-01
+# DSC-W1-T02 — Thiết kế DSC-MF-01/02 và kế hoạch DSC-AI-01
 
 - **Sprint:** 1 / 21–27/12/2026.
 - **Owner:** Nguyễn Mai Nam Hải.
-- **Branch:** `docs/discuss-mf01`.
-- **Liên quan:** DSC-FR-01, DSC-MF-01, DSC-AC-01, DSC-RQ-CORE-01.
+- **Branch:** `docs/discuss-mf01-mf02`.
+- **Liên quan:** DSC-FR/MF/AC/RQ-CORE-01/02 và DSC-AI-01.
 - **Status ban đầu:** Planned — 0%.
 
 ## Mục tiêu
 
-Hoàn thiện đề xuất thiết kế kênh và thành viên để nhóm review trước khi bắt đầu code.
+Chuẩn bị phân tích và thiết kế có truy vết cho MF-01/02; đồng thời lập kế hoạch nguồn/quyền/manifest/nhãn cho AI-01. Tuần này chưa triển khai nghiệp vụ, chưa tuyên bố đã có dữ liệu hoặc model được huấn luyện.
 
 ## Công việc
 
-1. Review và chỉnh [MF01_CHANNELS.md](../MF01_CHANNELS.md): Channel/Member, API, validation và server-side ACL.
-2. Đối chiếu quyền tạo kênh, visibility, mời/gỡ thành viên với G0; policy chưa duyệt phải để `OPEN`.
-3. Review ERD, unique/invariant và các AC/test criteria đã có trong MF01; không tạo bản testcase task trùng lặp.
-4. Push branch và mở PR vào repo nhóm; cập nhật evidence/status trong sprint report.
+1. Rà [MF-01](../MF01_CHANNELS.md) và [MF-02](../MF02_MESSAGES.md) theo nguồn requirement/AC/RQ-CORE.
+2. Chuẩn bị thiết kế màn hình/API/dữ liệu theo mục 10; mỗi phần phải truy vết. Route, payload, response, HTTP code, role, privacy hay schema không có trong nguồn phải ghi là câu hỏi/đề xuất/TBD.
+3. Lập kế hoạch AI-01 theo requirement: nguồn dữ liệu dự kiến, quyền/điều kiện sử dụng, manifest, tiêu chí review cặp, split chống leakage, baseline và kế hoạch đánh giá. Chỉ thu thập/đưa dữ liệu vào pipeline sau khi quyền được xác nhận.
+4. Rà các policy chưa chốt theo [APPROVAL.md](../../APPROVAL.md); giữ test criteria trong tài liệu MF, không tạo testcase task riêng.
+5. Mở PR, gắn mã DSC-FR/MF/RQ/AC và cập nhật evidence/status trong sprint report.
 
 ## Deliverables
 
-- MF01 contract được owner hoàn thiện và có thể review.
-- Các điểm policy chưa chốt được ghi rõ, không tự đặt hành vi.
-- PR có mã DSC-FR/MF/RQ/AC và liên kết evidence.
+- Phân tích MF-01/02 được owner rà soát và truy vết.
+- Thiết kế của nhóm được phân biệt khỏi yêu cầu nguồn; chỗ chưa đặc tả được ghi rõ.
+- AI-01 có kế hoạch nguồn/quyền/manifest/nhãn/evaluation, không giả định đã đủ dữ liệu.
+- PR có thể review và có liên kết evidence.
 
 ## Tiêu chí hoàn thành
 
-- [ ] Channel/Member data model và API được owner review.
-- [ ] ACL và policy còn mở được ghi rõ.
-- [ ] DSC-AC-01 và test criteria trong MF01 được đối chiếu.
+- [ ] MF-01/02 được đối chiếu với DSC-FR/MF/AC/RQ-CORE tương ứng.
+- [ ] Bản thiết kế nhóm có truy vết; nội dung chưa đặc tả được ghi `TBD`/đề xuất.
+- [ ] AI-01 có kế hoạch nguồn, quyền, manifest, nhãn, split và đánh giá; trạng thái quyền được ghi trung thực.
 - [ ] PR được mở và Leader review.
 
-Tiến độ lấy số checklist hoàn tất có bằng chứng chia cho 4; mỗi mục bằng 25%. Chi tiết test criteria giữ trong MF01, không tạo testcase task riêng.
+Tiến độ lấy số checklist hoàn tất có bằng chứng chia cho 4; mỗi mục bằng 25%. Không tính bản nháp chưa được owner review; không tạo testcase task riêng.
