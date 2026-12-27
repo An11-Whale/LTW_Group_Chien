@@ -1,9 +1,12 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 use Modules\Subscriptions\Http\Controllers\PlanController;
 
-Route::middleware('auth:sanctum')->group(function (): void {
+Route::middleware([
+    'auth:sanctum',
+    'can:access Subscriptions',
+])->group(function (): void {
     Route::post('/plans', [PlanController::class, 'store'])
         ->middleware('can:subscriptions.plans.manage');
 

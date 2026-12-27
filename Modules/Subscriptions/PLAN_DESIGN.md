@@ -497,16 +497,16 @@ Yêu cầu:
 
 ## 8. Multi-DBMS Verification
 
-- [ ] Migration tạo bảng `sub_plans` thành công.
-- [ ] Primary Key hoạt động và đồng bộ kiểu khóa ngoại cho `sub_plan_versions.plan_id`.
-- [ ] UNIQUE constraint `sub_plans_code_unique` hoạt động.
-- [ ] Giá trị `status` lưu dạng chuỗi (`VARCHAR(30)`), không dùng DB `ENUM`.
-- [ ] Các index `sub_plans_status_idx`, `sub_plans_active_ver_idx`, `sub_plans_created_by_idx` hoạt động và tên dưới 64 ký tự.
-- [ ] Migration rollback thành công.
-- [ ] Kiểm tra trên MySQL.
+- [x] Migration tạo bảng `sub_plans` thành công trên MySQL 8.0.46.
+- [x] Primary Key hoạt động.
+- [ ] Kiểm tra đồng bộ kiểu khóa ngoại cho `sub_plan_versions.plan_id` (chưa thực hiện).
+- [x] UNIQUE constraint `sub_plans_code_unique` hoạt động.
+- [x] Giá trị `status` lưu dạng chuỗi (`VARCHAR(30)`), không dùng DB `ENUM`.
+- [x] Các index `sub_plans_status_idx`, `sub_plans_active_ver_idx`, `sub_plans_created_by_idx` hoạt động và tên dưới 64 ký tự.
+- [x] Migration rollback thành công (cả hai migration).
+- [x] Kiểm tra trên MySQL 8.0.46.
 - [ ] Kiểm tra trên PostgreSQL.
 - [ ] Kiểm tra trên SQL Server (nếu nằm trong phạm vi DBMS mục tiêu).
-
 ---
 
 ## 9. Acceptance Criteria
@@ -531,11 +531,11 @@ Yêu cầu:
 - [x] Dùng đúng bộ permission `subscriptions.plans.*`.
 
 ### Testing
-- [ ] Migration & rollback test thực tế.
-- [ ] Validation & race-condition `code` test.
-- [ ] API & Authorization test (`403` / `404`).
-- [ ] Multi-DBMS test thực tế.
-
+- [x] Migration & rollback test thực tế trên MySQL 8.0.46.
+- [x] Validation cơ bản và xử lý mã `code` trùng (409 Conflict).
+- [ ] Race-condition `code` test bằng các request đồng thời.
+- [x] API & Authorization test các ca đã thực hiện.
+- [ ] Multi-DBMS test trên PostgreSQL và SQL Server.
 ---
 
 ## 10. Implementation Status
@@ -544,9 +544,12 @@ Yêu cầu:
 |---|---|
 | Database Design (`sub_plans`) | Hoàn tất |
 | Migration Design | Hoàn tất |
-| Multi-DBMS Design | Hoàn tất (chờ kiểm thử thực tế) |
+| Multi-DBMS Design | Hoàn tất (chờ kiểm thử trên DBMS khác) |
 | Validation Design | Hoàn tất |
 | Plan API Design | Hoàn tất |
 | API Contract | Hoàn tất |
-| Authentication & Authorization Design (`subscriptions.plans.*`) | Hoàn tất (chờ kiểm thử thực tế) |
-| Migration / API / Multi-DBMS Test | Chưa thực hiện |
+| Authentication & Authorization Design | Hoàn tất |
+| Migration UP/DOWN Test trên MySQL 8.0.46 | Hoàn tất |
+| API & Authorization Test | Hoàn tất các ca đã xác định |
+| Race-condition Test | Chưa thực hiện |
+| PostgreSQL / SQL Server Test | Chưa thực hiện |
