@@ -1,0 +1,4 @@
+Sprint,Task ID,Assignee,Status,Progress,Done evidence,Remaining work,Blocker,Updated date
+Sprint 1 - G0,DSC-W1-T01,Nguyễn Minh Chung (Leader),Planned,0%,,G0 review; ERD review; Docker evidence; weekly report,,
+Sprint 1 - G0,DSC-W1-T02,Nguyễn Mai Nam Hải,Planned,0%,,MF-01 schema/API/ACL/test review and PR,,
+Sprint 1 - G0,DSC-W1-T03,Phan Đình Phát,Planned,0%,,MF-02 schema/API/idempotency/test review and PR,,

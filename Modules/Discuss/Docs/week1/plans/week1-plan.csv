@@ -1,0 +1,4 @@
+Sprint,Task ID,Assignee,Branch riêng,Mục tiêu / Nội dung công việc,Start date,Due date,Status,Progress,Ghi chú
+Sprint 1 - G0,DSC-W1-T01,Nguyễn Minh Chung (Leader),docs/discuss-mf-week1,"Ghi nhận quyết định G0; review ERD/hợp đồng; xác minh Docker; tổng hợp báo cáo tuần",2026-12-21,2026-12-27,Planned,0%,"Mỗi tiêu chí chỉ tính xong khi có bằng chứng được nhóm review"
+Sprint 1 - G0,DSC-W1-T02,Nguyễn Mai Nam Hải,docs/discuss-mf01,"Hoàn thiện thiết kế Channel/Member, API, ACL và test cho DSC-MF-01",2026-12-21,2026-12-27,Planned,0%,"Bản nháp MF01_CHANNELS.md đã có; cần owner review và PR"
+Sprint 1 - G0,DSC-W1-T03,Phan Đình Phát,docs/discuss-mf02,"Hoàn thiện thiết kế Message/Reply, idempotency, version và test cho DSC-MF-02",2026-12-21,2026-12-27,Planned,0%,"Bản nháp MF02_MESSAGES.md đã có; cần owner review và PR"
