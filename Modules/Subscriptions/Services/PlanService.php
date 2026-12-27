@@ -1,14 +1,21 @@
 <?php
 
-namespace Modules\Subscriptions\Services;
+namespace Modules\\Subscriptions\\Services;
 
-use Illuminate\Database\QueryException;
-use Modules\Subscriptions\Enums\PlanStatus;
-use Modules\Subscriptions\Exceptions\PlanCodeConflictException;
-use Modules\Subscriptions\Models\Plan;
+use Illuminate\\Database\\QueryException;
+use Illuminate\\Contracts\\Pagination\\LengthAwarePaginator;
+use Modules\\Subscriptions\\Enums\\PlanStatus;
+use Modules\\Subscriptions\\Exceptions\\PlanCodeConflictException;
+use Modules\\Subscriptions\\Models\\Plan;
+use Modules\\Subscriptions\\Repositories\\PlanRepository;
 
 class PlanService
 {
+    public function __construct(
+        private readonly PlanRepository $plans
+    ) {
+    }
+
     /**
      * @param array{code: string, name: string, description?: string|null} $data
      */
@@ -16,25 +23,23 @@ class PlanService
     {
         $code = strtoupper(trim($data['code']));
 
-        if (Plan::query()->where('code', $code)->exists()) {
+        if ($this->plans->existsByCode($code)) {
             throw new PlanCodeConflictException();
         }
-
-        $plan = new Plan();
-        $plan->code = $code;
-        $plan->name = trim($data['name']);
 
         $description = isset($data['description'])
             ? trim($data['description'])
             : null;
 
-        $plan->description = $description === '' ? null : $description;
-        $plan->status = PlanStatus::Draft;
-        $plan->revision = 1;
-        $plan->created_by = $createdBy;
-
         try {
-            $plan->save();
+            return $this->plans->create([
+                'code' => $code,
+                'name' => trim($data['name']),
+                'description' => $description === '' ? null : $description,
+                'status' => PlanStatus::Draft,
+                'revision' => 1,
+                'created_by' => $createdBy,
+            ]);
         } catch (QueryException $exception) {
             if ($this->isCodeUniqueViolation($exception)) {
                 throw new PlanCodeConflictException();
@@ -42,8 +47,19 @@ class PlanService
 
             throw $exception;
         }
+    }
 
-        return $plan->refresh();
+    /**
+     * @param array{q?: string|null, status?: string|null, sort?: string, direction?: string, per_page?: int} $filters
+     */
+    public function paginate(array $filters): LengthAwarePaginator
+    {
+        return $this->plans->paginate($filters);
+    }
+
+    public function findOrFail(int $id): Plan
+    {
+        return $this->plans->findOrFail($id);
     }
 
     private function isCodeUniqueViolation(QueryException $exception): bool
