@@ -48,7 +48,7 @@ Dẫn theo [danh mục nguồn của dự án](../../REFERENCE_SOURCES.md) và m
 
 ## 4. Quyết định từ phỏng vấn và phần cần xác nhận
 
-Các lựa chọn của nhóm dưới đây làm căn cứ thiết kế. Với các chính sách cần xác nhận theo mục 9 và 11, nhóm trình thầy trước khi áp dụng làm quy tắc bắt buộc.
+Các lựa chọn của nhóm dưới đây làm căn cứ thiết kế. Với các chính sách cần xác nhận theo mục 9 và 11, nhóm trình thầy trước khi áp dụng làm quy tắc bắt buộc. file phỏng vấn thành viên nhóm: https://docs.google.com/document/d/1ZdqyTSZEmmOqE51T2qElc44FX9ejJY9pexfgEc_L9yY/edit?usp=drive_link
 
 | Câu | Nhóm chọn | Cách xử lý trong thiết kế |
 | --- | --- | --- |
