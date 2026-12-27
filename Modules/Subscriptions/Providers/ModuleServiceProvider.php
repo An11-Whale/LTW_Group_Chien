@@ -9,7 +9,7 @@ class ModuleServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+         $this->mergeConfigFrom(__DIR__.'/../Config/options.php', 'subscriptions_options');
     }
 
     public function boot(): void
