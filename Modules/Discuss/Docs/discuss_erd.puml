@@ -1,0 +1,93 @@
+@startuml
+title Discuss — ERD khái niệm DSC-MF-01..05
+hide methods
+hide stereotypes
+
+entity "Người dùng (Core)" as user
+
+entity "Kênh/Hội thoại" as channel {
+  Tên
+  Loại
+  Chủ kênh
+  Thành viên
+  Mục đích
+  Privacy / trạng thái lưu trữ
+}
+
+entity "Membership (khái niệm)" as membership {
+  Thành viên
+  Thay đổi vai trò
+}
+
+entity "Tin nhắn" as message {
+  Tác giả
+  Nội dung
+  Thời điểm
+  Luồng trả lời
+  Phiên bản
+}
+
+entity "Tham chiếu file (khái niệm)" as attachment {
+  Tài liệu / phiên bản nguồn
+  Người chia sẻ
+  Phạm vi kênh
+  Quyền nguồn
+}
+
+entity "Sự kiện nghiệp vụ (khái niệm)" as source_event {
+  Loại sự kiện
+  Hồ sơ / tin nguồn
+}
+
+entity "Thông báo (khái niệm)" as notification {
+  Sự kiện nguồn
+  Phạm vi người nhận
+  Trạng thái đã xem / tắt nhắc
+}
+
+user ||--o{ channel : owns
+channel ||--o{ membership : has
+user ||--o{ membership : participates
+channel ||--o{ message : contains
+user ||--o{ message : authors
+message o|--o{ message : reply/thread
+message }o--o{ attachment : references
+source_event ||--o{ notification : produces
+user ||--o{ notification : receives
+
+note right of channel
+  Information and lifecycle come from
+  Discuss REQUIREMENTS.md sections 4-6.
+  Privacy and access details follow
+  G0 / DSC-RQ-CORE-01.
+  Search visibility and archive state follow
+  DSC-MF-05 / DSC-RQ-CORE-05; archive keeps
+  permitted history and blocks new messages.
+end note
+
+note bottom of message
+  Author, content, timestamp, reply/thread,
+  and version are required by section 4
+  and DSC-RQ-CORE-02.
+end note
+
+note right of attachment
+  File reference, version, sender and channel
+  scope follow DSC-MF-03 / RQ-CORE-03.
+  Link presence does not grant source access.
+end note
+
+note right of notification
+  Mention/profile-update event and recipient
+  scope follow DSC-MF-04 / RQ-CORE-04.
+  Preview must respect current access.
+end note
+
+note bottom
+  Conceptual ERD only. Table/column names,
+  data types, keys, constraints, API routes,
+  and response codes are not specified here.
+  Any implementation proposal must be traced
+  to requirements and reviewed by the group.
+end note
+@enduml

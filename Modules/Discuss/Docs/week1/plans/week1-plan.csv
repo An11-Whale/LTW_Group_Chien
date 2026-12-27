@@ -1,0 +1,4 @@
+Sprint,Task ID,Assignee,Branch riêng,Mục tiêu / Nội dung công việc,Start date,Due date,Status,Progress,Ghi chú
+Sprint 1 - G0,DSC-W1-T01,Nguyễn Minh Chung (Leader),docs/discuss-mf-week1,"Rà G0/quyền dữ liệu; review ERD và MF-05; xác minh Docker; tích hợp và báo cáo",2026-12-21,2026-12-27,Planned,0%,"OPEN được giữ OPEN; mỗi tiêu chí chỉ tính xong khi có bằng chứng được nhóm review"
+Sprint 1 - G0,DSC-W1-T02,Mai Nguyễn Nam Hải,docs/discuss-mf01-mf02,"Đối chiếu MF-01/02; chuẩn bị thiết kế có truy vết; lập kế hoạch nguồn/manifest/nhãn AI-01",2026-12-21,2026-12-27,Planned,0%,"Thiết kế là đề xuất nhóm; không thu thập dữ liệu thật khi chưa xác nhận quyền"
+Sprint 1 - G0,DSC-W1-T03,Phan Đình Phát,docs/discuss-mf03-mf04,"Đối chiếu MF-03/04; chuẩn bị thiết kế có truy vết; lập kế hoạch nguồn/manifest/nhãn AI-02",2026-12-21,2026-12-27,Planned,0%,"Thiết kế là đề xuất nhóm; không thu thập dữ liệu thật khi chưa xác nhận quyền"
