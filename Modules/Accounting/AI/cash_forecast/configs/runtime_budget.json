@@ -1,0 +1,23 @@
+{
+  "task_code": "ACC-AI-02",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "python_minimum": "3.11",
+  "execution_environment": "LOCAL_CPU_OR_DOCKER",
+  "gpu_required": false,
+  "train_fold_seconds_exclusive_limit": 300,
+  "inference_seconds_exclusive_limit": 2,
+  "queue": "Laravel Queue",
+  "measure_training_per_fold_and_seed": true,
+  "measure_total_search_runtime": true,
+  "measure_queue_wait_separately": true,
+  "measure_end_to_end_latency": true,
+  "record_cpu_ram_os_dependencies": true,
+  "record_peak_memory": true,
+  "external_inference_api_allowed": false,
+  "offline_acceptance_required": true,
+  "network_trace_required": true,
+  "deny_logs_required": true,
+  "runtime_measured": false,
+  "offline_execution_verified": false,
+  "training_authorized": false
+}

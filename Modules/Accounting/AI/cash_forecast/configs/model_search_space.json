@@ -1,0 +1,68 @@
+{
+  "status": "PROPOSED_NOT_TUNED",
+  "library": "LightGBM",
+  "objective": "quantile",
+  "alpha": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "device_type": "cpu",
+  "search_candidates": {
+    "learning_rate": [
+      0.01,
+      0.03,
+      0.05,
+      0.1
+    ],
+    "num_leaves": [
+      7,
+      15,
+      31
+    ],
+    "max_depth": [
+      3,
+      5,
+      7
+    ],
+    "min_child_samples": [
+      10,
+      20,
+      50
+    ],
+    "n_estimators": [
+      100,
+      300,
+      500
+    ],
+    "reg_alpha": [
+      0,
+      0.1,
+      1
+    ],
+    "reg_lambda": [
+      0,
+      0.1,
+      1
+    ]
+  },
+  "proposed_seeds": [
+    42,
+    102,
+    2026
+  ],
+  "constraints": [
+    "num_leaves <= 2 ** max_depth",
+    "Fit preprocessing on training data only",
+    "Tune using validation folds only",
+    "Use no final test scores for model selection",
+    "Use comparable origins across methods"
+  ],
+  "search_strategy": "BOUNDED_SEARCH_PROPOSED",
+  "trial_budget_approved": false,
+  "early_stopping_policy_approved": false,
+  "cpu_benchmark_completed": false,
+  "best_parameters": null,
+  "tuning_executed": false,
+  "training_authorized": false
+}

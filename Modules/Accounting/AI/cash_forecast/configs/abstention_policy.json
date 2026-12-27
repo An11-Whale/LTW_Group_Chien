@@ -1,0 +1,29 @@
+{
+  "task_code": "ACC-AI-02",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "minimum_history_weeks_proposed": 12,
+  "minimum_history_approved": false,
+  "maximum_missing_ratio": null,
+  "maximum_missing_ratio_approved": false,
+  "missing_money_is_zero": false,
+  "required_point_in_time_evidence": true,
+  "reason_codes": [
+    "insufficient_history",
+    "incomplete_history",
+    "missing_required_features",
+    "unverified_snapshot",
+    "unsupported_currency",
+    "unverified_opening_balance",
+    "invalid_prediction"
+  ],
+  "reason_code_contract_review_required": true,
+  "invalid_request_policy": "VALIDATION_REJECT",
+  "unauthorized_request_policy": "ACCESS_DENIED",
+  "technical_failure_policy": "NO_FABRICATED_FORECAST",
+  "abstained_forecasts": [],
+  "external_api_fallback_allowed": false,
+  "report_abstention_rate": true,
+  "threshold_tuning_scope": "TRAIN_VALIDATION_ONLY",
+  "implementation_verified": false,
+  "training_authorized": false
+}

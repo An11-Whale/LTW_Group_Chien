@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACC-AI-02 Output Contract - Draft",
+  "description": "Proposed and abstained response design.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "proposed",
+        "abstained"
+      ]
+    },
+    "task_code": {
+      "const": "ACC-AI-02"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checkpoint_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "cutoff_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "entity_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "abstain_reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "forecasts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "horizon_weeks": {
+            "enum": [
+              4,
+              8,
+              12
+            ]
+          },
+          "inflow": {
+            "type": "object",
+            "properties": {
+              "p10": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p50": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p90": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              }
+            },
+            "required": [
+              "p10",
+              "p50",
+              "p90"
+            ],
+            "additionalProperties": false
+          },
+          "outflow": {
+            "type": "object",
+            "properties": {
+              "p10": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p50": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p90": {
+                "type": "string",
+                "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+              }
+            },
+            "required": [
+              "p10",
+              "p50",
+              "p90"
+            ],
+            "additionalProperties": false
+          },
+          "ending_balance": {
+            "type": "object",
+            "properties": {
+              "p10": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p50": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+              },
+              "p90": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+              }
+            },
+            "required": [
+              "p10",
+              "p50",
+              "p90"
+            ],
+            "additionalProperties": false
+          },
+          "planned_net_from_due_dates": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+          }
+        },
+        "required": [
+          "horizon_weeks",
+          "inflow",
+          "outflow",
+          "ending_balance",
+          "planned_net_from_due_dates"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidence_summary": {
+      "type": "object",
+      "properties": {
+        "history_weeks_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open_ar_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open_ap_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "data_completeness_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "history_weeks_used",
+        "open_ar_count",
+        "open_ap_count",
+        "data_completeness_ratio"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "status",
+    "task_code",
+    "model_version",
+    "checkpoint_sha256",
+    "schema_version",
+    "cutoff_date",
+    "entity_id",
+    "currency",
+    "abstain_reason",
+    "forecasts",
+    "warnings",
+    "evidence_summary"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "proposed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkpoint_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "abstain_reason": {
+            "type": "null"
+          },
+          "forecasts": {
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "properties": {
+                  "horizon_weeks": {
+                    "const": 4
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "horizon_weeks": {
+                    "const": 8
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "horizon_weeks": {
+                    "const": 12
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "abstain_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "forecasts": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "task_code": "ACC-AI-02",
+  "design_version": "0.1",
+  "design_status": "DRAFT_REVIEW_REQUIRED",
+  "week_definition": "MONDAY_SUNDAY",
+  "origin_definition": "End of last complete history week t",
+  "first_target_week": "t+1",
+  "lag_definition": "lag k uses calendar week t+1-k",
+  "lag_weeks": [
+    1,
+    2,
+    4,
+    8,
+    13,
+    26,
+    52
+  ],
+  "rolling_windows": [
+    4,
+    8,
+    13,
+    26
+  ],
+  "rolling_statistics": [
+    "mean",
+    "std",
+    "median",
+    "min",
+    "max",
+    "zero_ratio"
+  ],
+  "target_columns": [
+    "inflow_actual",
+    "outflow_actual"
+  ],
+  "forecast_horizons": [
+    4,
+    8,
+    12
+  ],
+  "internal_due_schedule_weeks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "rolling_std_ddof": 0,
+  "rolling_missing_policy": "STRICT_COMPLETE_WINDOW_PROVISIONAL",
+  "boundary_week_policy": "EXCLUDE_FROM_PILOT_FEATURE_AVAILABILITY",
+  "zero_is_missing": false,
+  "missing_is_zero": false,
+  "feature_count": 110,
+  "feature_approved": false,
+  "historical_ar_ap_available": false,
+  "ending_balance_target_approved": false,
+  "cross_dataset_merge_performed": false,
+  "fit_transform_performed": false,
+  "feature_matrix_generated": false,
+  "g0_status": "PENDING",
+  "g1_status": "PENDING",
+  "training_authorized": false
+}

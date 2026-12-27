@@ -1,0 +1,118 @@
+{
+  "request_id": "FIXTURE-ONLY-REQUEST-001",
+  "idempotency_key": "FIXTURE-ONLY-KEY-001",
+  "entity_id": 1,
+  "currency": "VND",
+  "cutoff_date": "2026-12-27",
+  "period_snapshot_version": 3,
+  "opening_cash_balance": "10000.00",
+  "horizons_weeks": [
+    4,
+    8,
+    12
+  ],
+  "weekly_history": [
+    {
+      "week_start": "2026-10-05",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-10-12",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-10-19",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-10-26",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-11-02",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-11-09",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-11-16",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-11-23",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-11-30",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-12-07",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-12-14",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    },
+    {
+      "week_start": "2026-12-21",
+      "inflow_actual": "1000.00",
+      "outflow_actual": "800.00",
+      "is_holiday_week": false,
+      "is_period_change": false
+    }
+  ],
+  "open_invoices_as_of_cutoff": [
+    {
+      "invoice_ref": "FIXTURE-AR-001",
+      "direction": "receivable",
+      "due_date": "2027-01-10",
+      "open_amount": "150.00",
+      "is_partial_paid": true,
+      "created_at": "2026-12-10T09:15:00+07:00"
+    },
+    {
+      "invoice_ref": "FIXTURE-AP-001",
+      "direction": "payable",
+      "due_date": "2027-01-12",
+      "open_amount": "40.00",
+      "is_partial_paid": false,
+      "created_at": "2026-12-11T09:15:00+07:00"
+    }
+  ]
+}

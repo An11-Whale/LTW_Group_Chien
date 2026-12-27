@@ -1,0 +1,3 @@
+City of Urbana, Illinois, Open Expenditures
+https://illinois-edp.data.socrata.com/d/p34w-i7rn
+Published as public domain. Most recent rows fetched 2026-12-08; payments of the last 30 days of the file, invoices open in that window.

@@ -1,0 +1,96 @@
+{
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "methods": {
+    "B1": {
+      "name": "Seasonal Naive",
+      "family": "BASELINE",
+      "target": "INFLOW_OUTFLOW",
+      "ar_ap_required": false,
+      "feature_count": null,
+      "seasonal_period_weeks": 52,
+      "fallback_period_weeks": 4,
+      "fallback_strategy": "RECURSIVE_SEASONAL_REPEAT",
+      "fallback_requires_observed_history": true,
+      "missing_history_policy": "ABSTAIN_NO_ZERO_FILL",
+      "interval_method": "TRAIN_OR_VALIDATION_RESIDUAL_METHOD_PENDING",
+      "status": "POTENTIAL_NOT_EVALUATED",
+      "blocker": "Exact seasonal reference availability not audited"
+    },
+    "B2": {
+      "name": "AR/AP Due Schedule",
+      "family": "BASELINE",
+      "target": "INFLOW_OUTFLOW",
+      "ar_ap_required": true,
+      "feature_count": null,
+      "collection_ratio_scope": "PAST_KNOWN_SETTLEMENTS_ONLY",
+      "recurring_expense_window_weeks": 4,
+      "prevent_ap_double_counting": true,
+      "interval_method": "PENDING_DESIGN",
+      "status": "BLOCKED_HISTORICAL_AR_AP",
+      "blocker": "Historical open AR/AP and settlement data missing"
+    },
+    "MAIN": {
+      "name": "LightGBM Quantile Regression",
+      "family": "MAIN",
+      "target": "INFLOW_OUTFLOW",
+      "ar_ap_required": true,
+      "feature_count": 110,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "status": "BLOCKED_FULL_MODEL",
+      "blocker": "Required AR/AP and approved balance inputs missing"
+    },
+    "ABL1": {
+      "name": "Remove AR/AP",
+      "family": "ABLATION",
+      "target": "INFLOW_OUTFLOW",
+      "ar_ap_required": false,
+      "feature_count": 75,
+      "removed_feature_groups": [
+        "AR_AP_DUE",
+        "AR_AP_AGING",
+        "AR_AP_BEHAVIOR"
+      ],
+      "removed_feature_count": 35,
+      "reference_method": "MAIN",
+      "status": "BLOCKED_VALID_COMPARISON",
+      "blocker": "Full MAIN unavailable; AR/AP contribution unmeasurable"
+    },
+    "ABL2": {
+      "name": "Direct Net Quantile Forecast",
+      "family": "ABLATION",
+      "target": "NET_CASHFLOW",
+      "ar_ap_required": true,
+      "feature_count": 110,
+      "reference_method": "MAIN",
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "status": "BLOCKED_VALID_COMPARISON",
+      "blocker": "Comparable MAIN feature set and net distribution missing"
+    }
+  },
+  "comparison_rules": {
+    "same_dataset_version": true,
+    "same_candidate_accounts": true,
+    "same_fold_boundaries": true,
+    "same_evaluation_origins": true,
+    "same_target_definition": true,
+    "same_tuning_budget_where_applicable": true,
+    "same_seed_policy_where_applicable": true,
+    "report_method_specific_abstention": true,
+    "report_common_origin_coverage": true,
+    "allow_cross_dataset_merge": false,
+    "allow_synthetic_ar_ap": false,
+    "allow_test_driven_reselection": false
+  },
+  "b1_eligibility_audited": false,
+  "baseline_scores_available": false,
+  "ablation_scores_available": false,
+  "training_authorized": false
+}

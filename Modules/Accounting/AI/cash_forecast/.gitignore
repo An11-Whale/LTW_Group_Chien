@@ -1,0 +1,58 @@
+# ACC-AI-02 - Cash Flow Forecasting
+# TV5 - Accounting
+
+# 1. Python virtual environment
+.venv/
+venv/
+env/
+
+# 2. Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 3. Raw datasets
+data/raw/*
+!data/raw/.gitkeep
+
+# 4. Processed datasets
+data/processed/*
+!data/processed/.gitkeep
+
+# 5. Train, validation and test datasets
+data/splits/*
+!data/splits/.gitkeep
+
+# 6. Models and checkpoints
+artifacts/*
+!artifacts/.gitkeep
+
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# 7. Temporary files
+*.log
+*.tmp
+*.bak
+
+# 8. Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 9. Operating system files
+.DS_Store
+Thumbs.db
+
+# 10. Local editor settings
+.vscode/
+.idea/

@@ -1,0 +1,21 @@
+{
+  "status": "abstained",
+  "task_code": "ACC-AI-02",
+  "model_version": null,
+  "checkpoint_sha256": null,
+  "schema_version": "1.0",
+  "cutoff_date": "2026-12-27",
+  "entity_id": 1,
+  "currency": "VND",
+  "abstain_reason": "insufficient_history",
+  "forecasts": [],
+  "warnings": [
+    "SYNTHETIC CONTRACT FIXTURE ONLY - NOT A MODEL PREDICTION"
+  ],
+  "evidence_summary": {
+    "history_weeks_used": 4,
+    "open_ar_count": 1,
+    "open_ap_count": 1,
+    "data_completeness_ratio": 1.0
+  }
+}

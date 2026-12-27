@@ -1,0 +1,79 @@
+{
+  "status": "proposed",
+  "task_code": "ACC-AI-02",
+  "model_version": "FIXTURE-ONLY-NOT-A-TRAINED-MODEL",
+  "checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "schema_version": "1.0",
+  "cutoff_date": "2026-12-27",
+  "entity_id": 1,
+  "currency": "VND",
+  "abstain_reason": null,
+  "forecasts": [
+    {
+      "horizon_weeks": 4,
+      "inflow": {
+        "p10": "3600.00",
+        "p50": "4000.00",
+        "p90": "4400.00"
+      },
+      "outflow": {
+        "p10": "2800.00",
+        "p50": "3200.00",
+        "p90": "3600.00"
+      },
+      "ending_balance": {
+        "p10": "10000.00",
+        "p50": "10800.00",
+        "p90": "11600.00"
+      },
+      "planned_net_from_due_dates": "110.00"
+    },
+    {
+      "horizon_weeks": 8,
+      "inflow": {
+        "p10": "7200.00",
+        "p50": "8000.00",
+        "p90": "8800.00"
+      },
+      "outflow": {
+        "p10": "5600.00",
+        "p50": "6400.00",
+        "p90": "7200.00"
+      },
+      "ending_balance": {
+        "p10": "10000.00",
+        "p50": "11600.00",
+        "p90": "13200.00"
+      },
+      "planned_net_from_due_dates": "110.00"
+    },
+    {
+      "horizon_weeks": 12,
+      "inflow": {
+        "p10": "10800.00",
+        "p50": "12000.00",
+        "p90": "13200.00"
+      },
+      "outflow": {
+        "p10": "8400.00",
+        "p50": "9600.00",
+        "p90": "10800.00"
+      },
+      "ending_balance": {
+        "p10": "10000.00",
+        "p50": "12400.00",
+        "p90": "14800.00"
+      },
+      "planned_net_from_due_dates": "110.00"
+    }
+  ],
+  "warnings": [
+    "SYNTHETIC CONTRACT FIXTURE ONLY - NOT A MODEL PREDICTION"
+  ],
+  "evidence_summary": {
+    "history_weeks_used": 12,
+    "open_ar_count": 1,
+    "open_ap_count": 1,
+    "data_completeness_ratio": 1.0
+  }
+}

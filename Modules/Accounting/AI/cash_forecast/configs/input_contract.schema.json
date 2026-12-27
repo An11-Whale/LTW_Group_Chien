@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACC-AI-02 Input Contract - Draft",
+  "description": "Proposed contract pending G0 and integration review.",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "cutoff_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_snapshot_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "opening_cash_balance": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+    },
+    "horizons_weeks": {
+      "const": [
+        4,
+        8,
+        12
+      ]
+    },
+    "weekly_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "inflow_actual": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+          },
+          "outflow_actual": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+          },
+          "is_holiday_week": {
+            "type": "boolean"
+          },
+          "is_period_change": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "week_start",
+          "inflow_actual",
+          "outflow_actual",
+          "is_holiday_week",
+          "is_period_change"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "open_invoices_as_of_cutoff": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "invoice_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "direction": {
+            "enum": [
+              "receivable",
+              "payable"
+            ]
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "open_amount": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+          },
+          "is_partial_paid": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "invoice_ref",
+          "direction",
+          "due_date",
+          "open_amount",
+          "is_partial_paid",
+          "created_at"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "request_id",
+    "idempotency_key",
+    "entity_id",
+    "currency",
+    "cutoff_date",
+    "period_snapshot_version",
+    "opening_cash_balance",
+    "horizons_weeks",
+    "weekly_history",
+    "open_invoices_as_of_cutoff"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,1964 @@
+{
+    "manifest_version": "0.2",
+    "schema_version": "0.1",
+    "module": "Accounting",
+    "task_id": "ACC-AI-01",
+    "main_flow": "ACC-MF-06",
+    "acceptance_criteria": "ACC-AC-06",
+    "task_name": "Bank Reconciliation Ranking",
+    "owner": "Member 4",
+    "reporting_period": "Week 1",
+    "created_at_utc": "2026-12-25T15:11:34.542290+00:00",
+    "status": "DRAFT_PENDING_G0",
+    "environment": {
+        "python_version": "3.13.5",
+        "pandas_version": "3.1.2",
+        "operating_system": "Windows"
+    },
+    "storage_policy": {
+        "raw_data_outside_repository": true,
+        "processed_data_outside_repository": true,
+        "split_ids_outside_repository": true,
+        "checksum_algorithm": "SHA-256",
+        "candidate_pools_outside_repository": true,
+        "label_audits_outside_repository": true,
+        "supplementary_evidence_outside_repository": true,
+        "inventory_policy": "EXPLICIT_ALLOWLIST"
+    },
+    "sources": [
+        {
+            "name": "BenchRec",
+            "role": "primary",
+            "version": "Cash v1.0",
+            "url": "https://www.kaggle.com/datasets/benchmarkteam/benchrec-real-world-cash-reconciliation-dataset",
+            "license_under_review": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "license_verified": false,
+            "download_date": null,
+            "observation_period": null,
+            "business_role_mapping_verified": false,
+            "official_split_status": "NOT_CREATED",
+            "files": [
+                {
+                    "path": "BenchRec/raw/BenchRec_cash_v1.0_train.csv",
+                    "stage": "raw",
+                    "size_bytes": 78765900,
+                    "sha256": "a7d66dc4a2fcf65abc1047d9f60905dfd248bad9db4c34920c3a9c86e6fadefb",
+                    "rows": 149854
+                },
+                {
+                    "path": "BenchRec/raw/BenchRec_cash_v1.0_eval.csv",
+                    "stage": "raw",
+                    "size_bytes": 25850839,
+                    "sha256": "2b1d2f734420d92c12b563d8f9a281608f9a50a8305369ac41913aa39b508bdf",
+                    "rows": 69171
+                },
+                {
+                    "path": "BenchRec/raw/BenchRec_cash_v1.0_solution.csv",
+                    "stage": "raw",
+                    "size_bytes": 6715938,
+                    "sha256": "1cb0fe95563b2c191fbfafe206e6fb97eb7844a486dbc3a1638c1c7ff2362477",
+                    "rows": 32048
+                },
+                {
+                    "path": "BenchRec/processed/benchrec_train_cleaned.csv",
+                    "stage": "processed",
+                    "size_bytes": 75880335,
+                    "sha256": "9579308c627d2fa143420d5793f72484e7be5b44dccb4c39d3de26885fb03ade",
+                    "rows": 149854
+                },
+                {
+                    "path": "BenchRec/processed/benchrec_eval_cleaned.csv",
+                    "stage": "processed",
+                    "size_bytes": 24489389,
+                    "sha256": "aed6bee83d75ff1e9af8cf7013401465edad38d718f82c0171254e7344b026fd",
+                    "rows": 69171
+                },
+                {
+                    "path": "BenchRec/processed/benchrec_solution_cleaned.csv",
+                    "stage": "processed",
+                    "size_bytes": 7011144,
+                    "sha256": "c5d5b1aed1d03ebbc3e0cf1293d50cbc4046bb8631861e2008ea5fd9a7d38d8f",
+                    "rows": 32048
+                },
+                {
+                    "path": "BenchRec/transformed/benchrec_train_side_a.csv",
+                    "stage": "transformed",
+                    "size_bytes": 26960003,
+                    "sha256": "ca05b37fd520ab3dffd5503df319f269745dc23b05a8cdfe8ba52eb17b455360",
+                    "rows": 80879
+                },
+                {
+                    "path": "BenchRec/transformed/benchrec_train_side_b.csv",
+                    "stage": "transformed",
+                    "size_bytes": 10035903,
+                    "sha256": "0662c11d4ca9cdfac874996ecb47955529fa06bb64694ea6e502c37e29bde85b",
+                    "rows": 68975
+                },
+                {
+                    "path": "BenchRec/transformed/benchrec_train_references.csv",
+                    "stage": "transformed",
+                    "size_bytes": 43063649,
+                    "sha256": "4a18800ee6efa25c0bcd10760fa2dbacef8593be4ea87c1585220d34a95aec27",
+                    "rows": 149854
+                },
+                {
+                    "path": "BenchRec/transformed/ground_truth_audit.csv",
+                    "stage": "transformed",
+                    "size_bytes": 5918687,
+                    "sha256": "1aaf19d8a9335519132ce8ceca7da7bf97a5c541ec5821dea6a74d8db5bf75c5",
+                    "rows": 68975
+                },
+                {
+                    "path": "BenchRec/reports/cleaning_report.csv",
+                    "stage": "reports",
+                    "size_bytes": 429,
+                    "sha256": "ec27d373b75d07ad31fd0638181faeef4667c091b832146d463812188b2c94c6",
+                    "rows": 3
+                },
+                {
+                    "path": "BenchRec/reports/transformation_missing_report.csv",
+                    "stage": "reports",
+                    "size_bytes": 954,
+                    "sha256": "92b316f9ba23cd6af04047d8016f7bdd0f230d51ce966f9bfa27353c899403c5",
+                    "rows": 30
+                },
+                {
+                    "path": "BenchRec/transformed/decoded_allocation_references.csv",
+                    "stage": "allocation_decoding",
+                    "size_bytes": 11101548,
+                    "sha256": "66db93ebb768406a25b15991ca0a2030169ff8a245145c71178bf064d855c747",
+                    "rows": 68975
+                },
+                {
+                    "path": "BenchRec/reports/allocation_decoding_report.csv",
+                    "stage": "allocation_decoding",
+                    "size_bytes": 592,
+                    "sha256": "2f19f6fcdabdd501f4dce7814d982ca8843e2076c607233f63a3408c293ee361",
+                    "rows": 7
+                },
+                {
+                    "path": "BenchRec/transformed/business_rule_audit.csv",
+                    "stage": "business_rule_audit_v1",
+                    "size_bytes": 10538019,
+                    "sha256": "e2acd86087a5559aa32d9d666a976584bd59022960fd9995b87f308f3b6add88",
+                    "rows": 51897
+                },
+                {
+                    "path": "BenchRec/reports/business_rule_audit_summary.json",
+                    "stage": "business_rule_audit_v1",
+                    "size_bytes": 700,
+                    "sha256": "87ec7d924ae6b37a5b2937b5e9df429603fd28b91665865e993eda72ba3b9545"
+                },
+                {
+                    "path": "BenchRec/reports/amount_diagnostic_report.json",
+                    "stage": "amount_diagnostics",
+                    "size_bytes": 2738,
+                    "sha256": "100223a2b81f654e69176a00d713ec97d679c0c43a17296008b251a0ef599d2d"
+                },
+                {
+                    "path": "BenchRec/transformed/business_rule_audit_v2.csv",
+                    "stage": "business_rule_audit_v2",
+                    "size_bytes": 11675733,
+                    "sha256": "428c05170b1dbca1d896c21e394c77cef27b9725a37e66949778cf5ba1e3feb1",
+                    "rows": 51897
+                },
+                {
+                    "path": "BenchRec/reports/business_rule_audit_v2_summary.json",
+                    "stage": "business_rule_audit_v2",
+                    "size_bytes": 914,
+                    "sha256": "3ec44289b1a8f782c263deb96dacc87072a5ae3be742ebaf44952f12fa50676a"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_contexts.csv",
+                    "stage": "draft_context_preparation",
+                    "size_bytes": 162693,
+                    "sha256": "ff0ebec61d0ad6e7b457008a3fa35e5834298f88e0fbe062bbae7c3622fa3f3b",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_context_references.csv",
+                    "stage": "draft_context_preparation",
+                    "size_bytes": 119730,
+                    "sha256": "5756a0c1fe98cb886efe9e5b3accb282846f9e0a6388635ed0776188f7382ff7",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/context_preparation_summary.json",
+                    "stage": "draft_context_preparation",
+                    "size_bytes": 705,
+                    "sha256": "dfa55b514c4ad3e60851e41a16a55c5d7ebefa490b4eed820c61414556d20eef"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_candidate_pool.csv",
+                    "stage": "candidate_generation_v1",
+                    "size_bytes": 7334952,
+                    "sha256": "ae05b7c3041f61669e45bdc5d305df9eaebf75d3679cd93a8cfd65e3be785d9b",
+                    "rows": 29990
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/candidate_context_statistics.csv",
+                    "stage": "candidate_generation_v1",
+                    "size_bytes": 41862,
+                    "sha256": "1db5eb3c0151b0e4424a677b6105f124670eb98f61c73e2615b78c4b3b0c644d",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/candidate_generation_summary.json",
+                    "stage": "candidate_generation_v1",
+                    "size_bytes": 888,
+                    "sha256": "5ea04aa11237a611b783440f661410205daedd837d439e3e9114c158b770425f"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_candidate_label_audit.csv",
+                    "stage": "candidate_coverage_v1",
+                    "size_bytes": 4344489,
+                    "sha256": "0e803a33b9cfc32926f28bc5fcc458b2bcb1e7f43ebb16ed41fc5cf1b1d1c4bc",
+                    "rows": 29990
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/candidate_reference_coverage.csv",
+                    "stage": "candidate_coverage_v1",
+                    "size_bytes": 65697,
+                    "sha256": "79f1692a325fa75635b6436f13516f75c0aac7d9cf96d701aa7e2a0d40192864",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/candidate_coverage_summary.json",
+                    "stage": "candidate_coverage_v1",
+                    "size_bytes": 1688,
+                    "sha256": "ebb0e89f6188430fd5999c8e84f2a842a62b7bf7dc63c0f038a0189c2c811e4b"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/group_candidate_miss_audit.csv",
+                    "stage": "group_candidate_diagnostics",
+                    "size_bytes": 4835,
+                    "sha256": "7cd1f5454b361db2e102d19a992b6f0aefd644c0414feef8379e08b90c0f3fe8",
+                    "rows": 52
+                },
+                {
+                    "path": "BenchRec/reports/group_candidate_miss_summary.json",
+                    "stage": "group_candidate_diagnostics",
+                    "size_bytes": 475,
+                    "sha256": "0410cafd907a4cd8c347e559bb839220ff6e147aa6110734eba5ba13cfa507c0"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_candidate_pool_v2.csv",
+                    "stage": "candidate_generation_v2",
+                    "size_bytes": 7336855,
+                    "sha256": "68f098c49260fcf1eab3b83648b6b528a86be8ae7b29ed933ee7d71bcf7dd517",
+                    "rows": 30000
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/candidate_context_statistics_v2.csv",
+                    "stage": "candidate_generation_v2",
+                    "size_bytes": 41863,
+                    "sha256": "a3e54c736be3b913530c51c9c3beae059236b908131c161a6fe0e67c0c5a6ff1",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/candidate_generation_v2_summary.json",
+                    "stage": "candidate_generation_v2",
+                    "size_bytes": 965,
+                    "sha256": "65109ff687f1322161bbd46b9e04d01cd4b2d001695b569be2acda9dc39e8dc6"
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/draft_candidate_label_audit_v2.csv",
+                    "stage": "candidate_coverage_v2",
+                    "size_bytes": 4345828,
+                    "sha256": "3e040f8d76ed458ff797ddebfe09006db244a04ee89f6b6b489d58ee5b15f79c",
+                    "rows": 30000
+                },
+                {
+                    "path": "BenchRec/candidate_preparation/candidate_reference_coverage_v2.csv",
+                    "stage": "candidate_coverage_v2",
+                    "size_bytes": 65668,
+                    "sha256": "bb0ac852425a569d7a0bde4b1837a12283d399b2c9e78422a735df97382500a2",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/candidate_coverage_v2_summary.json",
+                    "stage": "candidate_coverage_v2",
+                    "size_bytes": 1691,
+                    "sha256": "e71053c1b1b7d5af929fd2f54545677e980879327add3320b137f5654d69b7a6"
+                },
+                {
+                    "path": "BenchRec/splits/draft_context_component_groups.csv",
+                    "stage": "split_group_feasibility",
+                    "size_bytes": 67987,
+                    "sha256": "16d817ad409357034943586b6dddcf9534d6be3722a82ed4367850ef917c2227",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/reports/split_group_feasibility_summary.json",
+                    "stage": "split_group_feasibility",
+                    "size_bytes": 1588,
+                    "sha256": "ea3180add35e50c77a03b2283ea7bbae11b49b920c3518b8efbb31f5e47552de"
+                },
+                {
+                    "path": "BenchRec/splits/draft_split_assignments.csv",
+                    "stage": "draft_group_split",
+                    "size_bytes": 102609,
+                    "sha256": "740cd1af70617e61c934241993e50869dece21d059beacb283dec1f15c15bf31",
+                    "rows": 1000
+                },
+                {
+                    "path": "BenchRec/splits/draft_candidate_split_assignments.csv",
+                    "stage": "draft_group_split",
+                    "size_bytes": 2744674,
+                    "sha256": "2dcbdca8cc3dcbcb49d56a9c3879dedfbd348be280fe2f116285a04ef6a8f918",
+                    "rows": 30000
+                },
+                {
+                    "path": "BenchRec/splits/split_summary.csv",
+                    "stage": "draft_group_split",
+                    "size_bytes": 342,
+                    "sha256": "ec7a0478ecb41233869ee6142706321cdba7b36b00284c4a35f0d3534e4cc9a1",
+                    "rows": 3
+                },
+                {
+                    "path": "BenchRec/splits/leakage_report.csv",
+                    "stage": "draft_group_split",
+                    "size_bytes": 1149,
+                    "sha256": "c8c2ea21678b4b811e50ca66517a4b352427b0bb5da746c49fff417cd8b7a562",
+                    "rows": 21
+                },
+                {
+                    "path": "BenchRec/splits/split_metadata.json",
+                    "stage": "draft_group_split",
+                    "size_bytes": 3035,
+                    "sha256": "96df0d1b7db72d0d3a773c9a97cda9b2604d38159760bcb05b9367da59c8736b"
+                }
+            ],
+            "draft_split_status": "DRAFT_COMPLETED",
+            "exploratory_contexts": 1000,
+            "exploratory_candidate_objects": 30000
+        },
+        {
+            "name": "MoteML",
+            "role": "supplementary",
+            "version": "Not pinned",
+            "url": "https://huggingface.co/datasets/moteml/match-payment-bench",
+            "declared_license": "public-domain-and-cc-by",
+            "license_verified": false,
+            "source_collection_date": "2026-12-08",
+            "download_date": null,
+            "observation_period": null,
+            "bank_data_origin": "RECONSTRUCTED",
+            "official_split_status": "NOT_CREATED",
+            "files": [
+                {
+                    "path": "MoteML/raw/README.md",
+                    "stage": "source_documentation",
+                    "size_bytes": 4693,
+                    "sha256": "bc56b3bfb22ced2860d37bd17560085d33b6b563b8b0f3843edda4981e9f4120"
+                },
+                {
+                    "path": "MoteML/raw/baton-rouge/payments.csv",
+                    "stage": "raw",
+                    "size_bytes": 106860,
+                    "sha256": "840563429a3a355c5d6acf6a29c6cf32a21c5ee243315d6f3b49e4d197a2ddbb",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/processed/baton-rouge/payments.csv",
+                    "stage": "processed",
+                    "size_bytes": 134387,
+                    "sha256": "fa6950d9ae3627fca3c251182fdb4d6cca6a51ed4b1c42f6211e8866d6e08c38",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/raw/baton-rouge/payments_bank.csv",
+                    "stage": "raw",
+                    "size_bytes": 113819,
+                    "sha256": "9fbadac7fc38b1b5b19c41859ef4bb33062ef380f497b7846d361d76283cbf81",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/processed/baton-rouge/payments_bank.csv",
+                    "stage": "processed",
+                    "size_bytes": 141346,
+                    "sha256": "40b93d460aae282db32a0cca30ed0b94a110d47d410be2cf2daac9af408664de",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/raw/baton-rouge/open_invoices.csv",
+                    "stage": "raw",
+                    "size_bytes": 271343,
+                    "sha256": "8190c7d8131f75f3ff4007484683f00693947b1a9e2c5a6e8be1472828c14798",
+                    "rows": 5165
+                },
+                {
+                    "path": "MoteML/processed/baton-rouge/open_invoices.csv",
+                    "stage": "processed",
+                    "size_bytes": 338507,
+                    "sha256": "d79de2c9918ff1915f58e462e110abb4919841b4a9f5667ae32e47eba936d5a6",
+                    "rows": 5165
+                },
+                {
+                    "path": "MoteML/raw/baton-rouge/answer_key.csv",
+                    "stage": "raw",
+                    "size_bytes": 124888,
+                    "sha256": "2c140a28df242b7512aea403b9880417ece69f90dde93fb94e15309bd7500fa1",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/processed/baton-rouge/answer_key.csv",
+                    "stage": "processed",
+                    "size_bytes": 152415,
+                    "sha256": "62b338268ea4e968490dcaa93db320f971c30c55843dd5239901f721dd9739d8",
+                    "rows": 2116
+                },
+                {
+                    "path": "MoteML/raw/baton-rouge/SOURCE.txt",
+                    "stage": "source_documentation",
+                    "size_bytes": 238,
+                    "sha256": "bcdb2ada1e761d69ade2a2efaf8e4123487041f0be404bb4ed8dd910d03ee91e"
+                },
+                {
+                    "path": "MoteML/raw/urbana/payments.csv",
+                    "stage": "raw",
+                    "size_bytes": 18782,
+                    "sha256": "68e2bab16571f73a7562f8bfa88646ccc3576d066280a297fa69e0a3018be4df",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/processed/urbana/payments.csv",
+                    "stage": "processed",
+                    "size_bytes": 23611,
+                    "sha256": "97a7b61e0736bac5fe9762152a8092b10f744d1e553d2120daaf163c516c122f",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/raw/urbana/payments_bank.csv",
+                    "stage": "raw",
+                    "size_bytes": 19712,
+                    "sha256": "87a47a4b33508881f914913daba217ab730d71032a022cd611a9a8a33719c71c",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/processed/urbana/payments_bank.csv",
+                    "stage": "processed",
+                    "size_bytes": 24541,
+                    "sha256": "5249c81c48715d695a7b0ba7cd2d4cc7d69623fe9e5cbb7aa6d147f6a8447944",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/raw/urbana/open_invoices.csv",
+                    "stage": "raw",
+                    "size_bytes": 29452,
+                    "sha256": "fa722f5aed94f5a16e9ae59d7d69304b0d865af58ab630f1d9a05fc658ef3c9b",
+                    "rows": 555
+                },
+                {
+                    "path": "MoteML/processed/urbana/open_invoices.csv",
+                    "stage": "processed",
+                    "size_bytes": 36686,
+                    "sha256": "a6220b7bda497c070bd6ae7a370b949dd4225eabf6a418f90ce8288b10a79d4e",
+                    "rows": 555
+                },
+                {
+                    "path": "MoteML/raw/urbana/answer_key.csv",
+                    "stage": "raw",
+                    "size_bytes": 17279,
+                    "sha256": "8e3db0ce7b21dd3562d9f6f46b3e6b98e5b8f85fc770c8ed355486daa68e7381",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/processed/urbana/answer_key.csv",
+                    "stage": "processed",
+                    "size_bytes": 22108,
+                    "sha256": "8431993f9ddf99974dce6e858cc137110347985c3d210a1e05c66e7f04c816cc",
+                    "rows": 370
+                },
+                {
+                    "path": "MoteML/raw/urbana/SOURCE.txt",
+                    "stage": "source_documentation",
+                    "size_bytes": 231,
+                    "sha256": "7ee877f82c983b55a14913da016f7ae0fb6f22cdd766e2595759208bb239a212"
+                },
+                {
+                    "path": "MoteML/transformed/bank_transactions.csv",
+                    "stage": "transformed",
+                    "size_bytes": 358600,
+                    "sha256": "97c31ad359b1da6b9ba9ffb3470ce2c0491e15f7c5fcb89e4a8ab48c3740e162",
+                    "rows": 2486
+                },
+                {
+                    "path": "MoteML/transformed/ledger_invoices.csv",
+                    "stage": "transformed",
+                    "size_bytes": 892710,
+                    "sha256": "9081644b32507e8f1b8c2f69665441caab20f14ef591e9038685956da7439cc4",
+                    "rows": 5720
+                },
+                {
+                    "path": "MoteML/transformed/payment_references.csv",
+                    "stage": "transformed",
+                    "size_bytes": 273602,
+                    "sha256": "4da581b7c5bb0f0286c0a2e2d63dcb83b4f19b4f953824ea8ad635f9c516ff8b",
+                    "rows": 2486
+                },
+                {
+                    "path": "MoteML/transformed/matching_references.csv",
+                    "stage": "transformed",
+                    "size_bytes": 801987,
+                    "sha256": "31cc8ce8f1ef0b83ff5e2ca50093aa5fbdc358849ad978cd24bc27508000ba3d",
+                    "rows": 2486
+                },
+                {
+                    "path": "MoteML/transformed/ground_truth_audit.csv",
+                    "stage": "transformed",
+                    "size_bytes": 220121,
+                    "sha256": "aabfb18dcdabeb0ec8a23e22f44fecfecf406b2ce71f2ea1adafdac061d30086",
+                    "rows": 2486
+                },
+                {
+                    "path": "MoteML/reports/cleaning_report.csv",
+                    "stage": "reports",
+                    "size_bytes": 510,
+                    "sha256": "10dc4f16f34696310d7a8b5460976adbefb56a2dba067d4307402ee6d06a213d",
+                    "rows": 8
+                },
+                {
+                    "path": "MoteML/reports/reference_status_report.csv",
+                    "stage": "reports",
+                    "size_bytes": 79,
+                    "sha256": "45599c39b3ae065809c8edcbe080704d2eea03f1517fae4b9396c3aee8a706b8",
+                    "rows": 2
+                },
+                {
+                    "path": "MoteML/reports/transformation_report.csv",
+                    "stage": "reports",
+                    "size_bytes": 156,
+                    "sha256": "ad1e39f9657817e7c823bccf9a4798fac7a886dc703458ad3e268a5cb82e7445",
+                    "rows": 4
+                },
+                {
+                    "path": "MoteML/splits/draft_split_assignments.csv",
+                    "stage": "splits",
+                    "size_bytes": 258510,
+                    "sha256": "0244eba48c5303a3d54c8f10566fc38cbd02cf00dcacb967d379d94335301ade",
+                    "rows": 2485
+                },
+                {
+                    "path": "MoteML/splits/excluded_contexts.csv",
+                    "stage": "splits",
+                    "size_bytes": 118,
+                    "sha256": "fe8ae59c57b6d24fec85b7dab3c218735c89340f4a8df68e7e51621e0b45ea20",
+                    "rows": 1
+                },
+                {
+                    "path": "MoteML/splits/split_summary.csv",
+                    "stage": "splits",
+                    "size_bytes": 145,
+                    "sha256": "9c8eccc0457c51ead3320978186e817976d1bab41da3a14d8726bd69424357ae",
+                    "rows": 3
+                },
+                {
+                    "path": "MoteML/splits/leakage_report.csv",
+                    "stage": "splits",
+                    "size_bytes": 141,
+                    "sha256": "acffcc843a1ab5f6b950b4d54dda4b867adcd00d6941fdd71a4a1d4f67f7508a",
+                    "rows": 3
+                },
+                {
+                    "path": "MoteML/splits/split_metadata.json",
+                    "stage": "splits",
+                    "size_bytes": 733,
+                    "sha256": "f0173f9112d17ca2b22fd780b28bad70244aeb5329f91996b02b2990d72ca46d"
+                }
+            ],
+            "draft_split_status": "DRAFT_COMPLETED",
+            "eligible_draft_contexts": 2485,
+            "candidate_pool_created": false
+        }
+    ],
+    "cleaning_results": {
+        "BenchRec": [
+            {
+                "dataset": "train",
+                "original_rows": 149854,
+                "processed_rows": 149854,
+                "missing_cells": 1661903,
+                "a_only": 80879.0,
+                "b_only": 68975.0,
+                "both": 0.0,
+                "neither": 0.0,
+                "duplicate_rows": 0,
+                "duplicate_ids": 0,
+                "missing_required_rows": 0,
+                "invalid_amounts": 0.0,
+                "invalid_dates": 0.0,
+                "invalid_currency": 0.0,
+                "missing_targets": 1235,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "dataset": "eval",
+                "original_rows": 69171,
+                "processed_rows": 69171,
+                "missing_cells": 1074834,
+                "a_only": 37123.0,
+                "b_only": 32048.0,
+                "both": 0.0,
+                "neither": 0.0,
+                "duplicate_rows": 0,
+                "duplicate_ids": 0,
+                "missing_required_rows": 0,
+                "invalid_amounts": 0.0,
+                "invalid_dates": 0.0,
+                "invalid_currency": 0.0,
+                "missing_targets": 32048,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "dataset": "solution",
+                "original_rows": 32048,
+                "processed_rows": 32048,
+                "missing_cells": 212,
+                "a_only": null,
+                "b_only": null,
+                "both": null,
+                "neither": null,
+                "duplicate_rows": 0,
+                "duplicate_ids": 0,
+                "missing_required_rows": 0,
+                "invalid_amounts": null,
+                "invalid_dates": null,
+                "invalid_currency": null,
+                "missing_targets": 212,
+                "needs_review": 212,
+                "removed_rows": 0
+            }
+        ],
+        "MoteML": [
+            {
+                "region": "baton-rouge",
+                "file": "payments.csv",
+                "original_rows": 2116,
+                "processed_rows": 2116,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "baton-rouge",
+                "file": "payments_bank.csv",
+                "original_rows": 2116,
+                "processed_rows": 2116,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "baton-rouge",
+                "file": "open_invoices.csv",
+                "original_rows": 5165,
+                "processed_rows": 5165,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "baton-rouge",
+                "file": "answer_key.csv",
+                "original_rows": 2116,
+                "processed_rows": 2116,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "urbana",
+                "file": "payments.csv",
+                "original_rows": 370,
+                "processed_rows": 370,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "urbana",
+                "file": "payments_bank.csv",
+                "original_rows": 370,
+                "processed_rows": 370,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "urbana",
+                "file": "open_invoices.csv",
+                "original_rows": 555,
+                "processed_rows": 555,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            },
+            {
+                "region": "urbana",
+                "file": "answer_key.csv",
+                "original_rows": 370,
+                "processed_rows": 370,
+                "missing_cells": 0,
+                "duplicate_rows": 0,
+                "invalid_dates": 0,
+                "invalid_amounts": 0,
+                "needs_review": 0,
+                "removed_rows": 0
+            }
+        ]
+    },
+    "reference_distribution": [
+        {
+            "source": "BenchRec",
+            "reference_status": "EXACT_UNIQUE_REFERENCE",
+            "count": 37678,
+            "percentage": 54.6256
+        },
+        {
+            "source": "BenchRec",
+            "reference_status": "AMBIGUOUS_REFERENCE",
+            "count": 23384,
+            "percentage": 33.9021
+        },
+        {
+            "source": "BenchRec",
+            "reference_status": "POSSIBLE_GROUP_REFERENCE",
+            "count": 6678,
+            "percentage": 9.6818
+        },
+        {
+            "source": "BenchRec",
+            "reference_status": "UNKNOWN_TARGET",
+            "count": 1235,
+            "percentage": 1.7905
+        },
+        {
+            "source": "MoteML",
+            "reference_status": "REFERENCES_PRESENT",
+            "count": 2485,
+            "percentage": 99.9598
+        },
+        {
+            "source": "MoteML",
+            "reference_status": "INCOMPLETE_GROUND_TRUTH",
+            "count": 1,
+            "percentage": 0.0402
+        }
+    ],
+    "verified_label_distribution": {
+        "positive": 0,
+        "negative": 0,
+        "hard_negative": 0,
+        "verified_no_match_contexts": 0,
+        "status": "NOT_VERIFIED",
+        "total": 0,
+        "hard_negative_percent": null
+    },
+    "draft_group_split": {
+        "source": "MoteML",
+        "metadata": {
+            "status": "DRAFT_PENDING_G0",
+            "source": "MoteML",
+            "seed": 42,
+            "target_ratios": {
+                "train": 0.7,
+                "validation": 0.15,
+                "test": 0.15
+            },
+            "grouping": "normalized_payee_across_regions",
+            "eligible_reference_contexts": 2485,
+            "excluded_contexts": 1,
+            "test_contexts": 373,
+            "test_count_at_least_100": true,
+            "checked_overlap_passed": true,
+            "official_training_split": false,
+            "remaining_checks": [
+                "Entity aliases",
+                "Duplicate or paraphrased transactions",
+                "Candidate ledger overlap",
+                "Historical open balances",
+                "Snapshot cutoff",
+                "Ground truth approval",
+                "Source license approval"
+            ]
+        },
+        "distribution": [
+            {
+                "split": "train",
+                "contexts": 1739,
+                "entity_groups": 785,
+                "percentage": 69.98,
+                "target_percentage": 70.0
+            },
+            {
+                "split": "validation",
+                "contexts": 373,
+                "entity_groups": 167,
+                "percentage": 15.01,
+                "target_percentage": 15.0
+            },
+            {
+                "split": "test",
+                "contexts": 373,
+                "entity_groups": 167,
+                "percentage": 15.01,
+                "target_percentage": 15.0
+            }
+        ],
+        "leakage_checks": [
+            {
+                "split_a": "train",
+                "split_b": "validation",
+                "context_overlap": 0,
+                "entity_overlap": 0,
+                "reference_ledger_overlap": 0
+            },
+            {
+                "split_a": "train",
+                "split_b": "test",
+                "context_overlap": 0,
+                "entity_overlap": 0,
+                "reference_ledger_overlap": 0
+            },
+            {
+                "split_a": "validation",
+                "split_b": "test",
+                "context_overlap": 0,
+                "entity_overlap": 0,
+                "reference_ledger_overlap": 0
+            }
+        ],
+        "official_training_split": false,
+        "BenchRec": {
+            "metadata": {
+                "source": "BenchRec",
+                "status": "DRAFT_PENDING_G0",
+                "purpose": "exploratory_split_feasibility",
+                "random_seed": 42,
+                "grouping_method": "strict_connected_components",
+                "target_ratios": {
+                    "draft_train": 0.7,
+                    "draft_validation": 0.15,
+                    "draft_test": 0.15
+                },
+                "total_contexts": 1000,
+                "total_candidates": 30000,
+                "total_components": 547,
+                "split_distribution": [
+                    {
+                        "split": "draft_train",
+                        "contexts": 700,
+                        "context_percent": 70.0,
+                        "strict_components": 384,
+                        "candidate_objects": 21000,
+                        "one_to_one_references": 662,
+                        "one_to_many_references": 38,
+                        "historical_positive_candidates": 663,
+                        "hard_negative_review_candidates": 1386,
+                        "verified_labels": 0
+                    },
+                    {
+                        "split": "draft_validation",
+                        "contexts": 150,
+                        "context_percent": 15.0,
+                        "strict_components": 81,
+                        "candidate_objects": 4500,
+                        "one_to_one_references": 146,
+                        "one_to_many_references": 4,
+                        "historical_positive_candidates": 146,
+                        "hard_negative_review_candidates": 275,
+                        "verified_labels": 0
+                    },
+                    {
+                        "split": "draft_test",
+                        "contexts": 150,
+                        "context_percent": 15.0,
+                        "strict_components": 82,
+                        "candidate_objects": 4500,
+                        "one_to_one_references": 140,
+                        "one_to_many_references": 10,
+                        "historical_positive_candidates": 140,
+                        "hard_negative_review_candidates": 372,
+                        "verified_labels": 0
+                    }
+                ],
+                "leakage_checks": 21,
+                "leakage_checks_passed": true,
+                "total_detected_overlap": 0,
+                "draft_test_contexts": 150,
+                "draft_test_at_least_100": true,
+                "entity_mapping_verified": false,
+                "duplicate_text_audit_completed": false,
+                "official_training_split": false,
+                "official_test_contexts": 0,
+                "official_test_eligible": false,
+                "verified_labels": 0,
+                "input_sha256": {
+                    "components": "16d817ad409357034943586b6dddcf9534d6be3722a82ed4367850ef917c2227",
+                    "contexts": "ff0ebec61d0ad6e7b457008a3fa35e5834298f88e0fbe062bbae7c3622fa3f3b",
+                    "references": "5756a0c1fe98cb886efe9e5b3accb282846f9e0a6388635ed0776188f7382ff7",
+                    "candidates": "68f098c49260fcf1eab3b83648b6b528a86be8ae7b29ed933ee7d71bcf7dd517",
+                    "labels": "3e040f8d76ed458ff797ddebfe09006db244a04ee89f6b6b489d58ee5b15f79c"
+                },
+                "output_sha256": {
+                    "context_assignments": "740cd1af70617e61c934241993e50869dece21d059beacb283dec1f15c15bf31",
+                    "candidate_assignments": "2dcbdca8cc3dcbcb49d56a9c3879dedfbd348be280fe2f116285a04ef6a8f918",
+                    "split_summary": "ec7a0478ecb41233869ee6142706321cdba7b36b00284c4a35f0d3534e4cc9a1",
+                    "leakage_report": "c8c2ea21678b4b811e50ca66517a4b352427b0bb5da746c49fff417cd8b7a562"
+                }
+            },
+            "distribution": [
+                {
+                    "split": "draft_train",
+                    "contexts": 700,
+                    "context_percent": 70.0,
+                    "strict_components": 384,
+                    "candidate_objects": 21000,
+                    "one_to_one_references": 662,
+                    "one_to_many_references": 38,
+                    "historical_positive_candidates": 663,
+                    "hard_negative_review_candidates": 1386,
+                    "verified_labels": 0
+                },
+                {
+                    "split": "draft_validation",
+                    "contexts": 150,
+                    "context_percent": 15.0,
+                    "strict_components": 81,
+                    "candidate_objects": 4500,
+                    "one_to_one_references": 146,
+                    "one_to_many_references": 4,
+                    "historical_positive_candidates": 146,
+                    "hard_negative_review_candidates": 275,
+                    "verified_labels": 0
+                },
+                {
+                    "split": "draft_test",
+                    "contexts": 150,
+                    "context_percent": 15.0,
+                    "strict_components": 82,
+                    "candidate_objects": 4500,
+                    "one_to_one_references": 140,
+                    "one_to_many_references": 10,
+                    "historical_positive_candidates": 140,
+                    "hard_negative_review_candidates": 372,
+                    "verified_labels": 0
+                }
+            ],
+            "leakage_checks": [
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "context_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "strict_component_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "historical_group_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "reference_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "candidate_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "combined_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_validation",
+                    "check_type": "candidate_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "context_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "strict_component_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "historical_group_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "reference_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "candidate_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "combined_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_train",
+                    "split_b": "draft_test",
+                    "check_type": "candidate_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "context_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "strict_component_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "historical_group_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "reference_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "candidate_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "combined_ledger_id",
+                    "overlap_count": 0,
+                    "passed": true
+                },
+                {
+                    "split_a": "draft_validation",
+                    "split_b": "draft_test",
+                    "check_type": "candidate_id",
+                    "overlap_count": 0,
+                    "passed": true
+                }
+            ],
+            "component_feasibility": {
+                "source": "BenchRec",
+                "status": "DRAFT_PENDING_G0",
+                "total_contexts": 1000,
+                "total_candidates": 30000,
+                "unique_reference_ledgers": 1104,
+                "unique_candidate_ledgers": 16863,
+                "shared_reference_ledgers": 0,
+                "shared_candidate_ledgers": 2692,
+                "shared_combined_ledgers": 2704,
+                "reference_group_components": {
+                    "component_count": 1000,
+                    "largest_component": 1,
+                    "largest_component_percent": 0.1,
+                    "single_context_components": 1000,
+                    "multi_context_components": 0,
+                    "largest_10_component_sizes": [
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1,
+                        1
+                    ]
+                },
+                "strict_ledger_components": {
+                    "component_count": 547,
+                    "largest_component": 19,
+                    "largest_component_percent": 1.9,
+                    "single_context_components": 331,
+                    "multi_context_components": 216,
+                    "largest_10_component_sizes": [
+                        19,
+                        11,
+                        11,
+                        10,
+                        9,
+                        8,
+                        8,
+                        8,
+                        8,
+                        7
+                    ]
+                },
+                "largest_component_exceeds_train_target": false,
+                "remaining_contexts_outside_largest_component": 981,
+                "minimum_test_contexts": 100,
+                "entity_mapping_verified": false,
+                "official_split_created": false,
+                "cross_split_leakage_verified": false,
+                "exploratory_contexts_eligible_for_final_test": false,
+                "candidate_pool_modified": false
+            }
+        },
+        "MoteML": {
+            "metadata": {
+                "status": "DRAFT_PENDING_G0",
+                "source": "MoteML",
+                "seed": 42,
+                "target_ratios": {
+                    "train": 0.7,
+                    "validation": 0.15,
+                    "test": 0.15
+                },
+                "grouping": "normalized_payee_across_regions",
+                "eligible_reference_contexts": 2485,
+                "excluded_contexts": 1,
+                "test_contexts": 373,
+                "test_count_at_least_100": true,
+                "checked_overlap_passed": true,
+                "official_training_split": false,
+                "remaining_checks": [
+                    "Entity aliases",
+                    "Duplicate or paraphrased transactions",
+                    "Candidate ledger overlap",
+                    "Historical open balances",
+                    "Snapshot cutoff",
+                    "Ground truth approval",
+                    "Source license approval"
+                ]
+            },
+            "distribution": [
+                {
+                    "split": "train",
+                    "contexts": 1739,
+                    "entity_groups": 785,
+                    "percentage": 69.98,
+                    "target_percentage": 70.0
+                },
+                {
+                    "split": "validation",
+                    "contexts": 373,
+                    "entity_groups": 167,
+                    "percentage": 15.01,
+                    "target_percentage": 15.0
+                },
+                {
+                    "split": "test",
+                    "contexts": 373,
+                    "entity_groups": 167,
+                    "percentage": 15.01,
+                    "target_percentage": 15.0
+                }
+            ],
+            "leakage_checks": [
+                {
+                    "split_a": "train",
+                    "split_b": "validation",
+                    "context_overlap": 0,
+                    "entity_overlap": 0,
+                    "reference_ledger_overlap": 0
+                },
+                {
+                    "split_a": "train",
+                    "split_b": "test",
+                    "context_overlap": 0,
+                    "entity_overlap": 0,
+                    "reference_ledger_overlap": 0
+                },
+                {
+                    "split_a": "validation",
+                    "split_b": "test",
+                    "context_overlap": 0,
+                    "entity_overlap": 0,
+                    "reference_ledger_overlap": 0
+                }
+            ]
+        },
+        "combined_leakage_summary": {
+            "checks": 30,
+            "total_overlap": 0,
+            "all_recorded_checks_passed": true,
+            "complete_leakage_audit": false
+        }
+    },
+    "dataset_requirements": {
+        "minimum_contexts": 500,
+        "minimum_candidates": 2000,
+        "minimum_labeled_pairs": 5000,
+        "minimum_test_contexts": 100,
+        "minimum_hard_negative_ratio": 0.3,
+        "verified_contexts": null,
+        "verified_candidates": null,
+        "verified_labeled_pairs": 0,
+        "verified_test_contexts": 0,
+        "verified_hard_negative_ratio": null,
+        "requirements_satisfied": false,
+        "exploratory_contexts": 1000,
+        "exploratory_candidate_objects": 30000,
+        "moteml_eligible_draft_contexts": 2485,
+        "benchrec_draft_test_contexts": 150,
+        "moteml_draft_test_contexts": 373
+    },
+    "assessment_files": [
+        {
+            "path": "assessment_reports/data_feasibility_report.json",
+            "stage": "assessment",
+            "size_bytes": 1631,
+            "sha256": "aceab4a6ac1b6c6103af4c61634ee635ac226702375967df1973ad4b2ef86126"
+        },
+        {
+            "path": "assessment_reports/reference_distribution.csv",
+            "stage": "assessment",
+            "size_bytes": 301,
+            "sha256": "5cc9a34d2085c82f0d8baa7d3f2aa0efb502b18074d024a3945ae34f82c5f39a",
+            "rows": 6
+        },
+        {
+            "path": "assessment_reports/hard_case_evidence_matrix.csv",
+            "stage": "hard_case_audit",
+            "size_bytes": 1160,
+            "sha256": "45f10cb0f20362b5f5ebd9be52adf35de7185fa8cad3d6a82822af3725ffa2a8",
+            "rows": 9
+        },
+        {
+            "path": "assessment_reports/hard_case_audit_summary.json",
+            "stage": "hard_case_audit",
+            "size_bytes": 1174,
+            "sha256": "94044f18fb43fbdad1a48228a856c70a46630938ee5491dd2926b43ab53d4e3c"
+        },
+        {
+            "path": "assessment_reports/dataset_requirement_matrix.csv",
+            "stage": "dataset_requirement_audit",
+            "size_bytes": 1264,
+            "sha256": "ac32e0392e0b6bec0503f574ff65409c82f4a16bc2c4b4ab33bd4325d759368e",
+            "rows": 11
+        },
+        {
+            "path": "assessment_reports/dataset_requirement_summary.json",
+            "stage": "dataset_requirement_audit",
+            "size_bytes": 5443,
+            "sha256": "df6cbe5cf1d5e3ac04a1dea6f98fa0d658a3c16ce8068a9dbc60aafa242ac70f"
+        }
+    ],
+    "remaining_issues": [
+        "Confirm source licenses",
+        "Confirm BenchRec side A/B roles",
+        "Resolve ambiguous allocation references",
+        "Confirm historical open ledger balances",
+        "Confirm snapshot cutoff and label horizon",
+        "Confirm MoteML currency",
+        "Verify no-match and cold-start contexts",
+        "Verify required hard cases",
+        "Build official candidate groups",
+        "Verify positive and negative labels",
+        "Complete entity and document leakage checks",
+        "Approve official group split",
+        "BenchRec exploratory sample is reference-conditioned.",
+        "Exploratory BenchRec partitions are not independent final test sets.",
+        "V2 candidate coverage for one-to-many remains limited.",
+        "Open ledger balances and prior allocations are unverified.",
+        "Amount sign convention remains provisional.",
+        "Entity aliases and near-duplicate text require further review.",
+        "MoteML candidate ledger leakage cannot yet be assessed.",
+        "Draft candidate labels require business verification.",
+        "Verified hard negative ratio is not measurable.",
+        "No verified no-match contexts are available.",
+        "Source-specific usage rights remain pending."
+    ],
+    "approval": {
+        "G0": "PENDING",
+        "G1": "NOT_COMPLETED",
+        "reviewer": "Accounting Leader",
+        "approved_at": null
+    },
+    "updated_at_utc": "2026-12-25T15:11:35.753682+00:00",
+    "allocation_decoding": [
+        {
+            "target_type": "GROUP_TARGET",
+            "reference_status": "AMBIGUOUS_ALLOCATION",
+            "historical_status": "HISTORICAL_MEMBER_AMBIGUOUS",
+            "count": 2722,
+            "percentage": 3.9464
+        },
+        {
+            "target_type": "GROUP_TARGET",
+            "reference_status": "AMBIGUOUS_ALLOCATION",
+            "historical_status": "HISTORICAL_REFERENCE_RESOLVED",
+            "count": 314,
+            "percentage": 0.4552
+        },
+        {
+            "target_type": "GROUP_TARGET",
+            "reference_status": "UNIQUE_REFERENCE_SET",
+            "historical_status": "HISTORICAL_REFERENCE_RESOLVED",
+            "count": 3642,
+            "percentage": 5.2802
+        },
+        {
+            "target_type": "SINGLE_TARGET",
+            "reference_status": "AMBIGUOUS_ALLOCATION",
+            "historical_status": "HISTORICAL_MEMBER_AMBIGUOUS",
+            "count": 13121,
+            "percentage": 19.0228
+        },
+        {
+            "target_type": "SINGLE_TARGET",
+            "reference_status": "AMBIGUOUS_ALLOCATION",
+            "historical_status": "HISTORICAL_REFERENCE_RESOLVED",
+            "count": 10263,
+            "percentage": 14.8793
+        },
+        {
+            "target_type": "SINGLE_TARGET",
+            "reference_status": "UNIQUE_REFERENCE_SET",
+            "historical_status": "HISTORICAL_REFERENCE_RESOLVED",
+            "count": 37678,
+            "percentage": 54.6256
+        },
+        {
+            "target_type": "UNKNOWN_TARGET",
+            "reference_status": "UNKNOWN_TARGET",
+            "historical_status": "NOT_APPLICABLE",
+            "count": 1235,
+            "percentage": 1.7905
+        }
+    ],
+    "business_rule_audit": {
+        "v1": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "total_side_b": 68975,
+            "historically_resolved": 51897,
+            "audited_contexts": 51897,
+            "amount_balanced": 14,
+            "currency_matched": 51897,
+            "valid_dates": 51897,
+            "preliminary_passed": 0,
+            "needs_review": 51897,
+            "passed_one_to_one": 0,
+            "passed_one_to_many": 0,
+            "review_reasons": {
+                "AMOUNT_NOT_BALANCED": 51883,
+                "LATE_LEDGER_IMPORT": 1849,
+                "SHARED_LEDGER_REFERENCE": 4209,
+                "FUTURE_VALUE_DATE": 346
+            },
+            "verified_positive_labels": 0,
+            "verified_negative_labels": 0,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false
+        },
+        "v2": {
+            "source": "BenchRec",
+            "audit_version": "2.0",
+            "status": "DRAFT_PENDING_G0",
+            "amount_formula": "abs(bank_amount - ledger_total)",
+            "amount_rule_status": "EMPIRICAL_PROVISIONAL",
+            "audited_contexts": 51897,
+            "amount_distribution": {
+                "SAME_SIGN_EQUAL": 45966,
+                "NOT_EQUAL": 5917,
+                "OPPOSITE_SIGN_EQUAL": 14
+            },
+            "preliminary_passed": 44941,
+            "needs_review": 6956,
+            "passed_one_to_one": 44889,
+            "passed_one_to_many": 52,
+            "review_reasons": {
+                "AMOUNT_NOT_BALANCED": 5917,
+                "LATE_LEDGER_IMPORT": 1849,
+                "SHARED_LEDGER_REFERENCE": 4209,
+                "MULTIPLE_BANK_TRANSACTIONS": 4209,
+                "FUTURE_VALUE_DATE": 346,
+                "SIGN_CONVENTION_REVIEW": 14
+            },
+            "verified_positive_labels": 0,
+            "verified_negative_labels": 0,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false
+        },
+        "current_version": "V2",
+        "amount_rule_status": "EMPIRICAL_PROVISIONAL",
+        "open_balance_verified": false,
+        "official_cutoff_verified": false
+    },
+    "context_preparation": {
+        "summary": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "purpose": "candidate_pool_feasibility",
+            "sampling_method": "retain_multi_reference_contexts_and_sample_single_reference_contexts",
+            "representative_sample": false,
+            "random_seed": 42,
+            "eligible_contexts": 44941,
+            "eligible_one_to_one": 44889,
+            "eligible_one_to_many": 52,
+            "selected_contexts": 1000,
+            "selected_one_to_one": 948,
+            "selected_one_to_many": 52,
+            "candidate_objects_generated": 0,
+            "verified_labels_generated": 0,
+            "historical_references_separated": true,
+            "official_training_split": false,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false
+        },
+        "sample_type": "REFERENCE_CONDITIONED",
+        "independent_test_eligible": false
+    },
+    "candidate_generation": {
+        "v1": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "configuration": {
+                "window_days": 30,
+                "max_single": 20,
+                "group_pool_size": 20,
+                "max_group": 10,
+                "group_sizes": [
+                    2,
+                    3
+                ]
+            },
+            "total_contexts": 1000,
+            "contexts_with_candidates": 1000,
+            "empty_contexts": 0,
+            "candidate_objects": 29990,
+            "one_to_one_candidates": 20000,
+            "one_to_many_candidates": 9990,
+            "exact_amount_candidates": 1481,
+            "minimum_candidates_per_context": 20,
+            "maximum_candidates_per_context": 30,
+            "mean_candidates_per_context": 29.99,
+            "historical_reference_file_loaded": false,
+            "verified_labels_generated": 0,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false,
+            "candidate_recall_measured": false,
+            "official_training_split": false
+        },
+        "v2": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "configuration": {
+                "window_days": 30,
+                "max_single": 20,
+                "group_pool_size": 20,
+                "max_group": 10,
+                "group_sizes": [
+                    2,
+                    3
+                ],
+                "allow_mixed_sign": true,
+                "allow_oversized_members": true
+            },
+            "total_contexts": 1000,
+            "contexts_with_candidates": 1000,
+            "empty_contexts": 0,
+            "candidate_objects": 30000,
+            "one_to_one_candidates": 20000,
+            "one_to_many_candidates": 10000,
+            "exact_amount_candidates": 1504,
+            "minimum_candidates_per_context": 30,
+            "maximum_candidates_per_context": 30,
+            "mean_candidates_per_context": 30.0,
+            "historical_reference_file_loaded": false,
+            "verified_labels_generated": 0,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false,
+            "candidate_recall_measured": false,
+            "official_training_split": false
+        },
+        "current_exploratory_version": "V2",
+        "official_candidate_pool": false
+    },
+    "candidate_coverage": {
+        "v1": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "total_contexts": 1000,
+            "total_candidates": 29990,
+            "reference_found_contexts": 948,
+            "reference_missing_contexts": 52,
+            "reference_coverage_percent": 94.8,
+            "reference_hit_at_3_percent": 93.9,
+            "reference_hit_at_5_percent": 94.2,
+            "exploratory_reference_mrr": 0.9301793122512162,
+            "coverage_by_reference_type": [
+                {
+                    "reference_type": "ONE_TO_MANY",
+                    "total_contexts": 52,
+                    "reference_found": 0,
+                    "coverage_percent": 0.0
+                },
+                {
+                    "reference_type": "ONE_TO_ONE",
+                    "total_contexts": 948,
+                    "reference_found": 948,
+                    "coverage_percent": 100.0
+                }
+            ],
+            "draft_label_distribution": {
+                "HISTORICAL_POSITIVE_CANDIDATE": 948,
+                "HARD_NEGATIVE_REVIEW_CANDIDATE": 2032,
+                "NEGATIVE_REVIEW_CANDIDATE": 25423,
+                "UNKNOWN_REFERENCE_NOT_IN_POOL": 1560,
+                "UNKNOWN_PARTIAL_REFERENCE": 27
+            },
+            "negative_review_candidates": 25423,
+            "hard_negative_review_candidates": 2032,
+            "hard_negative_review_percent": 7.4012,
+            "hard_negative_rule": {
+                "exact_amount": true,
+                "relative_amount_threshold": "0.01",
+                "date_threshold_days": 3.0
+            },
+            "reference_miss_reasons": {
+                "POOL_LIMIT_OR_SEARCH_RESTRICTION": 52
+            },
+            "verified_positive_labels": 0,
+            "verified_negative_labels": 0,
+            "verified_hard_negatives": 0,
+            "official_test_evaluation": false,
+            "official_training_split": false,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false
+        },
+        "v2": {
+            "source": "BenchRec",
+            "status": "DRAFT_PENDING_G0",
+            "total_contexts": 1000,
+            "total_candidates": 30000,
+            "reference_found_contexts": 949,
+            "reference_missing_contexts": 51,
+            "reference_coverage_percent": 94.9,
+            "reference_hit_at_3_percent": 94.0,
+            "reference_hit_at_5_percent": 94.3,
+            "exploratory_reference_mrr": 0.9305126455845495,
+            "coverage_by_reference_type": [
+                {
+                    "reference_type": "ONE_TO_MANY",
+                    "total_contexts": 52,
+                    "reference_found": 1,
+                    "coverage_percent": 1.9231
+                },
+                {
+                    "reference_type": "ONE_TO_ONE",
+                    "total_contexts": 948,
+                    "reference_found": 948,
+                    "coverage_percent": 100.0
+                }
+            ],
+            "draft_label_distribution": {
+                "HISTORICAL_POSITIVE_CANDIDATE": 949,
+                "HARD_NEGATIVE_REVIEW_CANDIDATE": 2033,
+                "NEGATIVE_REVIEW_CANDIDATE": 25117,
+                "UNKNOWN_PARTIAL_REFERENCE": 371,
+                "UNKNOWN_REFERENCE_NOT_IN_POOL": 1530
+            },
+            "negative_review_candidates": 25117,
+            "hard_negative_review_candidates": 2033,
+            "hard_negative_review_percent": 7.488,
+            "hard_negative_rule": {
+                "exact_amount": true,
+                "relative_amount_threshold": "0.01",
+                "date_threshold_days": 3.0
+            },
+            "reference_miss_reasons": {
+                "POOL_LIMIT_OR_SEARCH_RESTRICTION": 51
+            },
+            "verified_positive_labels": 0,
+            "verified_negative_labels": 0,
+            "verified_hard_negatives": 0,
+            "official_test_evaluation": false,
+            "official_training_split": false,
+            "open_balance_verified": false,
+            "official_cutoff_verified": false
+        },
+        "evaluation_scope": "DEVELOPMENT_SAMPLE",
+        "model_evaluation": false,
+        "official_baseline_evaluation": false
+    },
+    "draft_label_distribution": {
+        "NEGATIVE_REVIEW_CANDIDATE": 25117,
+        "HARD_NEGATIVE_REVIEW_CANDIDATE": 2033,
+        "UNKNOWN_REFERENCE_NOT_IN_POOL": 1530,
+        "HISTORICAL_POSITIVE_CANDIDATE": 949,
+        "UNKNOWN_PARTIAL_REFERENCE": 371
+    },
+    "hard_case_audit": {
+        "summary": {
+            "status": "DRAFT_PENDING_G0",
+            "benchrec": {
+                "unknown_targets": 1235,
+                "group_targets": 6678,
+                "ambiguous_references": 26420,
+                "missing_allocation_member_contexts": 0,
+                "preliminary_passed_group_contexts": 52,
+                "exact_amount_alternative_candidates": 416,
+                "exact_amount_alternative_contexts": 94,
+                "observed_currencies": [
+                    "USD"
+                ],
+                "group_references_missing_from_pool": 51,
+                "multiple_audit_condition_contexts": 4632
+            },
+            "moteml": {
+                "total_contexts": 2486,
+                "ledger_rows": 5720,
+                "complete_references": 2485,
+                "incomplete_references": 1,
+                "complete_multi_invoice_references": 642,
+                "complete_groups_larger_than_three": 261,
+                "same_amount_multiple_vendor_groups": 235
+            },
+            "verified_no_match_contexts": 0,
+            "verified_hard_negative_labels": 0,
+            "verified_bank_fee_cases": 0,
+            "verified_wrong_currency_cases": 0,
+            "verified_combined_hard_cases": 0,
+            "all_required_hard_cases_verified": false,
+            "synthetic_cases_generated": 0,
+            "verified_labels_generated": 0
+        },
+        "matrix": [
+            {
+                "case_id": "HC01",
+                "hard_case": "BANK_FEE",
+                "source": "BenchRec / MoteML",
+                "observed_count": null,
+                "evidence_status": "NOT_VERIFIED",
+                "note": "Amount differences alone do not prove the existence of bank fees."
+            },
+            {
+                "case_id": "HC02",
+                "hard_case": "SAME_AMOUNT_DIFFERENT_ENTITY",
+                "source": "BenchRec",
+                "observed_count": 416.0,
+                "evidence_status": "REVIEW_REQUIRED",
+                "note": "Exact-amount alternatives; entity identity not verified."
+            },
+            {
+                "case_id": "HC02",
+                "hard_case": "SAME_AMOUNT_DIFFERENT_ENTITY",
+                "source": "MoteML",
+                "observed_count": 235.0,
+                "evidence_status": "STRUCTURAL_EVIDENCE",
+                "note": "Region/amount groups containing multiple distinct vendor names; not verified negative candidates."
+            },
+            {
+                "case_id": "HC03",
+                "hard_case": "GROUPED_INVOICES",
+                "source": "BenchRec",
+                "observed_count": 52.0,
+                "evidence_status": "PRELIMINARY_REFERENCE",
+                "note": "Multi-ledger references passing preliminary business checks."
+            },
+            {
+                "case_id": "HC03",
+                "hard_case": "GROUPED_INVOICES",
+                "source": "MoteML",
+                "observed_count": 642.0,
+                "evidence_status": "REFERENCE_PRESENT",
+                "note": "Complete multi-invoice references; open balances not verified."
+            },
+            {
+                "case_id": "HC04",
+                "hard_case": "WRONG_CURRENCY",
+                "source": "BenchRec / MoteML",
+                "observed_count": null,
+                "evidence_status": "NOT_VERIFIED",
+                "note": "BenchRec observed currencies: USD. MoteML currency unverified."
+            },
+            {
+                "case_id": "HC05",
+                "hard_case": "MISSING_LEDGER",
+                "source": "MoteML",
+                "observed_count": 1.0,
+                "evidence_status": "INCOMPLETE_REFERENCE",
+                "note": "Incomplete reference does not prove a genuine missing-ledger case."
+            },
+            {
+                "case_id": "HC06",
+                "hard_case": "NO_MATCH",
+                "source": "BenchRec",
+                "observed_count": 1235.0,
+                "evidence_status": "UNKNOWN_TARGET",
+                "note": "Missing target is not confirmed no-match ground truth."
+            },
+            {
+                "case_id": "HC07",
+                "hard_case": "COMBINED_HARD_CASES",
+                "source": "BenchRec",
+                "observed_count": 4632.0,
+                "evidence_status": "REVIEW_REQUIRED",
+                "note": "Multiple audit conditions; business hard cases not verified."
+            }
+        ],
+        "all_required_hard_cases_verified": false
+    },
+    "dataset_requirement_audit": {
+        "task_id": "ACC-AI-01",
+        "flow_id": "ACC-MF-06",
+        "status": "DRAFT_PENDING_G0",
+        "scope": "WEEK_1_DATA_PREPARATION",
+        "sources": [
+            "BenchRec",
+            "MoteML"
+        ],
+        "benchrec": {
+            "exploratory_contexts": 1000,
+            "candidate_objects": 30000,
+            "strict_components": 547,
+            "reference_coverage_percent": 94.9,
+            "coverage_by_reference_type": [
+                {
+                    "reference_type": "ONE_TO_MANY",
+                    "total_contexts": 52,
+                    "reference_found": 1,
+                    "coverage_percent": 1.9231
+                },
+                {
+                    "reference_type": "ONE_TO_ONE",
+                    "total_contexts": 948,
+                    "reference_found": 948,
+                    "coverage_percent": 100.0
+                }
+            ],
+            "draft_label_distribution": {
+                "NEGATIVE_REVIEW_CANDIDATE": 25117,
+                "HARD_NEGATIVE_REVIEW_CANDIDATE": 2033,
+                "UNKNOWN_REFERENCE_NOT_IN_POOL": 1530,
+                "HISTORICAL_POSITIVE_CANDIDATE": 949,
+                "UNKNOWN_PARTIAL_REFERENCE": 371
+            },
+            "draft_test_contexts": 150,
+            "leakage": {
+                "checks": 21,
+                "total_overlap": 0,
+                "passed": true
+            }
+        },
+        "moteml": {
+            "eligible_draft_contexts": 2485,
+            "draft_test_contexts": 373,
+            "leakage": {
+                "checks": 9,
+                "total_overlap": 0,
+                "passed": true
+            },
+            "candidate_pool_created": false
+        },
+        "verified_labels": {
+            "positive": 0,
+            "negative": 0,
+            "hard_negative": 0,
+            "total": 0,
+            "hard_negative_percent": null
+        },
+        "official_test_contexts": 0,
+        "official_training_split": false,
+        "entity_mapping_fully_verified": false,
+        "source_rights_fully_verified": false,
+        "open_balance_verified": false,
+        "official_cutoff_verified": false,
+        "requirements_satisfied": false,
+        "approval": {
+            "G0": "PENDING",
+            "G1": "NOT_COMPLETED"
+        },
+        "requirements": [
+            {
+                "requirement_id": "DATA-CONTEXT",
+                "requirement": "Context count",
+                "threshold": ">=500",
+                "observed": 1000,
+                "status": "DRAFT_COUNT_MET",
+                "note": "Reference-conditioned exploratory sample; not an approved dataset."
+            },
+            {
+                "requirement_id": "DATA-CANDIDATE",
+                "requirement": "Candidate objects",
+                "threshold": ">=2000",
+                "observed": 30000,
+                "status": "DRAFT_COUNT_MET",
+                "note": "V2 pool; open balance and cutoff remain unverified."
+            },
+            {
+                "requirement_id": "DATA-LABEL",
+                "requirement": "Verified labeled pairs",
+                "threshold": ">=5000",
+                "observed": 0,
+                "status": "NOT_MET",
+                "note": "Draft reference labels are excluded."
+            },
+            {
+                "requirement_id": "DATA-TEST",
+                "requirement": "Official test contexts",
+                "threshold": ">=100",
+                "observed": 0,
+                "status": "NOT_MET",
+                "note": "Draft test partitions are not independent official test sets."
+            },
+            {
+                "requirement_id": "DATA-HARD-NEGATIVE",
+                "requirement": "Verified hard negatives",
+                "threshold": ">=30%",
+                "observed": null,
+                "status": "NOT_MEASURABLE",
+                "note": "Requires verified negative labels."
+            },
+            {
+                "requirement_id": "DATA-GROUP-SPLIT",
+                "requirement": "Group split",
+                "threshold": "Required",
+                "observed": "Both sources",
+                "status": "DRAFT_COMPLETED",
+                "note": "Official split not approved."
+            },
+            {
+                "requirement_id": "DATA-LEAKAGE",
+                "requirement": "Leakage audit",
+                "threshold": "Required",
+                "observed": 30,
+                "status": "PARTIAL_CHECKS_PASSED",
+                "note": "Entity aliases, duplicate text and remaining leakage risks require review."
+            },
+            {
+                "requirement_id": "DATA-HARD-CASES",
+                "requirement": "Required hard cases",
+                "threshold": "Required",
+                "observed": false,
+                "status": "NOT_VERIFIED",
+                "note": "Evidence matrix available."
+            },
+            {
+                "requirement_id": "DATA-NO-MATCH",
+                "requirement": "Verified no-match",
+                "threshold": "Required",
+                "observed": 0,
+                "status": "NOT_VERIFIED",
+                "note": "Missing target is not no-match."
+            },
+            {
+                "requirement_id": "DATA-LICENSE",
+                "requirement": "Source usage rights",
+                "threshold": "Required",
+                "observed": "Pending",
+                "status": "NOT_VERIFIED",
+                "note": "Full source-specific rights require confirmation."
+            },
+            {
+                "requirement_id": "DATA-MANIFEST",
+                "requirement": "Manifest and SHA256",
+                "threshold": "Required",
+                "observed": "Existing manifest",
+                "status": "UPDATE_REQUIRED",
+                "note": "Supplementary evidence must be included and rehashed."
+            }
+        ]
+    },
+    "inventory_summary": {
+        "original_files": 46,
+        "supplementary_files": 35,
+        "total_files": 81,
+        "dataset_sources": 2,
+        "by_source": {
+            "BenchRec": 43,
+            "MoteML": 32
+        },
+        "assessment_files": 6
+    },
+    "week1_scope": {
+        "data_preparation": true,
+        "exploratory_candidate_generation": true,
+        "draft_group_split": true,
+        "model_training_performed": false,
+        "official_baseline_performed": false,
+        "model_inference_performed": false,
+        "api_implemented": false,
+        "integration_performed": false
+    },
+    "checksum_verification": {
+        "checked_files": 81,
+        "passed": true,
+        "failures": []
+    }
+}

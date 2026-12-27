@@ -1,0 +1,42 @@
+# TV4_IGNORE_BEGIN
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local Python environments
+.venv/
+venv/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Local datasets and intermediate outputs
+raw/
+processed/
+transformed/
+candidate_preparation/
+splits/
+datasets/
+*.csv
+*.parquet
+*.xlsx
+*.xls
+*.pkl
+*.pickle
+
+# Model artifacts
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.safetensors
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+# TV4_IGNORE_END

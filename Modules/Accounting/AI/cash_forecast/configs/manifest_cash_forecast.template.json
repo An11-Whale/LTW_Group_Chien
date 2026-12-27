@@ -1,0 +1,33 @@
+{
+  "dataset_name": null,
+  "source_url": null,
+  "license": null,
+  "collected_at": null,
+  "time_range_start": null,
+  "time_range_end": null,
+  "num_series": null,
+  "min_weeks_per_series": null,
+  "raw_row_count": null,
+  "clean_row_count": null,
+  "dropped_row_count": null,
+  "drop_reasons": null,
+  "rolling_folds": [
+    {
+      "train_end": null,
+      "val_start": null,
+      "val_end": null
+    },
+    {
+      "train_end": null,
+      "val_start": null,
+      "val_end": null
+    },
+    {
+      "train_end": null,
+      "val_start": null,
+      "val_end": null
+    }
+  ],
+  "final_test_range": null,
+  "files_sha256": null
+}

@@ -1,0 +1,148 @@
+{
+  "task_code": "ACC-AI-02",
+  "business_flow": "ACC-MF-07",
+  "integration_flow": "MF-05",
+  "design_version": "0.1",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "official_protocol": "experiment_protocol.md",
+  "dataset": {
+    "name": "Berka",
+    "scope": "CONDITIONAL_PILOT_ONLY",
+    "selected_accounts": 20,
+    "account_is_entity_proxy": true,
+    "license_cleared": false,
+    "independent_series_verified": false,
+    "currency_verified": false,
+    "historical_open_ar_ap_available": false,
+    "point_in_time_verified": false
+  },
+  "forecast": {
+    "frequency": "WEEKLY",
+    "weekly_steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "reporting_horizons": [
+      4,
+      8,
+      12
+    ],
+    "quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "primary_targets": [
+      "inflow_actual",
+      "outflow_actual"
+    ],
+    "required_derived_output": "ending_balance",
+    "ablation_target": "net_cashflow",
+    "quantile_crossing_allowed": false,
+    "nonnegative_flow_required": true,
+    "joint_uncertainty_method_approved": false,
+    "marginal_quantile_subtraction_allowed": false,
+    "marginal_quantile_summation_assumed_valid": false
+  },
+  "model": {
+    "preferred_candidate": "LightGBM Quantile Regression",
+    "alternative_candidate": "PyTorch Multi-Horizon Quantile Forecaster",
+    "weekly_step_strategy": "PROPOSED_DIRECT_STEP_SPECIFIC_MODELS",
+    "final_model_selected": false,
+    "model_trained": false
+  },
+  "features": {
+    "registry_count": 110,
+    "ar_ap_count": 35,
+    "without_ar_ap_count": 75,
+    "approved_features": 0,
+    "feature_matrix_generated": false
+  },
+  "evaluation": {
+    "folds": [
+      {
+        "fold_id": "FOLD_1",
+        "evaluation_type": "VALIDATION",
+        "train_start_policy": "ACCOUNT_FIRST_CALENDAR_WEEK",
+        "train_end": "1998-01-25",
+        "evaluation_start": "1998-01-26",
+        "evaluation_end": "1998-04-19",
+        "evaluation_weeks": "12",
+        "expanding_window": "True",
+        "random_split": "False",
+        "split_approved": "False",
+        "training_authorized": "False"
+      },
+      {
+        "fold_id": "FOLD_2",
+        "evaluation_type": "VALIDATION",
+        "train_start_policy": "ACCOUNT_FIRST_CALENDAR_WEEK",
+        "train_end": "1998-04-19",
+        "evaluation_start": "1998-04-20",
+        "evaluation_end": "1998-07-12",
+        "evaluation_weeks": "12",
+        "expanding_window": "True",
+        "random_split": "False",
+        "split_approved": "False",
+        "training_authorized": "False"
+      },
+      {
+        "fold_id": "FOLD_3",
+        "evaluation_type": "VALIDATION",
+        "train_start_policy": "ACCOUNT_FIRST_CALENDAR_WEEK",
+        "train_end": "1998-07-12",
+        "evaluation_start": "1998-07-13",
+        "evaluation_end": "1998-10-04",
+        "evaluation_weeks": "12",
+        "expanding_window": "True",
+        "random_split": "False",
+        "split_approved": "False",
+        "training_authorized": "False"
+      },
+      {
+        "fold_id": "FINAL_TEST",
+        "evaluation_type": "TEST",
+        "train_start_policy": "ACCOUNT_FIRST_CALENDAR_WEEK",
+        "train_end": "1998-10-04",
+        "evaluation_start": "1998-10-05",
+        "evaluation_end": "1998-12-27",
+        "evaluation_weeks": "12",
+        "expanding_window": "True",
+        "random_split": "False",
+        "split_approved": "False",
+        "training_authorized": "False"
+      }
+    ],
+    "validation_folds": 3,
+    "final_test_weeks": 12,
+    "final_test_previously_inspected": true,
+    "untouched_holdout_verified": false,
+    "random_split_allowed": false,
+    "test_tuning_allowed": false,
+    "fit_scope": "TRAIN_ONLY",
+    "common_evaluation_origins_required": true,
+    "official_split_approved": false
+  },
+  "output": {
+    "statuses": [
+      "proposed",
+      "abstained"
+    ],
+    "human_review_required": true,
+    "ledger_write_allowed": false,
+    "production_integration_implemented": false
+  },
+  "g0_status": "PENDING",
+  "g1_status": "PENDING",
+  "training_authorized": false
+}
