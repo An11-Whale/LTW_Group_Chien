@@ -12,7 +12,7 @@
 | Task | Owner | Task detail | Checklist để tính tiến độ |
 | --- | --- | --- | --- |
 | DSC-W1-T01 | Nguyễn Minh Chung (Leader) | [G0, DSC-MF-05 và tích hợp](../tasks/DSC-W1-T01.md) | [ ] G0 decisions/quyền dữ liệu AI được xác nhận hoặc ghi OPEN; [ ] ERD và MF-05 được review; [ ] Docker chạy và có bằng chứng hoặc blocker; [ ] weekly report/commit được tổng hợp |
-| DSC-W1-T02 | Nguyễn Mai Nam Hải | [Thiết kế DSC-MF-01/02 và kế hoạch AI-01](../tasks/DSC-W1-T02.md) | [ ] Thiết kế MF-01/02 có truy vết DSC-FR/MF/RQ; [ ] điểm chưa đặc tả ghi TBD/đề xuất; [ ] kế hoạch nguồn/manifest/nhãn AI-01 và gate được ghi; [ ] PR được mở và Leader review |
+| DSC-W1-T02 | Mai Nguyễn Nam Hải | [Thiết kế DSC-MF-01/02 và kế hoạch AI-01](../tasks/DSC-W1-T02.md) | [ ] Thiết kế MF-01/02 có truy vết DSC-FR/MF/RQ; [ ] điểm chưa đặc tả ghi TBD/đề xuất; [ ] kế hoạch nguồn/manifest/nhãn AI-01 và gate được ghi; [ ] PR được mở và Leader review |
 | DSC-W1-T03 | Phan Đình Phát | [Thiết kế DSC-MF-03/04 và kế hoạch AI-02](../tasks/DSC-W1-T03.md) | [ ] Thiết kế MF-03/04 có truy vết DSC-FR/MF/RQ; [ ] điểm chưa đặc tả ghi TBD/đề xuất; [ ] kế hoạch nguồn/manifest/nhãn AI-02 và gate được ghi; [ ] PR được mở và Leader review |
 
 Mỗi checklist item có trọng số bằng nhau trong task của owner. Tiến độ task = số item hoàn tất có bằng chứng / tổng số item. Ví dụ 2/4 item được review là 50%. Không tính bản nháp chưa được owner nhận/review là phần việc đã hoàn thành của owner.

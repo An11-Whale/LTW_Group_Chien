@@ -1,7 +1,7 @@
 # DSC-MF-02 — Gửi tin nhắn và trả lời theo luồng
 
 **Loại tài liệu:** Phân tích yêu cầu và đầu việc thiết kế Tuần 1; chưa phải API/schema đã được duyệt.
-**Phụ trách:** Nguyễn Mai Nam Hải.
+**Phụ trách:** Mai Nguyễn Nam Hải.
 **Truy vết:** DSC-FR-02, DSC-MF-02, DSC-AC-02, DSC-RQ-CORE-02.
 
 ## Yêu cầu có trong đặc tả

@@ -2,7 +2,7 @@
 
 - **Trạng thái:** Bản nháp để nhóm thảo luận; chưa phải policy đã được duyệt.
 - **Thời gian:** 21/12/2026–27/12/2026.
-- **Phụ trách:** Nguyễn Minh Chung (Leader) điều phối G0/MF-05/tích hợp; Nguyễn Mai Nam Hải: DSC-MF-01/02 và DSC-AI-01; Phan Đình Phát: DSC-MF-03/04 và DSC-AI-02.
+- **Phụ trách:** Nguyễn Minh Chung (Leader) điều phối G0/MF-05/tích hợp; Mai Nguyễn Nam Hải: DSC-MF-01/02 và DSC-AI-01; Phan Đình Phát: DSC-MF-03/04 và DSC-AI-02.
 - **Truy vết:** DSC-FR-01..05, DSC-MF-01..05, DSC-AC-01..05, DSC-RQ-CORE-01..05, DSC-AI-01/02.
 - **Căn cứ:** [REQUIREMENTS.md](REQUIREMENTS.md), mục 5–6 và 12.
 - **Kế hoạch 5 tuần:** [roadmap-5-weeks.md](Docs/roadmap-5-weeks.md); đây là kế hoạch nhóm, chưa phải bằng chứng hoàn thành.
@@ -21,7 +21,7 @@
 | Người phụ trách | Phạm vi | Bằng chứng cần nộp |
 | --- | --- | --- |
 | Nguyễn Minh Chung (Leader) | G0, DSC-MF-05, tích hợp và review | [APPROVAL.md](Docs/APPROVAL.md), ERD được nhóm review, kết quả Docker có thể tái hiện |
-| Nguyễn Mai Nam Hải | DSC-MF-01/02; kế hoạch dữ liệu và đánh giá DSC-AI-01 | [MF01_CHANNELS.md](Docs/week1/MF01_CHANNELS.md), [MF02_MESSAGES.md](Docs/week1/MF02_MESSAGES.md), AI-01 plan có truy vết; nội dung được owner review |
+| Mai Nguyễn Nam Hải | DSC-MF-01/02; kế hoạch dữ liệu và đánh giá DSC-AI-01 | [MF01_CHANNELS.md](Docs/week1/MF01_CHANNELS.md), [MF02_MESSAGES.md](Docs/week1/MF02_MESSAGES.md), AI-01 plan có truy vết; nội dung được owner review |
 | Phan Đình Phát | DSC-MF-03/04; kế hoạch dữ liệu và đánh giá DSC-AI-02 | [MF03_MF04.md](Docs/week1/MF03_MF04.md), AI-02 plan có truy vết; nội dung được owner review |
 
 % tiến độ báo cáo là tỷ lệ đầu việc đã hoàn thành và có thể review trên tổng đầu việc đã giao; không phải tỷ lệ phân chia nhân lực. Chỉ tính bằng chứng đã có trên branch/PR hoặc kết quả chạy được.

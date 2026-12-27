@@ -1,7 +1,7 @@
 # DSC-W1-T02 — Thiết kế DSC-MF-01/02 và kế hoạch DSC-AI-01
 
 - **Sprint:** 1 / 21–27/12/2026.
-- **Owner:** Nguyễn Mai Nam Hải.
+- **Owner:** Mai Nguyễn Nam Hải.
 - **Branch:** `docs/discuss-mf01-mf02`.
 - **Liên quan:** DSC-FR/MF/AC/RQ-CORE-01/02 và DSC-AI-01.
 - **Status ban đầu:** Planned — 0%.

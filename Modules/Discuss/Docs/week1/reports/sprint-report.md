@@ -10,7 +10,7 @@
 | Task | Owner | Trạng thái | Tiến độ | Evidence |
 | --- | --- | --- | ---: | --- |
 | DSC-W1-T01 | Nguyễn Minh Chung | Planned | 0% | Chưa cập nhật |
-| DSC-W1-T02 | Nguyễn Mai Nam Hải | Planned | 0% | Chưa cập nhật |
+| DSC-W1-T02 | Mai Nguyễn Nam Hải | Planned | 0% | Chưa cập nhật |
 | DSC-W1-T03 | Phan Đình Phát | Planned | 0% | Chưa cập nhật |
 
 Các số 0% là **baseline trước khi owner bắt đầu/review task**, không phải kết luận về công việc đã làm ngoài repo. Cuối tuần thay bằng checklist có bằng chứng, PR và test.

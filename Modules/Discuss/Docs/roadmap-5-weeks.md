@@ -2,7 +2,7 @@
 
 - **Nhóm:** 3 người, tính cả Leader.
 - **Kỳ dự kiến:** Tuần 1 là 21–27/12/2026; tuần 2–5 nối tiếp theo lịch dưới đây.
-- **Cách chia:** áp dụng quy mô mẫu của thầy cho nhóm 3 người: Leader phụ trách G0/tích hợp/MF-05; Nguyễn Mai Nam Hải phụ trách MF-01/02 và AI-01 (DSC-MF-06); Phan Đình Phát phụ trách MF-03/04 và AI-02 (DSC-MF-07).
+- **Cách chia:** áp dụng quy mô mẫu của thầy cho nhóm 3 người: Leader phụ trách G0/tích hợp/MF-05; Mai Nguyễn Nam Hải phụ trách MF-01/02 và AI-01 (DSC-MF-06); Phan Đình Phát phụ trách MF-03/04 và AI-02 (DSC-MF-07).
 - **Nguồn phạm vi:** [REQUIREMENTS.md](../REQUIREMENTS.md), các mục 5–13; [CUSTOMIZATION_GUIDE.md](../../../CUSTOMIZATION_GUIDE.md); [STUDENT_EXAMPLES.md](../../../STUDENT_EXAMPLES.md).
 - Đây là **kế hoạch phân công**, không phải bằng chứng task đã xong hoặc G0–G4 đã đạt. Báo cáo % theo evidence thật trong từng sprint.
 
@@ -11,14 +11,14 @@
 | Người | Luồng phụ trách | Trách nhiệm xuyên suốt |
 | --- | --- | --- |
 | Nguyễn Minh Chung (Leader) | G0, DSC-MF-05, tích hợp 5 MF nghiệp vụ | Điều phối quyết định chưa chốt, review ACL/migration/integration, cập nhật báo cáo Chủ nhật và tích hợp lên repo giảng viên theo hướng dẫn |
-| Nguyễn Mai Nam Hải | DSC-MF-01, DSC-MF-02, DSC-AI-01 | Phân tích/thiết kế rồi hiện thực MF-01/02; phụ trách data/label/train/evaluate task tóm tắt |
+| Mai Nguyễn Nam Hải | DSC-MF-01, DSC-MF-02, DSC-AI-01 | Phân tích/thiết kế rồi hiện thực MF-01/02; phụ trách data/label/train/evaluate task tóm tắt |
 | Phan Đình Phát | DSC-MF-03, DSC-MF-04, DSC-AI-02 | Phân tích/thiết kế rồi hiện thực MF-03/04; phụ trách data/label/train/evaluate task trích hành động |
 
 Người phụ trách là đầu mối, không làm mất trách nhiệm review tích hợp của Leader. Hợp đồng màn hình/API/data do nhóm đề xuất phải truy vết FR/MF/RQ; chi tiết đặc tả không nêu giữ `TBD` cho tới khi nhóm/chủ nghiệp vụ chốt. Không dùng route, schema, policy hoặc mã lỗi trong tài liệu nháp như thể thầy đã quy định.
 
 ## Kế hoạch theo tuần
 
-| Tuần / ngày | Nguyễn Minh Chung — Leader | Nguyễn Mai Nam Hải | Phan Đình Phát | Cổng / evidence |
+| Tuần / ngày | Nguyễn Minh Chung — Leader | Mai Nguyễn Nam Hải | Phan Đình Phát | Cổng / evidence |
 | --- | --- | --- | --- | --- |
 | **W1: 21–27/12/2026 — G0** | Ghi quyết định/điểm OPEN; review ERD khái niệm; rà MF-05; xác minh Docker/repo; điều phối nguồn và quyền dữ liệu AI | Phân tích MF-01/02; chuẩn bị thiết kế có truy vết; lập kế hoạch nguồn/manifest/nhãn cho AI-01, chưa đưa dữ liệu thật vào repo | Phân tích MF-03/04; chuẩn bị thiết kế có truy vết; lập kế hoạch nguồn/manifest/nhãn cho AI-02, chưa đưa dữ liệu thật vào repo | G0, policy và quyền dữ liệu được xác nhận hoặc ghi OPEN; có weekly report |
 | **W2: 28/12/2026–03/01/2027 — Nghiệp vụ core** | Chốt các quyết định cần cho code; tạo/đánh giá phần tích hợp module theo hướng dẫn dự án; review ACL và migration của A/B | Bắt đầu hiện thực MF-01/02 sau G0; test theo AC-01/02; tiếp tục xin phép/chuẩn bị dữ liệu AI-01 | Bắt đầu hiện thực MF-03/04 sau G0; test theo AC-03/04; tiếp tục xin phép/chuẩn bị dữ liệu AI-02 | PR nhỏ theo MF; không đưa policy chưa duyệt thành logic |

@@ -1,7 +1,7 @@
 # DSC-MF-01 — Tạo kênh và quản lý thành viên
 
 **Loại tài liệu:** Phân tích yêu cầu và đầu việc thiết kế Tuần 1; chưa phải API/schema đã được duyệt.
-**Phụ trách:** Nguyễn Mai Nam Hải.
+**Phụ trách:** Mai Nguyễn Nam Hải.
 **Truy vết:** DSC-FR-01, DSC-MF-01, DSC-AC-01, DSC-RQ-CORE-01.
 
 ## Yêu cầu có trong đặc tả

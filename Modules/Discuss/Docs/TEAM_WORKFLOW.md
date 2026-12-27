@@ -15,7 +15,7 @@ Sprint plan, daily meeting và báo cáo nằm trong [kế hoạch Tuần 1](wee
 | Người | Nhánh gợi ý | Deliverable |
 | --- | --- | --- |
 | Nguyễn Minh Chung (Leader) | `docs/discuss-mf-week1` | G0, ERD tích hợp, Docker evidence, review/weekly report |
-| Nguyễn Mai Nam Hải | `docs/discuss-mf01-mf02` | [MF01_CHANNELS.md](week1/MF01_CHANNELS.md), [MF02_MESSAGES.md](week1/MF02_MESSAGES.md), kế hoạch AI-01 |
+| Mai Nguyễn Nam Hải | `docs/discuss-mf01-mf02` | [MF01_CHANNELS.md](week1/MF01_CHANNELS.md), [MF02_MESSAGES.md](week1/MF02_MESSAGES.md), kế hoạch AI-01 |
 | Phan Đình Phát | `docs/discuss-mf03-mf04` | [MF03_MF04.md](week1/MF03_MF04.md), kế hoạch AI-02 |
 
 Nếu repo nhóm dùng nhánh mặc định khác `main`, lấy tên nhánh từ trưởng nhóm thay vì đoán.
@@ -29,7 +29,7 @@ git status --short
 git remote -v
 git fetch origin
 
-# Ví dụ cho Nguyễn Mai Nam Hải; Phát dùng branch/file list của mình trong bảng.
+# Ví dụ cho Mai Nguyễn Nam Hải; Phát dùng branch/file list của mình trong bảng.
 git switch -c docs/discuss-mf01-mf02 origin/main
 
 # Chỉ stage file thuộc đầu việc của mình.
@@ -75,7 +75,7 @@ Các lệnh trên chỉ stage tài liệu Discuss, không stage thay đổi `doc
 docs(discuss): nộp tiến độ Tuần 1 (nhóm 3 thành viên - G0)
 
 - Leader: G0 [x/y], ERD [x/y], Docker [x/y].
-- Nguyễn Mai Nam Hải: DSC-MF-01/02, AI-01 plan [x/y].
+- Mai Nguyễn Nam Hải: DSC-MF-01/02, AI-01 plan [x/y].
 - Phan Đình Phát: DSC-MF-03/04, AI-02 plan [x/y].
 - Mã lớp-ca: <mã chính xác do giảng viên cấp>.
 ```

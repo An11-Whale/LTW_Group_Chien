@@ -2,7 +2,7 @@
 
 - **Ngày/giờ:** 2026-12-27 (điền giờ thực tế).
 - **Người ghi:** Nguyễn Minh Chung.
-- **Thành viên:** Nguyễn Minh Chung, Nguyễn Mai Nam Hải, Phan Đình Phát.
+- **Thành viên:** Nguyễn Minh Chung, Mai Nguyễn Nam Hải, Phan Đình Phát.
 - **Mục tiêu:** review G0, checklist task, bằng chứng và kế hoạch tuần 2.
 
 ## Nội dung

@@ -1,4 +1,4 @@
 Sprint,Task ID,Assignee,Status,Progress,Done evidence,Remaining work,Blocker,Updated date
 Sprint 1 - G0,DSC-W1-T01,Nguyễn Minh Chung (Leader),Planned,0%,,G0/quyền dữ liệu AI; ERD và MF-05 review; Docker evidence hoặc blocker; weekly report,,
-Sprint 1 - G0,DSC-W1-T02,Nguyễn Mai Nam Hải,Planned,0%,,Trace MF-01/02; AI-01 data/permission/manifest plan; review và PR,,
+Sprint 1 - G0,DSC-W1-T02,Mai Nguyễn Nam Hải,Planned,0%,,Trace MF-01/02; AI-01 data/permission/manifest plan; review và PR,,
 Sprint 1 - G0,DSC-W1-T03,Phan Đình Phát,Planned,0%,,Trace MF-03/04; AI-02 data/permission/manifest plan; review và PR,,

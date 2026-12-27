@@ -7,7 +7,7 @@ Copy mẫu dưới đây cho mỗi buổi; ghi tình hình thật, không tự �
 | Thành viên | Hôm qua / đã xong | Hôm nay / kế hoạch | Blocker | Tiến độ và evidence |
 | --- | --- | --- | --- | --- |
 | Nguyễn Minh Chung |  |  |  |  |
-| Nguyễn Mai Nam Hải |  |  |  |  |
+| Mai Nguyễn Nam Hải |  |  |  |  |
 | Phan Đình Phát |  |  |  |  |
 
 ### Quyết định / action items

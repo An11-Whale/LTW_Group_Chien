@@ -38,7 +38,7 @@ G0-01..06 tổng hợp các điểm cần xác nhận được nêu trong đặc
 | Người | Đầu việc | Evidence (PR/file/kết quả) | Tổng checklist | Đã xong | Tiến độ |
 | --- | --- | --- | ---: | ---: | --- |
 | Nguyễn Minh Chung (Leader) | G0, review thiết kế, tổng hợp | Cập nhật sau | 0 | 0 | Chưa đánh giá |
-| Nguyễn Mai Nam Hải | DSC-MF-01/02, AI-01 planning | Cập nhật sau | 0 | 0 | Chưa đánh giá |
+| Mai Nguyễn Nam Hải | DSC-MF-01/02, AI-01 planning | Cập nhật sau | 0 | 0 | Chưa đánh giá |
 | Phan Đình Phát | DSC-MF-03/04, AI-02 planning | Cập nhật sau | 0 | 0 | Chưa đánh giá |
 
 Tính tiến độ theo checklist đã thống nhất và evidence có thể review; không tính bản nháp có sẵn là đóng góp mới của owner.
