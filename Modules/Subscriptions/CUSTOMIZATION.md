@@ -1,119 +1,71 @@
-git status# CUSTOMIZATION — SUB-PLAN
 
-## SUB-PLAN — Plan API & Schema Design
+# Khai báo custom Subscriptions
 
-### 1. Thông tin phân công
-
-| Thuộc tính | Nội dung |
-|---|---|
-| Mã công việc | `SUB-PLAN` |
-| Module | Subscriptions |
-| Phạm vi | Plan API & Schema Design (Member 1) |
-| Đầu ra | Migration, Validation, API Plan và API Contract |
-
-### 2. Truy vết yêu cầu
-
-- `SUB-FR-01`
-- `SUB-MF-01`
-- `SUB-AC-01`
-- `SUB-RQ-CORE-01`
-
-### 3. Mục tiêu
-
-Thiết kế cấu trúc dữ liệu và API quản lý gói dịch vụ (Plan), bảo đảm khả năng mở rộng, tính nhất quán dữ liệu, tuân thủ policy G0 và khả năng tương thích với nhiều hệ quản trị cơ sở dữ liệu (Multi-DBMS).
-
-### 4. Phạm vi thực hiện
-
-**4.1. Database Migration**
-
-Thiết kế migration cho bảng `plans`, bao gồm:
-
-- Primary Key (`id` dùng kiểu `BIGINT` tương thích khóa ngoại `plan_versions.plan_id`).
-- Các trường thông tin Plan (`code`, `name`, `description`).
-- Trạng thái Plan (`status`).
-- Unique Constraint và Index ngắn hơn 64 ký tự (`plans_code_unique`, `plans_status_index`).
-- Khả năng tương thích Multi-DBMS.
-
-**Yêu cầu bắt buộc:**
-
-- Không sử dụng DB `ENUM`.
-- Trạng thái lưu bằng kiểu `VARCHAR(30)` / `STRING`.
-- Giá trị trạng thái được kiểm soát bằng PHP Enum (`PlanStatus`) hoặc validation ở tầng ứng dụng.
-- Không sử dụng SQL đặc thù của một DBMS nếu chưa có phương án tương thích cho các DBMS mục tiêu.
-
-**4.2. Validation**
-
-Thiết kế validation cho dữ liệu Plan:
-
-- Kiểm tra trường bắt buộc.
-- Kiểm tra kiểu dữ liệu và độ dài.
-- Chuẩn hóa dữ liệu đầu vào trước khi validate (`code` trim + uppercase, `name` trim, `description` rỗng chuyển thành `null`).
-- Kiểm tra định dạng mã Plan.
-- Kiểm tra trạng thái hợp lệ (chỉ áp dụng khi đọc/lọc; tạo mới luôn mặc định `draft`).
-- Kiểm tra dữ liệu trùng lặp ở cả tầng Service và tầng Database (`UNIQUE`).
-- Không cho phép client tự truyền các trường do hệ thống quản lý (`id`, `status`, `created_at`, `updated_at`).
-
-**4.3. Plan API**
-
-Thiết kế API quản lý Plan (thống nhất tham số route `{id}` theo tài liệu yêu cầu):
-
-| Method | Endpoint | Chức năng |
-|---|---|---|
-| POST | `/api/plans` | Tạo Plan |
-| GET | `/api/plans` | Lấy danh sách Plan |
-| GET | `/api/plans/{id}` | Xem chi tiết Plan |
-
-**4.4. API Contract**
-
-Mỗi API phải xác định rõ:
-
-- Endpoint và HTTP Method.
-- Authentication (`auth:sanctum`) và Authorization (`module.active:Subscriptions` + Spatie Permission/Policy).
-- Request Header.
-- Request Parameters.
-- Request Body.
-- Validation Rules.
-- Response Structure.
-- HTTP Status Codes (phân biệt rõ `403` cho thiếu quyền module/hành động và `404` cho không tìm thấy/ngoài phạm vi bản ghi).
-- Error Response.
-
-### 5. Nguyên tắc thiết kế
-
-1. Sử dụng Laravel Migration và Schema Builder.
-2. Không sử dụng DB `ENUM`.
-3. Sử dụng kiểu dữ liệu phổ biến, hỗ trợ các DBMS mục tiêu (MySQL, PostgreSQL, SQL Server).
-4. Không phụ thuộc vào SQL đặc thù của một DBMS nếu chưa có phương án thay thế.
-5. Các ràng buộc dữ liệu quan trọng phải được bảo vệ ở tầng database (bắt `QueryException` để trả `409 Conflict` khi race condition).
-6. API sử dụng JSON làm định dạng trao đổi dữ liệu.
-7. Validation và API Contract phải thống nhất với cấu trúc database và các bảng liên quan (`plan_versions`, `plan_entitlements`, `plan_approvals`).
-8. Tuân thủ các policy G0 đã chốt trước khi triển khai code.
-
-### 6. Đầu ra
-
-| STT | Đầu ra | Nội dung |
-|---|---|---|
-| 1 | Plan Migration Design | Cấu trúc bảng `plans`, PK, Index, Unique Constraint |
-| 2 | Multi-DBMS Design | Kiểu dữ liệu và phương án tương thích DBMS |
-| 3 | Validation Design | Quy tắc chuẩn hóa và kiểm tra dữ liệu Plan |
-| 4 | Plan API Design | Thiết kế các API Plan |
-| 5 | API Contract | Request, Response, Status Code và Error Response |
-
-### 7. Acceptance Criteria
-
-- [x] Có thiết kế migration cho bảng `plans`.
-- [x] Migration không sử dụng DB `ENUM`.
-- [x] Kiểu dữ liệu được lựa chọn phù hợp với Multi-DBMS.
-- [x] Các khóa và ràng buộc dữ liệu được xác định rõ.
-- [x] Có validation đầy đủ cho dữ liệu Plan.
-- [x] Có API tạo Plan (`POST /api/plans`).
-- [x] Có API lấy danh sách Plan (`GET /api/plans`).
-- [x] Có API xem chi tiết Plan (`GET /api/plans/{id}`).
-- [x] Có API Contract cho từng API.
-- [x] Request và Response có cấu trúc thống nhất.
-- [x] Có quy định HTTP Status Code và Error Response.
-- [ ] Thiết kế được kiểm tra thực tế trên các DBMS mục tiêu đã thống nhất (MySQL, PostgreSQL, SQL Server).
-
-### 8. Trạng thái
-
-**Phạm vi:** `SUB-PLAN` — Plan API & Schema Design 
-**Trạng thái:** Đã hoàn thiện thiết kế, sẵn sàng triển khai code nhánh `feat/subscriptions-plan`.
+- Mã thay đổi / người phụ trách: SUB-G0-01 / Leader & Nhóm Subscriptions (5 TV)
+  - Leader: Chốt G0/ERD/Contract, Config/Options, Migration khung, Permission Seeder, Review & Squash Merge
+  - Tho (`feat/subscriptions-plan`): `sub_plans` Model, Service, Validation & API Plan
+  - Dung  (`feat/subscriptions-version`): `sub_plan_versions`, `sub_plan_entitlements`, bất biến lịch sử giá
+  - Ngan  (`feat/subscriptions-approval`): `sub_plan_approvals`, `sub_audits`, phân quyền duyệt, `409`/idempotency
+  - Binh (`feat/subscriptions-ui`): Blade UI + CSS/JS nội bộ (danh sách, form, chi tiết, lịch sử, nút duyệt)
+- FR, MF, AC liên quan:
+  - Sprint 1 (hiện tại): SUB-FR-01 | SUB-MF-01 | SUB-RQ-CORE-01 | SUB-AC-01
+  - Sprint 2 (dự kiến): SUB-FR-02 | SUB-MF-02 | SUB-RQ-CORE-02 | SUB-AC-02
+  - Các đợt sau: SUB-FR-03..05 (SUB-MF-03..05) và AI SUB-FR-06..07 (SUB-AI-01, SUB-AI-02)
+- Phần mềm tham khảo, phiên bản, URL, mục/trang và hành vi được dẫn chứng:
+  - Odoo 18 Subscriptions: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions.html
+  - Odoo 18 Scheduled actions: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions/scheduled_actions.html
+  - Odoo 18 Upselling: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions/upselling.html
+  - Odoo 18 Renewals: https://www.odoo.com/documentation/18.0/applications/sales/subscriptions/renewals.html
+  - D365 Customer Insights Churn: https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/sample-guide-predict-subscription-churn
+  - D365 Commerce Recommendations: https://learn.microsoft.com/en-us/dynamics365/commerce/personalized-recommendations
+- Phần giữ nguyên từ nguồn / phần đã chốt G0 bởi Leader:
+  - Grace window: 7 ngày sau hạn thanh toán (vẫn giữ quyền trong 7 ngày; quá 7 ngày chuyển Hết hạn và thu hồi quyền).
+  - Proration giữa kỳ: `(Giá mới - Giá cũ) * (Ngày còn lại / Tổng ngày kỳ)`, làm tròn `decimal(15,2)` (`ROUND_HALF_UP`); ngày hồi tố tạo phiếu điều chỉnh riêng, không sửa hóa đơn đã chốt.
+  - Tạm dừng vs Churn: tạm dừng tối đa 30 ngày/lần không thu phí và không tính churn; chỉ tính churn khi Hủy hoặc Hết hạn quá grace window; thanh toán trễ trong grace window rồi gia hạn không tính churn.
+  - Consent usage: cờ `usage_tracking_consent = true` mới đưa vào dữ liệu AI.
+  - Eligibility: gói đích đang Hiệu lực, cùng tiền tệ, không có hóa đơn quá hạn chưa thanh toán.
+  - **Quy ước thống nhất Sprint 1 (`SUB-MF-01`, giải quyết các điểm từng lệch ở `e39e17b`):**
+    - Chu kỳ thu phí: `day`, `month`, `year` (PHP Enum `BillingCycle`).
+    - Tiền tệ mặc định: `VND` (cho phép `VND`, `USD`); giá lưu `decimal(15,2)`, thiếu giá vẫn lưu được `draft` nhưng bắt buộc có giá khi `submit`.
+    - Trạng thái gói `Ngừng bán` (`retired`): đặt ở bảng `sub_plans` (PHP Enum `PlanStatus`: `draft`, `active`, `retired`), **không** đặt ở phiên bản.
+    - Trạng thái phiên bản (PHP Enum `PlanVersionStatus`): `draft`, `pending_approval`, `approved`, `published`, `rejected`. Khi bị `rejected`, **tạo phiên bản mới (`version_no + 1`)**, giữ nguyên lịch sử bản bị từ chối.
+- Phạm vi triển khai đợt này; phần chưa triển khai:
+  - **Sprint 1:** Hoàn thiện trọn luồng `SUB-MF-01` (Blade UI → API → Service → DB → Audit → Test).
+  - **Sprint 2:** `SUB-MF-02` (ký và kích hoạt hợp đồng idempotent).
+  - **Các đợt sau:** `SUB-MF-03..05`, huấn luyện & tích hợp `SUB-AI-01/02`.
+  - **Chưa triển khai (Won't have):** cổng thanh toán tự động bên ngoài (giữ trạng thái `pending` đối soát).
+- Route, method, tên route, request/response và lỗi:
+  - Prefix `/modules/subscriptions/*`, middleware `web`, `module.active:Subscriptions`, `auth`, `can:access Subscriptions`.
+  - API Sprint 1 đặt trong `Routes/web.php` dưới prefix `/modules/subscriptions/api/plans/...`.
+  - **Bắt buộc giữ nguyên** `ExampleRoutes::register('Subscriptions', 'subscriptions')` để bảo vệ `/modules/subscriptions/examples` và `tests/Training/verify.php`.
+  - Trả `403` khi thiếu quyền/sai vai trò, `404` khi tắt module hoặc không tìm thấy, `409` khi xung đột `revision`/khóa phiên bản đã công bố, `422` khi sai validation/idempotency.
+- Vai trò, permission, phạm vi doanh nghiệp/bản ghi:
+  - `access Subscriptions` (mở module) + 3 quyền chi tiết tạo bởi `Database/Seeders/SubscriptionsPermissionSeeder.php`:
+    - `subscriptions.plans.view`: xem danh sách, chi tiết, lịch sử.
+    - `subscriptions.plans.manage`: tạo/sửa nháp, tạo phiên bản mới, trình duyệt (Nhân viên hợp đồng).
+    - `subscriptions.plans.approve`: phê duyệt, từ chối, công bố, ngừng bán (Người duyệt/Kế toán).
+- Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:
+  - **Khóa tiền tố `sub_`, không dùng DB `ENUM` (chỉ dùng cột `string` + PHP Enum):**
+    - Sprint 1: `sub_plans`, `sub_plan_versions`, `sub_plan_entitlements`, `sub_plan_approvals`, `sub_audits`.
+    - Sprint 2+: `sub_subscriptions`, `sub_billing_periods` (unique `subscription_id, billing_period_key`), `sub_plan_changes`.
+  - Unique chính Sprint 1: `sub_plans.code`, `sub_plans.request_key`, `sub_plan_versions(plan_id, version_no)`, `sub_plan_versions(plan_id, request_key)`, `sub_plan_entitlements(plan_version_id, code)`, `sub_plan_approvals.idempotency_key`.
+  - Khách hàng tham chiếu từ CRM/Sales; hóa đơn đối soát với Invoicing (khi các module đó sẵn sàng; hiện để trạng thái `pending`).
+- Migration mới, chuyển đổi dữ liệu cũ, phục hồi và tương thích phiên bản:
+  - Đặt trong `Modules/Subscriptions/Database/Migrations/` (đã nạp qua `ModuleServiceProvider::boot()`).
+  - Tương thích MySQL/PostgreSQL/SQL Server (không dùng `ENUM`, tên index/FK ngắn dưới 64 ký tự).
+- Service, event/job, queue, timeout, retry, idempotency:
+  - Sprint 1 xử lý đồng bộ trong `DB::transaction()` + optimistic lock (`revision` → `409`) + `idempotency_key`/`request_key`.
+  - Các đợt sau (billing/AI): queue bất đồng bộ với `afterCommit()`, lưu trạng thái lỗi để retry.
+- Config/env mới, giá trị mặc định; không ghi secret:
+  - `Modules/Subscriptions/Config/options.php`, nạp vào `ModuleServiceProvider::register()` với namespace `subscriptions_options` (`grace_days = 7`, `max_pause_days = 30`, `default_currency = 'VND'`, `allowed_currencies = ['VND', 'USD']`, `billing_cycles = ['day', 'month', 'year']`, `page_size = 20`).
+- Module/API nội bộ phụ thuộc; hợp đồng tích hợp:
+  - CRM/Sales, Invoicing, AI (chạy nội bộ Docker, cấm gọi API ngoài).
+- Kiểm tra ánh xạ từng AC, dữ liệu kiểm tra và kết quả:
+  - Sprint 1: test matrix ánh xạ `SUB-FR-01 → SUB-MF-01 → SUB-AC-01` (happy path, bất biến phiên bản, `403`, `404`, `409`, `422`, idempotency, `sub_audits`, `tests/Training/verify.php`).
+  - Toàn phân hệ: bổ sung `SUB-AC-02..07` và 30 ca tích hợp/task AI.
+- Cách triển khai, smoke test và khôi phục:
+  - `php artisan migrate`, `php artisan db:seed --class='Modules\Subscriptions\Database\Seeders\SubscriptionsPermissionSeeder'`, `php artisan optimize:clear`, `php artisan modules:list`, `php artisan route:list --path=modules/subscriptions`, `php tests/Training/verify.php`.
+- Nếu có AI:
+  - `SUB-AI-01` (Classification: Macro-F1 >= 0.75, ECE <= 0.10; baseline Logistic Regression & RFM) & `SUB-AI-02` (Ranking: NDCG@5 >= 0.65, Recall@5 >= 0.80; baseline Rule threshold & Popularity). Chạy 100% nội bộ Docker, có manifest/checksum và kiểm tra chặn egress.
+- Người review / Leader tích hợp / PR: Leader team (squash merge PR từ fork theo thứ tự: Tho → Dung → Ngan → Binh).
+Chi tiết API Contract & JSON mẫu: API_CONTRACT.md.
