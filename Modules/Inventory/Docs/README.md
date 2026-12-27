@@ -13,3 +13,10 @@
 | Xử lý dữ liệu | [Chuẩn hóa dữ liệu mẫu theo ngày và tuần, kèm kiểm thử](../AI/data/README.md) |
 
 Giao diện mở bằng trình duyệt trên máy sau khi tải về. Dữ liệu dùng thử được tạo riêng để kiểm tra logic. Các bước chạy ERP.Core trên máy nhóm và xác minh nguồn dữ liệu thật đang chờ thực hiện. Phạm vi tuần này chưa gồm lập trình các phiếu nghiệp vụ, chạy migration mới hoặc huấn luyện mô hình.
+## Phân công nhiệm vụ Tuần 1
+
+| Thành viên | Nhiệm vụ |
+|---|---|
+| Khánh - Leader (TV1) | Thiết lập dự án, phân tích yêu cầu, thiết kế CSDL và tích hợp bài làm |
+| Toàn (TV2) | Phân tích nghiệp vụ xuất kho, khảo sát dữ liệu AI dự báo nhu cầu |
+| Thái Dương (TV3) | Phân tích nghiệp vụ kiểm kê, khảo sát dữ liệu AI phát hiện bất thường |
