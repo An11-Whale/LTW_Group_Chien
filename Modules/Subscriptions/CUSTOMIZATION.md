@@ -66,6 +66,3 @@
 - Cách triển khai, smoke test và khôi phục:
   - `php artisan migrate`, `php artisan db:seed --class='Modules\Subscriptions\Database\Seeders\SubscriptionsPermissionSeeder'`, `php artisan optimize:clear`, `php artisan modules:list`, `php artisan route:list --path=modules/subscriptions`, `php tests/Training/verify.php`.
 - Nếu có AI:
-  - `SUB-AI-01` (Classification: Macro-F1 >= 0.75, ECE <= 0.10; baseline Logistic Regression & RFM) & `SUB-AI-02` (Ranking: NDCG@5 >= 0.65, Recall@5 >= 0.80; baseline Rule threshold & Popularity). Chạy 100% nội bộ Docker, có manifest/checksum và kiểm tra chặn egress.
-- Người review / Leader tích hợp / PR: Leader team (squash merge PR từ fork theo thứ tự: Tho → Dung → Ngan → Binh).
-Chi tiết API Contract & JSON mẫu: API_CONTRACT.md.
