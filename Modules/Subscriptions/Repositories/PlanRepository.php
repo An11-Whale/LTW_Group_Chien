@@ -1,24 +1,19 @@
 <?php
 
-namespace Modules\\Subscriptions\\Repositories;
+namespace Modules\Subscriptions\Repositories;
 
-use Illuminate\\Contracts\\Pagination\\LengthAwarePaginator;
-use Illuminate\\Database\\Eloquent\\Builder;
-use Modules\\Subscriptions\\Models\\Plan;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Modules\Subscriptions\Models\Plan;
 
 class PlanRepository
 {
-    /**
-     * Check whether a normalized plan code is already in use.
-     */
     public function existsByCode(string $code): bool
     {
         return Plan::query()->where('code', $code)->exists();
     }
 
     /**
-     * Persist a new plan with its system-managed attributes.
-     *
      * @param array{code: string, name: string, description: string|null, status: mixed, revision: int, created_by: int|null} $attributes
      */
     public function create(array $attributes): Plan
@@ -36,8 +31,6 @@ class PlanRepository
     }
 
     /**
-     * Return a paginated and filtered list of plans.
-     *
      * @param array{q?: string|null, status?: string|null, sort?: string, direction?: string, per_page?: int} $filters
      */
     public function paginate(array $filters): LengthAwarePaginator
