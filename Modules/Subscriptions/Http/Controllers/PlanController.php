@@ -1,14 +1,14 @@
 <?php
 
-namespace Modules\\Subscriptions\\Http\\Controllers;
+namespace Modules\Subscriptions\Http\Controllers;
 
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Validator;
-use Illuminate\\Validation\\Rule;
-use Modules\\Subscriptions\\Enums\\PlanStatus;
-use Modules\\Subscriptions\\Http\\Requests\\StorePlanRequest;
-use Modules\\Subscriptions\\Services\\PlanService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Modules\Subscriptions\Enums\PlanStatus;
+use Modules\Subscriptions\Http\Requests\StorePlanRequest;
+use Modules\Subscriptions\Services\PlanService;
 
 class PlanController
 {
