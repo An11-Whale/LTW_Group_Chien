@@ -1,0 +1,6 @@
+- TV1 (Leader): ModuleServiceProvider, SignRoleSeeder (3 vai trò nền tảng), SignPermissionSeeder, CORE_ERD.md, sign_erd.puml, CUSTOMIZATION.md (v1.1 - lộ trình 5 tuần), APPROVAL.md (10 chính sách G0), REPOSITORY_SETUP.md, WEEK1_DIVISION.md, API_CONTRACT.md, DATABASE_SCHEMA.md + code/migration/test nền SIG-MF-01 & SIG-MF-02.
+- TV2: Thiết kế CSDL (sign_decisions), hợp đồng API (5 endpoint MF-03) và phác thảo UI/wireframe cho SIG-MF-03 (Modules/Sign/Docs/mf03/).
+- TV3: Thiết kế nghiệp vụ, CSDL (sign_evidences), ERD mở rộng, wireframe và hợp đồng tích hợp (7 endpoint MF-04/05) cho SIG-MF-04 và SIG-MF-05 (Modules/Sign/Docs/mf04_05/).
+- TV4: Kế hoạch thực nghiệm (experiment_protocol.md), hướng dẫn gán nhãn (LABELING_GUIDE.md), báo cáo Tuần 1, biểu đồ/script khảo sát, contract_validator và manifest_extraction.json cho SIG-AI-01 (Modules/Sign/AI/ai01/, không kèm PDF/CSV thô).
+- TV5: Kế hoạch thực nghiệm (experiment_protocol.md), config schema nhãn & playbook, tài liệu khảo sát dữ liệu, báo cáo Tuần 1, script kiểm tra leakage, contract_validator và manifest_playbook_review.json cho SIG-AI-02 (Modules/Sign/AI/ai02/, không kèm PDF/CSV/XLSX thô).
+- Kiểm tra an toàn: 91/91 tệp nằm gọn trong Modules/Sign/, 0 tệp ngoài phân hệ, 0 xung đột.
