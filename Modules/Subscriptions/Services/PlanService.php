@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\\Subscriptions\\Services;
+namespace Modules\Subscriptions\Services;
 
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Contracts\\Pagination\\LengthAwarePaginator;
-use Modules\\Subscriptions\\Enums\\PlanStatus;
-use Modules\\Subscriptions\\Exceptions\\PlanCodeConflictException;
-use Modules\\Subscriptions\\Models\\Plan;
-use Modules\\Subscriptions\\Repositories\\PlanRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\QueryException;
+use Modules\Subscriptions\Enums\PlanStatus;
+use Modules\Subscriptions\Exceptions\PlanCodeConflictException;
+use Modules\Subscriptions\Models\Plan;
+use Modules\Subscriptions\Repositories\PlanRepository;
 
 class PlanService
 {
