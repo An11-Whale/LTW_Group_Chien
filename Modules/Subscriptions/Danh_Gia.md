@@ -1,0 +1,6 @@
+Thành phần	Tiến độ	Hiện trạng thực tế trong code
+Nền Leader (Ngày 1)	100% → bị mất 1 phần CUSTOMIZATION.md	Có đủ Config, Options, Enums, ERD, API Contract, Migration gộp sub_*, Seeder. (Lưu ý: PR #6 vừa xóa mất 68 dòng trong CUSTOMIZATION.md!)
+Member 1 — Plan (PR #3)	~85%	Đã có Models/Plan.php, PlanRepository, PlanService, PlanController (index, store, show), StorePlanRequest, Routes/api.php, PLAN_DESIGN.md, TESTING.md. Thiếu PATCH sửa gói nháp và POST .../retire ngừng bán.
+Member 3 — Approval (PR #4)	~95%	Đã có SubPlanApproval, ApprovalAction, ApprovalStateMachine, PlanApprovalService, PlanApprovalRepository, PlanApprovalController, 4 FormRequest, Routes/web.php (submit/approve/reject/publish), APPROVAL_DESIGN.md, 3 file test verify*.php + PDF kết quả.
+Member 2 — Version & Entitlement	0%	PR #6 (feat/subscriptions-version) không chứa file code nào (chỉ xóa 68 dòng CUSTOMIZATION.md). Chưa có SubPlanVersion, SubPlanEntitlement, PlanVersionService, PlanVersionController.
+Member 4 — Blade UI	0%	Chưa có thư mục Resources/views/. Routes/web.php vẫn redirect /modules/subscriptions về /examples.
