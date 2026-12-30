@@ -3,11 +3,27 @@ use Modules\Subscriptions\Http\Controllers\PlanController;
 use Illuminate\Support\Facades\Route;
 use App\Training\Routes as ExampleRoutes;
 use Modules\Subscriptions\Http\Controllers\PlanApprovalController;
+use Modules\Subscriptions\Http\Controllers\PlanVersionController;
+use Modules\Subscriptions\Http\Controllers\PlanPageController;
 
 // Giữ nguyên route Examples của Leader.
-Route::redirect('/modules/subscriptions', '/modules/subscriptions/examples')
-    ->middleware(['auth', 'can:access Subscriptions'])
-    ->name('modules.subscriptions.index');
+Route::middleware(['auth', 'can:access Subscriptions'])
+    ->prefix('modules/subscriptions')
+    ->name('modules.subscriptions.')
+    ->group(function (): void {
+        Route::get('/', [PlanPageController::class, 'index'])
+            ->middleware('can:subscriptions.plans.view')
+            ->name('index');
+
+        Route::get('/plans/create', [PlanPageController::class, 'create'])
+            ->middleware('can:subscriptions.plans.manage')
+            ->name('plans.create');
+
+        Route::get('/plans/{plan}', [PlanPageController::class, 'show'])
+            ->whereNumber('plan')
+            ->middleware('can:subscriptions.plans.view')
+            ->name('plans.show');
+    });
 
 ExampleRoutes::register('Subscriptions', 'subscriptions');
 
@@ -31,6 +47,29 @@ Route::prefix('modules/subscriptions/api/plans')
             ->whereNumber('id')
             ->middleware('can:subscriptions.plans.view')
             ->name('show');
+                Route::get('{plan}/versions', [PlanVersionController::class, 'index'])
+            ->whereNumber('plan')
+            ->middleware('can:subscriptions.plans.view')
+            ->name('versions.index');
+
+        Route::post('{plan}/versions', [PlanVersionController::class, 'store'])
+            ->whereNumber('plan')
+            ->middleware('can:subscriptions.plans.manage')
+            ->name('versions.store');
+
+        Route::patch('{plan}/versions/{version}', [PlanVersionController::class, 'update'])
+            ->whereNumber(['plan', 'version'])
+            ->middleware('can:subscriptions.plans.manage')
+            ->name('versions.update');
+                Route::patch('{id}', [PlanController::class, 'update'])
+            ->whereNumber('id')
+            ->middleware('can:subscriptions.plans.manage')
+            ->name('update');
+
+        Route::post('{id}/retire', [PlanController::class, 'retire'])
+            ->whereNumber('id')
+            ->middleware('can:subscriptions.plans.approve')
+            ->name('retire');
         // Submit: cần quyền quản lý Plan.
         Route::post(
             '{plan}/versions/{version}/submit',

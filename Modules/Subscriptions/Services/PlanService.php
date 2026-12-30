@@ -8,6 +8,8 @@ use Modules\Subscriptions\Enums\PlanStatus;
 use Modules\Subscriptions\Exceptions\PlanCodeConflictException;
 use Modules\Subscriptions\Models\Plan;
 use Modules\Subscriptions\Repositories\PlanRepository;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class PlanService
 {
@@ -69,5 +71,89 @@ class PlanService
 
         return in_array($sqlState, ['23000', '23505'], true)
             && str_contains($message, 'sub_plans_code_unique');
+    }
+        public function update(int $id, array $data, ?int $actorId = null): Plan
+    {
+        return DB::transaction(function () use ($id, $data, $actorId): Plan {
+            $plan = $this->plans->findForUpdateOrFail($id);
+
+            if ($plan->status === PlanStatus::Retired) {
+                throw new RuntimeException('INVALID_STATE_TRANSITION', 409);
+            }
+
+            if ((int) $data['expected_revision'] !== (int) $plan->revision) {
+                throw new RuntimeException('REVISION_CONFLICT', 409);
+            }
+
+            $before = $plan->toArray();
+
+            if (array_key_exists('name', $data)) {
+                $plan->name = trim((string) $data['name']);
+            }
+            if (array_key_exists('description', $data)) {
+                $desc = $data['description'] !== null ? trim((string) $data['description']) : null;
+                $plan->description = $desc === '' ? null : $desc;
+            }
+
+            $plan->updated_by = $actorId;
+            $plan->revision = $plan->revision + 1;
+            $plan->save();
+
+            $this->recordAudit($plan->id, 'updated', $before, $plan->toArray(), null, $actorId);
+
+            return $plan->refresh();
+        });
+    }
+
+    public function retire(int $id, array $data, ?int $actorId = null): Plan
+    {
+        return DB::transaction(function () use ($id, $data, $actorId): Plan {
+            $plan = $this->plans->findForUpdateOrFail($id);
+
+            if ($plan->status === PlanStatus::Retired) {
+                throw new RuntimeException('INVALID_STATE_TRANSITION', 409);
+            }
+
+            if ((int) $data['expected_revision'] !== (int) $plan->revision) {
+                throw new RuntimeException('REVISION_CONFLICT', 409);
+            }
+
+            $before = $plan->toArray();
+            $plan->status = PlanStatus::Retired;
+            $plan->updated_by = $actorId;
+            $plan->revision = $plan->revision + 1;
+            $plan->save();
+
+            $this->recordAudit(
+                $plan->id,
+                'retired',
+                $before,
+                $plan->toArray(),
+                $data['reason'] ?? null,
+                $actorId
+            );
+
+            return $plan->refresh();
+        });
+    }
+
+    private function recordAudit(
+        int $entityId,
+        string $action,
+        ?array $before,
+        array $after,
+        ?string $reason,
+        ?int $actorId
+    ): void {
+        DB::table('sub_audits')->insert([
+            'entity_type' => 'sub_plan',
+            'entity_id' => $entityId,
+            'action' => $action,
+            'before_state' => $before === null ? null : json_encode($before, JSON_UNESCAPED_UNICODE),
+            'after_state' => json_encode($after, JSON_UNESCAPED_UNICODE),
+            'reason' => $reason,
+            'actor_id' => $actorId,
+            'created_at' => now(),
+        ]);
     }
 }

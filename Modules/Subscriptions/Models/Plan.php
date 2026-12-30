@@ -4,6 +4,8 @@ namespace Modules\Subscriptions\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Modules\Subscriptions\Enums\PlanStatus;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Plan extends Model
 {
@@ -23,5 +25,15 @@ class Plan extends Model
             'revision' => 'integer',
             'created_by' => 'integer',
         ];
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(SubPlanVersion::class, 'plan_id')->orderByDesc('version_no');
+    }
+
+    public function activeVersion(): BelongsTo
+    {
+        return $this->belongsTo(SubPlanVersion::class, 'active_version_id');
     }
 }

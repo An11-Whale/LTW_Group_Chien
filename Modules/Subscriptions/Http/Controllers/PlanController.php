@@ -9,6 +9,9 @@ use Illuminate\Validation\Rule;
 use Modules\Subscriptions\Enums\PlanStatus;
 use Modules\Subscriptions\Http\Requests\StorePlanRequest;
 use Modules\Subscriptions\Services\PlanService;
+use Modules\Subscriptions\Http\Requests\RetirePlanRequest;
+use Modules\Subscriptions\Http\Requests\UpdatePlanRequest;
+use RuntimeException;
 
 class PlanController
 {
@@ -59,5 +62,56 @@ class PlanController
         $plan = $service->findOrFail($id);
 
         return response()->json(['data' => $plan]);
+    }
+        public function update(UpdatePlanRequest $request, int $id, PlanService $service): JsonResponse
+    {
+        try {
+            $actorId = $request->user()?->getAuthIdentifier();
+            $plan = $service->update(
+                $id,
+                $request->validated(),
+                $actorId === null ? null : (int) $actorId
+            );
+
+            return response()->json(['data' => $plan]);
+        } catch (RuntimeException $e) {
+            if ($e->getCode() === 409) {
+                return response()->json([
+                    'message' => $e->getMessage() === 'INVALID_STATE_TRANSITION'
+                        ? 'Không thể chỉnh sửa gói đã ngừng bán.'
+                        : 'Gói đã thay đổi bởi người dùng khác. Vui lòng tải lại.',
+                    'error_code' => $e->getMessage(),
+                    'errors' => (object) [],
+                ], 409);
+            }
+
+            throw $e;
+        }
+    }
+
+    public function retire(RetirePlanRequest $request, int $id, PlanService $service): JsonResponse
+    {
+        try {
+            $actorId = $request->user()?->getAuthIdentifier();
+            $plan = $service->retire(
+                $id,
+                $request->validated(),
+                $actorId === null ? null : (int) $actorId
+            );
+
+            return response()->json(['data' => $plan]);
+        } catch (RuntimeException $e) {
+            if ($e->getCode() === 409) {
+                return response()->json([
+                    'message' => $e->getMessage() === 'INVALID_STATE_TRANSITION'
+                        ? 'Gói đã ở trạng thái ngừng bán.'
+                        : 'Gói đã thay đổi bởi người dùng khác. Vui lòng tải lại.',
+                    'error_code' => $e->getMessage(),
+                    'errors' => (object) [],
+                ], 409);
+            }
+
+            throw $e;
+        }
     }
 }
