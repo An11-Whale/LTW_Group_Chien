@@ -22,9 +22,3 @@
 | 10 | FK delete policy và index phụ | Không cascade xóa dữ liệu hợp đồng/lịch sử đã phát sinh; chỉ thêm index phụ khi có query/workload. | Yêu cầu bảo toàn snapshot/evidence; tiêu chuẩn Multi-DBMS và giới hạn tên FK/index dưới 64 ký tự. | Leader/Backend/T13 chốt hành vi tương thích ba DBMS và index theo truy vấn thật. |
 
 **Cách đọc trạng thái:** hiện trạng MF-01 được ghi tại mục 2.2 của file T07; các bảng/constraint MF-02 trong mục 3–4 của file đó là phương án đề xuất, chưa phải migration. Riêng `sub_billing_periods`, `CUSTOMIZATION.md` định hướng tên bảng và business key nhưng T07 không khẳng định bảng đã được migrate.
-
-## Nội dung gửi Leader
-
-> Em đã đối chiếu T07 với phân công và chuẩn kỹ thuật trong PDF nhóm, nghiệp vụ SUB-MF-02/MF-03 trong tài liệu tổng hợp, cùng naming/schema MF-01 trên main. Em đề xuất dùng `sub_subscriptions` làm bảng hồ sơ, snapshot điều khoản ban đầu 1:1 theo T05, tách confirmation khỏi audit, tái sử dụng `sub_audits`, và chỉ thể hiện `sub_billing_periods` ở mức quan hệ/unique key để không lấn sang MF-03. Các điểm phụ thuộc CRM, Backend và policy nghiệp vụ được tách thành câu hỏi review. Nhờ Leader/BE phản hồi các quyết định trong brief trước khi khóa thiết kế và chuyển sang T13.
-
-**Lưu ý trạng thái:** Đây là đề xuất của Member Database, không phải biên bản Leader phê duyệt. Chưa có migration, thay đổi code hoặc thao tác Git nào được thực hiện khi soạn bản review này.
