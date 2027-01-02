@@ -213,7 +213,7 @@ Không đưa permission vào ActorContext từ request body. Permission phải �
 ~~~mermaid
 sequenceDiagram
 autonumber
-actor Actor as Customer / Contract Staff
+actor Caller as Customer / Contract Staff
 participant HTTP as Controller + FormRequest
 participant S as SubscriptionContractService
 participant E as CustomerEligibilityChecker
@@ -224,7 +224,7 @@ participant R as ContractRepository
 participant SNAP as SubscriptionSnapshotBuilder
 participant AUD as SubscriptionAuditWriter
 
-Actor->>HTTP: POST create contract + request_key
+Caller->>HTTP: POST create contract + request_key
 HTTP->>HTTP: Authenticate, authorize create, validate input/ownership
 HTTP->>S: create(data, trusted ActorContext)
 S->>E: assertEligible(customer, actor)
@@ -260,7 +260,7 @@ HTTP-->>Actor: 201 + data envelope
 ~~~mermaid
 sequenceDiagram
 autonumber
-actor Actor as Customer / Authorized Staff
+actor Caller as Customer / Authorized Staff
 participant HTTP as Controller + FormRequest
 participant S as SubscriptionContractService
 participant R as ContractRepository
@@ -269,7 +269,7 @@ participant CE as ConfirmationEvidenceChecker
 participant AC as ActivationConditionChecker
 participant AUD as SubscriptionAuditWriter
 
-Actor->>HTTP: POST confirm + expected_revision + evidence_ref
+Caller->>HTTP: POST confirm + expected_revision + evidence_ref
 HTTP->>HTTP: Authenticate, authorize confirm, validate ownership/input
 HTTP->>S: confirm(contractId, data, trusted ActorContext)
 S->>TX: transaction begin
@@ -304,7 +304,7 @@ HTTP-->>Actor: 200 + data envelope
 ~~~mermaid
 sequenceDiagram
 autonumber
-actor Actor as Approver / Accountant / Trusted System
+actor Caller as Approver / Accountant / Trusted System
 participant HTTP as Controller / Verified Callback Adapter
 participant S as SubscriptionContractService
 participant I as IdempotencyService
@@ -316,7 +316,7 @@ participant ENT as SubscriptionEntitlementProvisioner
 participant BILL as InitialBillingScheduleCreator
 participant AUD as SubscriptionAuditWriter
 
-Actor->>HTTP: POST activate + idempotency_key + evidence_ref
+Caller->>HTTP: POST activate + idempotency_key + evidence_ref
 HTTP->>HTTP: Authenticate callback or authorize activate; validate ownership/scope
 HTTP->>S: activate(contractId, data, trusted ActorContext)
 S->>I: claim(activation scope, key, fingerprint)
