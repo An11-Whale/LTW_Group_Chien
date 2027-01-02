@@ -325,7 +325,7 @@ S->>I: claim(activation scope, key, fingerprint)
 I-->>S: New request / Replay / Conflict
 alt Replay
   S-->>HTTP: Stored result
-  HTTP-->>Caller: Existing result; no repeated side effects
+  HTTP-->>Caller: Existing result, no repeated side effects
 else New request
   S->>TX: transaction begin
   S->>R: lockForActivation(contractId)
