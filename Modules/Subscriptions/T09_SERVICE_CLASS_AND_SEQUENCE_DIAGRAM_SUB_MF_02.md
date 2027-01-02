@@ -339,7 +339,7 @@ else New request
     S->>I: complete(key, Pending result)
     S->>AUD: record(ActivationPending, reason)
     S->>TX: commit pending outcome only
-    S-->>HTTP: Pending result; no entitlement/schedule
+    S-->>HTTP: Pending result, no entitlement or schedule
     HTTP-->>Caller: Pending response
   else Condition met
     S->>R: transition to Active + increment revision
@@ -351,7 +351,7 @@ else New request
     S->>AUD: record(Activated, evidence, actor)
     S->>TX: commit
     S-->>HTTP: SubscriptionResult(active)
-    HTTP-->>Caller: 200/201 + data envelope
+    HTTP-->>Caller: Success response with data envelope
   end
 end
 ~~~
