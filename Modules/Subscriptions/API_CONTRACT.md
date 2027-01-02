@@ -133,3 +133,28 @@
 | `404` | `NOT_FOUND` | Tắt module hoặc không tìm thấy bản ghi |
 | `409` | `REVISION_CONFLICT` / `VERSION_IMMUTABLE` / `INVALID_STATE_TRANSITION` | Xung đột 2 tab, sửa bản đã khóa hoặc nhảy trạng thái |
 | `422` | `VALIDATION_ERROR` / `MISSING_BILLING_TERMS` | Dữ liệu sai, thiếu `reason` khi reject hoặc thiếu `price`/`billing_cycle`/`effective_from` khi submit |
+## SUB-MF-02 — Ký và kích hoạt hợp đồng đăng ký
+
+Prefix: `/modules/subscriptions/api/contracts` (middleware: `web`, `module.active:Subscriptions`, `auth`, `can:access Subscriptions`)
+
+1. **Danh sách / Chi tiết hợp đồng**
+   - `GET /modules/subscriptions/api/contracts` (quyền: `subscriptions.contracts.view`)
+   - `GET /modules/subscriptions/api/contracts/{id}` (quyền: `subscriptions.contracts.view`)
+
+2. **Tạo hợp đồng nháp (BR-01, BR-02, BR-05)**
+   - `POST /modules/subscriptions/api/contracts` (quyền: `subscriptions.contracts.create`)
+   - Request JSON: `{ "customer_id": 1, "plan_id": 1, "start_date": "2027-01-05", "end_date": "2028-01-05", "request_key": "uuid-..." }`
+   - Lưu ý: Trùng `request_key` trả về `200` với hợp đồng đã tạo; gói chưa `active`/`published` trả `422`.
+
+3. **Xác nhận / Ký hợp đồng (BR-03, BR-06)**
+   - `POST /modules/subscriptions/api/contracts/{id}/confirm` (quyền: `subscriptions.contracts.confirm`)
+   - Request JSON: `{ "revision": 1, "confirmation_note": "Khách đã ký xác nhận" }`
+   - Lưu ý: Lệch `revision` hoặc sai trạng thái trả `409 Conflict`.
+
+4. **Xác nhận thu đầu & Kích hoạt (BR-04, BR-05, BR-06)**
+   - `POST /modules/subscriptions/api/contracts/{id}/activate` (quyền: `subscriptions.contracts.activate`)
+   - Request JSON: `{ "revision": 2, "first_payment_verified": true, "idempotency_key": "pay-uuid-..." }`
+   - Lưu ý:
+     - `first_payment_verified = false`: chuyển `pending_activation`, **không cấp quyền lợi**.
+     - `first_payment_verified = true`: chuyển `active`, cấp `sub_subscription_entitlements` + tạo `sub_billing_periods` kỳ đầu.
+     - Trùng `idempotency_key`: trả `200` với hợp đồng hiện có, **không nhân đôi quyền lợi**.

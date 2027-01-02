@@ -15,6 +15,11 @@ class SubscriptionsPermissionSeeder extends Seeder
             'subscriptions.plans.view',
             'subscriptions.plans.manage',
             'subscriptions.plans.approve',
+            // Quyền cho SUB-MF-02
+            'subscriptions.contracts.view',
+            'subscriptions.contracts.create',
+            'subscriptions.contracts.confirm',
+            'subscriptions.contracts.activate',
         ];
 
         foreach ($permissions as $permission) {
