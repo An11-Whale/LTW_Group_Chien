@@ -225,7 +225,8 @@ participant SNAP as SubscriptionSnapshotBuilder
 participant AUD as SubscriptionAuditWriter
 
 Caller->>HTTP: POST create contract + request_key
-HTTP->>HTTP: Authenticate, authorize create, validate input/ownership
+HTTP->>HTTP: Authenticate and authorize create
+HTTP->>HTTP: Validate input and ownership
 HTTP->>S: create(data, trusted ActorContext)
 S->>E: assertEligible(customer, actor)
 E-->>S: EligibilityResult
@@ -233,7 +234,6 @@ S->>P: resolve(plan, version, server time)
 P-->>S: EffectivePlan
 S->>I: claim(create scope, request_key, fingerprint)
 I-->>S: New request / Replay / Conflict
-Note over S,I: Claim phải có unique constraint; trạng thái in-progress có recovery policy
 S->>TX: transaction begin
 S->>SNAP: build(EffectivePlan, agreed terms)
 SNAP-->>S: Immutable snapshot DTO
@@ -245,7 +245,7 @@ S->>I: complete(request_key, stored result)
 I-->>S: Result stored
 S->>TX: commit
 S-->>HTTP: SubscriptionResult(created)
-HTTP-->>Actor: 201 + data envelope
+HTTP-->>Caller: 201 + data envelope
 ~~~
 
 ### 4.2. Replay và lỗi
@@ -270,7 +270,8 @@ participant AC as ActivationConditionChecker
 participant AUD as SubscriptionAuditWriter
 
 Caller->>HTTP: POST confirm + expected_revision + evidence_ref
-HTTP->>HTTP: Authenticate, authorize confirm, validate ownership/input
+HTTP->>HTTP: Authenticate and authorize confirm
+HTTP->>HTTP: Validate ownership and input
 HTTP->>S: confirm(contractId, data, trusted ActorContext)
 S->>TX: transaction begin
 S->>R: find contract
@@ -292,7 +293,7 @@ end
 AUD-->>S: Recorded
 S->>TX: commit
 S-->>HTTP: SubscriptionResult(confirmed/pending_activation)
-HTTP-->>Actor: 200 + data envelope
+HTTP-->>Caller: 200 + data envelope
 ~~~
 
 **Concurrency:** cập nhật phải có điều kiện revision nguyên tử (ví dụ update where id + expected_revision, sau đó tăng revision và kiểm tra affected rows). Không chỉ đọc revision rồi update không điều kiện. Có thể dùng row lock trong transaction nếu T07/DBMS và team chọn; không trộn hai chiến lược mà không định nghĩa rõ.
@@ -317,13 +318,14 @@ participant BILL as InitialBillingScheduleCreator
 participant AUD as SubscriptionAuditWriter
 
 Caller->>HTTP: POST activate + idempotency_key + evidence_ref
-HTTP->>HTTP: Authenticate callback or authorize activate; validate ownership/scope
+HTTP->>HTTP: Authenticate callback or authorize activate
+HTTP->>HTTP: Validate ownership and scope
 HTTP->>S: activate(contractId, data, trusted ActorContext)
 S->>I: claim(activation scope, key, fingerprint)
 I-->>S: New request / Replay / Conflict
 alt Replay
   S-->>HTTP: Stored result
-  HTTP-->>Actor: Existing result; no repeated side effects
+  HTTP-->>Caller: Existing result; no repeated side effects
 else New request
   S->>TX: transaction begin
   S->>R: lockForActivation(contractId)
@@ -338,7 +340,7 @@ else New request
     S->>AUD: record(ActivationPending, reason)
     S->>TX: commit pending outcome only
     S-->>HTTP: Pending result; no entitlement/schedule
-    HTTP-->>Actor: Pending response
+    HTTP-->>Caller: Pending response
   else Condition met
     S->>R: transition to Active + increment revision
     S->>ENT: provisionOnce(contract snapshot)
@@ -349,7 +351,7 @@ else New request
     S->>AUD: record(Activated, evidence, actor)
     S->>TX: commit
     S-->>HTTP: SubscriptionResult(active)
-    HTTP-->>Actor: 200/201 + data envelope
+    HTTP-->>Caller: 200/201 + data envelope
   end
 end
 ~~~
