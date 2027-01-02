@@ -88,6 +88,10 @@ class ActivationConditionChecker {
   +check(contract, evidenceRef) ActivationCheckResult
 }
 
+class ConfirmationEvidenceChecker {
+  +validate(contract, confirmationData) EvidenceCheckResult
+}
+
 class SubscriptionEntitlementProvisioner {
   +provisionOnce(contract) ProvisioningResult
 }
@@ -153,6 +157,7 @@ SubscriptionContractService --> EffectivePlanResolver
 SubscriptionContractService --> CustomerEligibilityChecker
 SubscriptionContractService --> SubscriptionSnapshotBuilder
 SubscriptionContractService --> ActivationConditionChecker
+SubscriptionContractService --> ConfirmationEvidenceChecker
 SubscriptionContractService --> SubscriptionEntitlementProvisioner
 SubscriptionContractService --> InitialBillingScheduleCreator
 SubscriptionContractService --> SubscriptionAuditWriter
@@ -162,6 +167,7 @@ SubscriptionContractService --> DBTransactionManager
 
 EffectivePlanResolver --> PlanReadRepository
 ActivationConditionChecker --> EvidenceRepository
+ConfirmationEvidenceChecker --> EvidenceRepository
 SubscriptionEntitlementProvisioner --> EntitlementRepository
 InitialBillingScheduleCreator --> BillingScheduleRepository
 SubscriptionAuditWriter --> AuditRepository
@@ -179,6 +185,7 @@ IdempotencyService --> IdempotencyRepository
 | EffectivePlanResolver | Xác minh plan active, version published và effective window theo BR-01 | Không tự publish hoặc sửa Plan |
 | CustomerEligibilityChecker | Đọc nguồn xác minh khách hàng authoritative đã được chốt | Không suy diễn từ users.email_verified_at |
 | SubscriptionSnapshotBuilder | Tạo snapshot bất biến từ Plan Version và terms được duyệt | Không đọc lại giá hiện tại để tái dựng hợp đồng lịch sử |
+| ConfirmationEvidenceChecker | Kiểm tra evidence xác nhận/ký theo policy đã duyệt | Không tự định nghĩa chữ ký điện tử hoặc chấp nhận evidence không authoritative |
 | ActivationConditionChecker | Xác minh evidence thu đầu/ủy quyền theo BR-04 | Không tự thu tiền hoặc coi pending là success |
 | SubscriptionEntitlementProvisioner | Cấp quyền theo snapshot, bảo đảm một lần | Không cấp quyền trước activation gate |
 | InitialBillingScheduleCreator | Tạo lịch ban đầu đúng một lần theo ranh giới SUB-MF-03 | Không tự phát hành invoice/thu tiền nếu chưa thuộc contract tích hợp |
@@ -224,15 +231,18 @@ S->>E: assertEligible(customer, actor)
 E-->>S: EligibilityResult
 S->>P: resolve(plan, version, server time)
 P-->>S: EffectivePlan
-S->>I: begin(create scope, request_key, fingerprint)
-I-->>S: New request
+S->>I: claim(create scope, request_key, fingerprint)
+I-->>S: New request / Replay / Conflict
+Note over S,I: Claim phải có unique constraint; trạng thái in-progress có recovery policy
 S->>TX: transaction begin
 S->>SNAP: build(EffectivePlan, agreed terms)
 SNAP-->>S: Immutable snapshot DTO
-S->>R: create(contract + snapshot + initial revision)
+S->>R: create contract aggregate + snapshot + initial revision
 R-->>S: Contract
-S->>AUD: record(Created, actor, snapshot ref)
+S->>AUD: record(Created, actor, snapshot reference)
 AUD-->>S: Recorded
+S->>I: complete(request_key, stored result)
+I-->>S: Result stored
 S->>TX: commit
 S-->>HTTP: SubscriptionResult(created)
 HTTP-->>Actor: 201 + data envelope
@@ -242,7 +252,7 @@ HTTP-->>Actor: 201 + data envelope
 - Cùng request_key + cùng payload fingerprint: trả kết quả hợp đồng đã tạo; không tạo contract/snapshot/audit trùng.
 - Cùng key + fingerprint khác: trả conflict theo error contract BE-2/Leader duyệt.
 - Plan không hiệu lực hoặc customer không đủ điều kiện: từ chối trước khi tạo contract.
-- Nếu transaction thất bại: rollback contract, snapshot và audit thuộc cùng transaction; idempotency record phải có lifecycle/recovery rõ để request retry không bị treo vĩnh viễn.
+- Nếu transaction thất bại: rollback contract, snapshot, audit và idempotency result/association nếu cùng DB transaction. Nếu claim được commit độc lập, phải có trạng thái in-progress có lease/timeout và recovery job; không để request retry treo vĩnh viễn.
 - Claim idempotency và insert contract phải có ràng buộc unique phù hợp ở DB; scope key (tenant/customer/action/global) chờ T07/Leader chốt.
 
 ## 5. Sequence Diagram — Confirm Contract
@@ -255,6 +265,8 @@ participant HTTP as Controller + FormRequest
 participant S as SubscriptionContractService
 participant R as ContractRepository
 participant TX as Transaction Manager
+participant CE as ConfirmationEvidenceChecker
+participant AC as ActivationConditionChecker
 participant AUD as SubscriptionAuditWriter
 
 Actor->>HTTP: POST confirm + expected_revision + evidence_ref
@@ -264,19 +276,28 @@ S->>TX: transaction begin
 S->>R: find contract
 R-->>S: Contract + current revision/state
 S->>S: Check allowed transition and expected_revision
-S->>S: Validate confirmation evidence via approved adapter
-S->>R: saveWithRevision(expected_revision, next state)
+S->>CE: validate(contract, confirmation data)
+CE-->>S: EvidenceCheckResult
+S->>R: saveWithRevision(expected_revision, Confirmed)
 R-->>S: Updated contract or conflict
-S->>AUD: record(Confirmed, actor, before/after, evidence ref)
+S->>AC: check(contract, collection/authorization evidence)
+AC-->>S: ActivationCheckResult
+alt Activation condition not met
+  S->>R: save next state Pending Activation + revision
+  R-->>S: Updated contract
+  S->>AUD: record(Confirmed/Pending Activation, actor, before/after, evidence)
+else Activation condition met
+  S->>AUD: record(Confirmed, actor, before/after, evidence)
+end
 AUD-->>S: Recorded
 S->>TX: commit
-S-->>HTTP: SubscriptionResult(confirmed/pending)
+S-->>HTTP: SubscriptionResult(confirmed/pending_activation)
 HTTP-->>Actor: 200 + data envelope
 ~~~
 
 **Concurrency:** cập nhật phải có điều kiện revision nguyên tử (ví dụ update where id + expected_revision, sau đó tăng revision và kiểm tra affected rows). Không chỉ đọc revision rồi update không điều kiện. Có thể dùng row lock trong transaction nếu T07/DBMS và team chọn; không trộn hai chiến lược mà không định nghĩa rõ.
 
-**State guard:** sơ đồ dùng nhãn confirmed/pending để tránh khẳng định state cuối. Transition hợp lệ và ý nghĩa Confirm chỉ được chốt theo T08/Leader. Nếu activation condition được kiểm tra sau confirm, việc chuyển sang pending activation phải theo state machine đã duyệt.
+**State guard:** sơ đồ tách rõ kết quả `Confirmed` và `Pending Activation` theo BR-03/BR-04; việc chuyển từ `Confirmed` sang `Pending Activation` chỉ xảy ra khi activation condition chưa đạt. Nếu T08 được duyệt khác, phải cập nhật sequence và test mapping đồng bộ trước implementation.
 
 ## 6. Sequence Diagram — Activate Contract
 
@@ -298,7 +319,7 @@ participant AUD as SubscriptionAuditWriter
 Actor->>HTTP: POST activate + idempotency_key + evidence_ref
 HTTP->>HTTP: Authenticate callback or authorize activate; validate ownership/scope
 HTTP->>S: activate(contractId, data, trusted ActorContext)
-S->>I: begin(activation scope, key, fingerprint)
+S->>I: claim(activation scope, key, fingerprint)
 I-->>S: New request / Replay / Conflict
 alt Replay
   S-->>HTTP: Stored result
@@ -313,7 +334,7 @@ else New request
   E-->>C: Evidence status/reference
   C-->>S: ActivationCheckResult
   alt Condition not met
-    S->>I: Store pending/retryable outcome
+    S->>I: complete(key, Pending result)
     S->>AUD: record(ActivationPending, reason)
     S->>TX: commit pending outcome only
     S-->>HTTP: Pending result; no entitlement/schedule
@@ -324,7 +345,7 @@ else New request
     ENT-->>S: ProvisioningResult
     S->>BILL: createOnce(initial schedule)
     BILL-->>S: ScheduleResult
-    S->>I: store successful result
+    S->>I: complete(key, Active result)
     S->>AUD: record(Activated, evidence, actor)
     S->>TX: commit
     S-->>HTTP: SubscriptionResult(active)
@@ -347,13 +368,14 @@ Nếu contract state, entitlement và initial schedule cùng DB/transaction boun
 - Unique business key ở entitlement và billing schedule là lớp bảo vệ cuối cùng khi retry hoặc worker chạy at-least-once.
 - Nếu đã Active: chỉ replay kết quả tương ứng; không provision hoặc tạo schedule lần nữa.
 - Nếu key đang in-progress: trả conflict/pending/retry response theo API contract đã duyệt; không tự tạo key mới.
+- Nếu activation trả Pending vì thiếu evidence, replay cùng key phải trả lại Pending result; khi evidence được bổ sung, request activate mới phải dùng key mới theo policy idempotency được duyệt.
 
 ## 7. Transaction, failure và recovery
 
 | Use case | Phần atomic trong DB | Khi lỗi | Không được làm |
 |---|---|---|---|
 | Create | contract + snapshot + audit + idempotency result/association | rollback toàn bộ phần đã ghi; cho phép retry an toàn | tạo contract trước rồi snapshot/audit thất bại mà vẫn báo thành công |
-| Confirm | transition + revision + evidence reference + audit | rollback nếu audit/persistence bắt buộc thất bại | ghi đè revision mới hơn |
+| Confirm | transition + revision + confirmation evidence reference + activation-condition outcome + audit | rollback nếu audit/persistence bắt buộc thất bại | ghi đè revision mới hơn hoặc bỏ qua activation gate BR-04 |
 | Activate | transition + entitlement + initial schedule + audit + idempotency result, nếu cùng DB | rollback toàn bộ khi một bước bắt buộc thất bại | giữ Active khi provisioning/schedule bắt buộc chưa hoàn tất |
 | External integration | outbox/event record trong transaction nội bộ | retry có kiểm soát, deduplicate, quan sát được | network call trong transaction hoặc giả lập callback thành công |
 
@@ -422,7 +444,7 @@ Các ca trên là test design, chưa phải kết quả test đã chạy. Chỉ 
 | BR-01 | EffectivePlanResolver, Create | T09-01, T09-02 |
 | BR-02 | SubscriptionSnapshotBuilder, Create | T09-01 và kiểm tra snapshot immutability |
 | BR-03 | ContractRepository, Confirm/Activate, AuditWriter | T09-06, T09-07, T09-10 |
-| BR-04 | ActivationConditionChecker, Activate | T09-08, T09-09, T09-10 |
+| BR-04 | ActivationConditionChecker, Confirm/Activate | T09-08, T09-09, T09-10 |
 | BR-05 | IdempotencyService, EntitlementProvisioner, BillingScheduleCreator | T09-04, T09-05, T09-11 đến T09-15 |
 | BR-06 | Controller middleware/Policy, ActorContext | T09-17, T09-18 |
 | SUB-AC-02 | Create → Confirm → Activate | Toàn bộ T09-01 đến T09-20 |
